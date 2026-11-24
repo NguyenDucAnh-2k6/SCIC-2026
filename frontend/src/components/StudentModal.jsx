@@ -11,6 +11,10 @@ export default function StudentModal({ student, onClose }) {
           <button className="modal-close-btn" onClick={onClose}>&times;</button>
         </div>
 
+        {student.activityStatus && <div style={{ marginBottom: "16px", padding: "10px 12px", borderRadius: "8px", color: "#c5f36a", background: "rgba(197, 243, 106, 0.08)", fontSize: "0.8rem" }}>
+          Hoạt động LMS gần nhất: <strong>{student.activityStatus}</strong>
+        </div>}
+
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "20px" }}>
           <div className="meta-item">
             <div className="label">Mức độ hiểu bài (Mastery)</div>
@@ -43,7 +47,7 @@ export default function StudentModal({ student, onClose }) {
             { q: "q10429 (Functions)", ans: student.mastery > 0.4 ? "Correct (a)" : "Incorrect (c)", elapsed: "35s" }
           ]).map((log, idx) => (
             <div key={idx}>
-              &gt; [{log.q}] • Kết quả: <span style={{ color: log.ans.includes('Correct') ? '#10b981' : '#ef4444' }}>{log.ans}</span> ({log.elapsed})
+              &gt; [{log.q}] • Kết quả: <span style={{ color: log.ans.includes('Correct') ? '#10b981' : log.ans === 'Incorrect' ? '#ef4444' : '#f59e0b' }}>{log.ans}</span> ({log.elapsed})
             </div>
           ))}
         </div>

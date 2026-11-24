@@ -8,8 +8,10 @@ import AuditTrail from './components/AuditTrail';
 import StudentModal from './components/StudentModal';
 import ModifyActionModal from './components/ModifyActionModal';
 import ToastContainer from './components/ToastContainer';
+import LearnerApp from './LearnerApp';
+import TeacherPortal from './TeacherPortal';
 
-export default function App() {
+function TeacherDashboard() {
   const [classId] = useState("class_scic_01");
   const [students, setStudents] = useState([]);
   const [isAutoPlay, setIsAutoPlay] = useState(false);
@@ -108,6 +110,48 @@ export default function App() {
   useEffect(() => {
     initClassroom();
   }, []);
+
+  useEffect(() => {
+    const refreshLearnerData = async () => {
+      try {
+        const [summaryRes, studentsRes] = await Promise.all([
+          fetch(`/v1/classes/${classId}/state`),
+          fetch(`/v1/classes/${classId}/students`)
+        ]);
+        if (!summaryRes.ok || !studentsRes.ok) return;
+        const summary = await summaryRes.json();
+        const { students: observed = [] } = await studentsRes.json();
+        const byId = new Map(observed.map(student => [student.id, student]));
+        setStudents(current => current.map(student => {
+          const live = byId.get(student.id);
+          if (!live) return student;
+          const events = live.recent_events || [];
+          const lastEvent = events[events.length - 1];
+          const activityStatus = lastEvent?.event_type === 'question_open'
+            ? `Đang làm ${lastEvent.question_id}`
+            : lastEvent?.event_type === 'quiz_answer'
+              ? `Đã trả lời ${lastEvent.question_id}`
+              : student.activityStatus;
+          const recentLogs = events.slice(-5).map(event => ({
+            q: event.question_id || event.event_type,
+            ans: event.event_type === 'question_open' ? 'Đang làm' : event.is_correct ? 'Correct' : 'Incorrect',
+            elapsed: event.response_ms ? `${Math.round(event.response_ms / 1000)}s` : '—'
+          }));
+          return { ...student, mastery: live.mastery, isWeak: live.mastery < 0.4, activityStatus, recentLogs };
+        }));
+        setTelemetry(current => ({
+          ...current,
+          meanMastery: summary.mean_mastery,
+          q25Mastery: summary.q25_mastery,
+          q75Mastery: summary.q75_mastery
+        }));
+      } catch (error) {
+        console.warn('Could not refresh learner events:', error);
+      }
+    };
+    const timer = setInterval(refreshLearnerData, 2500);
+    return () => clearInterval(timer);
+  }, [classId]);
 
   // Khi thay đổi chế độ thuật toán (CQL vs Inverse RL), gọi lại khuyến nghị ngay
   useEffect(() => {
@@ -479,6 +523,8 @@ export default function App() {
 
   return (
     <div className="app-container">
+      <a className="role-switch role-switch-secondary" href="/teacher">Soạn & giao bài ↗</a>
+      <a className="role-switch" href="/learn">Mở LMS học viên ↗</a>
       {/* Top Header with Policy Mode Switcher */}
       <Header
         isAutoPlay={isAutoPlay}
@@ -546,4 +592,10 @@ export default function App() {
       <ToastContainer toasts={toasts} />
     </div>
   );
+}
+
+export default function App() {
+  if (window.location.pathname.startsWith('/learn')) return <LearnerApp />;
+  if (window.location.pathname.startsWith('/teacher')) return <TeacherPortal />;
+  return <TeacherDashboard />;
 }

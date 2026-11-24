@@ -1,13 +1,17 @@
-from fastapi import telemetry
 from fastapi import FastAPI, HTTPException, status
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from typing import List, Optional, Dict, Any
 from pathlib import Path
+from datetime import datetime, timezone
+import json
+import time
+from uuid import uuid4
 import numpy as np
 
 from .state_store import ClassroomStateStore
+from .course_store import CourseStore
 from .engine import DecisionSupportEngine
 from ..twin.classroom_env import ClassroomDigitalTwinEnv
 from ..twin.scenarios import counterfactual_twin_rollout
@@ -27,6 +31,7 @@ repo_root = Path(__file__).resolve().parent.parent.parent.parent
 
 # Global singleton runtime state
 store = ClassroomStateStore()
+course_store = CourseStore(repo_root / "data" / "classtwin_demo.sqlite3")
 
 # Load trained GRU-DKT Model if exists
 dkt_model_path = repo_root / "output" / "models" / "gru_dkt.pt"
@@ -94,6 +99,28 @@ class SimulationRequest(BaseModel):
     duration_minutes: float = 5.0
     num_samples: int = 10
 
+class QuestionCreateRequest(BaseModel):
+    topic: str = "Đại số"
+    prompt: str = Field(..., min_length=5, max_length=1000)
+    options: List[str] = Field(..., min_length=2, max_length=6)
+    correct_index: int = Field(..., ge=0)
+    explanation: str = Field(default="", max_length=1000)
+
+class AssignmentPublishRequest(BaseModel):
+    class_id: str = "class_scic_01"
+    title: str = Field(..., min_length=2, max_length=120)
+    question_ids: List[str] = Field(..., min_length=1, max_length=100)
+
+class StudentAnswerRequest(BaseModel):
+    class_id: str = "class_scic_01"
+    assignment_id: str
+    student_id: str = Field(..., min_length=1, max_length=100)
+    question_id: str
+    selected_index: int = Field(..., ge=0)
+    response_ms: int = Field(default=0, ge=0)
+    hints_used: int = Field(default=0, ge=0)
+    video_progress: float = Field(default=1.0, ge=0.0, le=1.0)
+
 @app.get("/health")
 def health_check():
     return {"status": "healthy", "service": "classtwin_api", "version": "1.0.0"}
@@ -101,23 +128,44 @@ def health_check():
 @app.post("/v1/events:batch")
 def ingest_events_batch(req: EventBatchRequest):
     accepted_ids = []
+    results_dir = repo_root / "data" / "demo_results"
+    results_dir.mkdir(parents=True, exist_ok=True)
+    event_log = results_dir / "learning_events.jsonl"
     for ev in req.events:
         student_id = ev.get("student_id")
         class_id = ev.get("class_id", "default_class")
         if student_id:
-            # Simulate state update
-            is_corr = ev.get("is_correct", True)
+            event = {
+                **ev,
+                "event_id": ev.get("event_id") or f"evt_{uuid4().hex[:12]}",
+                "event_ts_ms": ev.get("event_ts_ms") or int(time.time() * 1000),
+                "received_at": datetime.now(timezone.utc).isoformat(),
+            }
             curr = store.get_or_create_student_state(class_id, student_id)
             prev_m = curr.get("mastery_estimate", 0.5)
-            new_m = min(1.0, max(0.0, prev_m + (0.05 if is_corr else -0.05)))
-            store.update_student_state(
-                class_id=class_id,
-                student_id=student_id,
-                hidden=curr["hidden"],
-                ts_ms=ev.get("event_ts_ms", 0),
-                mastery=new_m
-            )
-            accepted_ids.append(ev.get("event_id", f"ev_{student_id}"))
+            new_m = prev_m
+            if event.get("event_type") == "quiz_answer" and "is_correct" in event:
+                # Correct answers increase mastery; response latency and hints soften the gain.
+                hints = max(0, int(event.get("hints_used", 0) or 0))
+                response_ms = max(0, int(event.get("response_ms", 0) or 0))
+                confidence = max(0.35, 1.0 - min(hints, 3) * 0.15)
+                if response_ms > 90000:
+                    confidence *= 0.8
+                delta = 0.05 * confidence if bool(event["is_correct"]) else -0.05
+                new_m = min(1.0, max(0.0, prev_m + delta))
+                store.update_student_state(
+                    class_id=class_id,
+                    student_id=student_id,
+                    hidden=curr["hidden"],
+                    ts_ms=event["event_ts_ms"],
+                    mastery=new_m
+                )
+            else:
+                curr["last_ts"] = event["event_ts_ms"]
+            store.record_learning_event(class_id, student_id, event)
+            with event_log.open("a", encoding="utf-8") as output:
+                output.write(json.dumps(event, ensure_ascii=False) + "\n")
+            accepted_ids.append(event["event_id"])
     return {
         "status": "success",
         "accepted_count": len(accepted_ids),
@@ -128,6 +176,64 @@ def ingest_events_batch(req: EventBatchRequest):
 def get_class_state(class_id: str):
     summary = store.get_class_summary(class_id)
     return summary
+
+@app.get("/v1/classes/{class_id}/students")
+def get_class_students(class_id: str):
+    return {"class_id": class_id, "students": store.get_students(class_id)}
+
+@app.get("/v1/teacher/questions")
+def list_teacher_questions():
+    return {"questions": course_store.list_questions()}
+
+@app.post("/v1/teacher/questions", status_code=status.HTTP_201_CREATED)
+def create_teacher_question(req: QuestionCreateRequest):
+    if req.correct_index >= len(req.options):
+        raise HTTPException(status_code=422, detail="correct_index phải trỏ đến một lựa chọn hiện có.")
+    if any(not option.strip() for option in req.options):
+        raise HTTPException(status_code=422, detail="Các lựa chọn không được để trống.")
+    return course_store.create_question(req.model_dump())
+
+@app.post("/v1/teacher/assignments", status_code=status.HTTP_201_CREATED)
+def publish_teacher_assignment(req: AssignmentPublishRequest):
+    try:
+        return course_store.publish_assignment(req.class_id, req.title, req.question_ids)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+@app.get("/v1/classes/{class_id}/assignments/active")
+def get_active_assignment(class_id: str):
+    assignment = course_store.get_active_assignment(class_id, include_answers=False)
+    if assignment is None:
+        raise HTTPException(status_code=404, detail="Lớp hiện chưa được giao bài.")
+    return assignment
+
+@app.post("/v1/assignments/{assignment_id}/answers")
+def submit_student_answer(assignment_id: str, req: StudentAnswerRequest):
+    if req.assignment_id != assignment_id:
+        raise HTTPException(status_code=400, detail="assignment_id trong URL và nội dung không khớp.")
+    question = course_store.get_assignment_answer(req.class_id, assignment_id, req.question_id)
+    if question is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy câu hỏi trong bài đang được giao.")
+    if req.selected_index >= len(question["options"]):
+        raise HTTPException(status_code=422, detail="Lựa chọn không hợp lệ.")
+    is_correct = req.selected_index == question["correct_index"]
+    event = {
+        "event_id": f"answer_{uuid4().hex[:12]}",
+        "event_type": "quiz_answer",
+        "class_id": req.class_id,
+        "assignment_id": assignment_id,
+        "student_id": req.student_id,
+        "question_id": req.question_id,
+        "selected_index": req.selected_index,
+        "is_correct": is_correct,
+        "response_ms": req.response_ms,
+        "hints_used": req.hints_used,
+        "video_progress": req.video_progress,
+        "event_ts_ms": int(time.time() * 1000),
+        "source": "classtwin_lms",
+    }
+    ingest_events_batch(EventBatchRequest(events=[event]))
+    return {"status": "accepted", "is_correct": is_correct, "explanation": question["explanation"]}
 
 @app.get("/v1/policies/status")
 def get_policies_status():
@@ -375,6 +481,12 @@ if react_dist.exists() and (react_dist / "index.html").exists():
         @app.get("/favicon.svg")
         def serve_favicon():
             return FileResponse(str(react_dist / "favicon.svg"))
+
+    @app.get("/{spa_path:path}")
+    def serve_spa_route(spa_path: str):
+        if spa_path.startswith("v1/"):
+            raise HTTPException(status_code=404, detail="API endpoint not found")
+        return FileResponse(str(react_dist / "index.html"))
 elif legacy_web_dir.exists():
     app.mount("/static", StaticFiles(directory=str(legacy_web_dir)), name="static")
 
