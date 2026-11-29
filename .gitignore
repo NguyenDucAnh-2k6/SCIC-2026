@@ -11,6 +11,8 @@ __pycache__/
 # Artifacts
 *.parquet
 data/*
+!data/demo_class/
+!data/demo_class/**
 !data/demo_results/
 data/demo_results/*
 !data/demo_results/README.md

@@ -53,6 +53,12 @@
 .answer-option:disabled { cursor: default; }
 .answer-feedback { margin-top: 12px; padding: 11px 12px; border-radius: 7px; display: grid; gap: 4px; color: #afc49a; background: #182219; font-size: 10px; line-height: 1.5; }
 .answer-feedback b { color: #c5f36a; }
+.state-snapshot { margin-top: 8px; padding-top: 8px; border-top: 1px solid #344035; color: #aab5a2; }
+.state-snapshot summary { cursor: pointer; font-size: 10px; }
+.state-snapshot-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 12px; max-height: 220px; overflow: auto; margin-top: 8px; }
+.state-snapshot-list > div { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; align-items: center; font-size: 9px; }
+.state-snapshot-list strong { color: #e2e8dc; font-variant-numeric: tabular-nums; }
+.state-snapshot-list small { color: #87927f; }
 .answer-feedback.try-again { color: #c6aaa4; background: #261b19; }
 .answer-feedback.try-again b { color: #f2ad84; }
 .learner-error { margin-top: 12px; color: #ffaaa0; font-size: 10px; }

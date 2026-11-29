@@ -13,6 +13,7 @@ import numpy as np
 from .state_store import ClassroomStateStore
 from .course_store import CourseStore
 from .engine import DecisionSupportEngine
+from ..data.telemetry_state import build_state_snapshot
 from ..twin.classroom_env import ClassroomDigitalTwinEnv
 from ..twin.scenarios import counterfactual_twin_rollout
 
@@ -73,6 +74,73 @@ if irl_model_path.exists():
 engine = DecisionSupportEngine(state_store=store, cql_policy=cql_inst, irl_policy=irl_inst)
 demo_envs: Dict[str, ClassroomDigitalTwinEnv] = {}
 
+
+def _safe_nonnegative_int(value: Any) -> int:
+    try:
+        return max(0, int(value or 0))
+    except (TypeError, ValueError, OverflowError):
+        return 0
+
+
+def restore_learning_state() -> None:
+    """Load the bundled synthetic class, then replay locally collected events."""
+    demo_events = repo_root / "data" / "demo_class" / "class_scic_01" / "events.jsonl"
+    event_log = repo_root / "data" / "demo_results" / "learning_events.jsonl"
+    demo_roster_ids = {row.get("id") for row in get_demo_roster("class_scic_01") if row.get("id")}
+    for source_path in (demo_events, event_log):
+        if not source_path.exists():
+            continue
+        try:
+            with source_path.open("r", encoding="utf-8") as source:
+                for line in source:
+                    try:
+                        event = json.loads(line)
+                    except (json.JSONDecodeError, TypeError):
+                        continue
+                    student_id = event.get("student_id")
+                    if not student_id:
+                        continue
+                    class_id = event.get("class_id", "default_class")
+                    if class_id == "class_scic_01" and demo_roster_ids and student_id not in demo_roster_ids:
+                        continue
+                    curr = store.get_or_create_student_state(class_id, student_id)
+                    if event.get("event_type") == "quiz_answer" and "is_correct" in event:
+                        hints = _safe_nonnegative_int(event.get("hints_used"))
+                        response_ms = _safe_nonnegative_int(event.get("response_ms"))
+                        confidence = max(0.35, 1.0 - min(hints, 3) * 0.15)
+                        if response_ms > 90000:
+                            confidence *= 0.8
+                        delta = 0.05 * confidence if bool(event["is_correct"]) else -0.05
+                        mastery = min(1.0, max(0.0, curr["mastery_estimate"] + delta))
+                        store.update_student_state(
+                            class_id, student_id, curr["hidden"],
+                            _safe_nonnegative_int(event.get("event_ts_ms")), mastery,
+                        )
+                    else:
+                        curr["last_ts"] = _safe_nonnegative_int(event.get("event_ts_ms"))
+                    store.record_learning_event(class_id, student_id, event)
+        except OSError:
+            # Keep the API available if a local fixture or event log cannot be read.
+            continue
+    roster = get_demo_roster("class_scic_01")
+    if roster:
+        store._class_metadata["class_scic_01"] = {"n_enrolled": len(roster)}
+
+
+def get_demo_roster(class_id: str) -> list[Dict[str, Any]]:
+    """Read the optional, clearly synthetic roster bundled for the LMS demo."""
+    roster_path = repo_root / "data" / "demo_class" / class_id / "roster.json"
+    if not roster_path.exists():
+        return []
+    try:
+        payload = json.loads(roster_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    return payload if isinstance(payload, list) else []
+
+
+restore_learning_state()
+
 class EventBatchRequest(BaseModel):
     events: List[Dict[str, Any]]
     schema_version: str = "v1.0"
@@ -118,8 +186,9 @@ class StudentAnswerRequest(BaseModel):
     question_id: str
     selected_index: int = Field(..., ge=0)
     response_ms: int = Field(default=0, ge=0)
+    first_click_ms: Optional[int] = Field(default=None, ge=0)
     hints_used: int = Field(default=0, ge=0)
-    video_progress: float = Field(default=1.0, ge=0.0, le=1.0)
+    video_progress: Optional[float] = Field(default=None, ge=0.0, le=1.0)
 
 @app.get("/health")
 def health_check():
@@ -131,9 +200,12 @@ def ingest_events_batch(req: EventBatchRequest):
     results_dir = repo_root / "data" / "demo_results"
     results_dir.mkdir(parents=True, exist_ok=True)
     event_log = results_dir / "learning_events.jsonl"
+    demo_roster_ids = {row.get("id") for row in get_demo_roster("class_scic_01") if row.get("id")}
     for ev in req.events:
         student_id = ev.get("student_id")
         class_id = ev.get("class_id", "default_class")
+        if class_id == "class_scic_01" and demo_roster_ids and student_id not in demo_roster_ids:
+            continue
         if student_id:
             event = {
                 **ev,
@@ -146,8 +218,8 @@ def ingest_events_batch(req: EventBatchRequest):
             new_m = prev_m
             if event.get("event_type") == "quiz_answer" and "is_correct" in event:
                 # Correct answers increase mastery; response latency and hints soften the gain.
-                hints = max(0, int(event.get("hints_used", 0) or 0))
-                response_ms = max(0, int(event.get("response_ms", 0) or 0))
+                hints = _safe_nonnegative_int(event.get("hints_used"))
+                response_ms = _safe_nonnegative_int(event.get("response_ms"))
                 confidence = max(0.35, 1.0 - min(hints, 3) * 0.15)
                 if response_ms > 90000:
                     confidence *= 0.8
@@ -159,6 +231,42 @@ def ingest_events_batch(req: EventBatchRequest):
                     hidden=curr["hidden"],
                     ts_ms=event["event_ts_ms"],
                     mastery=new_m
+                )
+                # The response is the observation; cohort statistics are
+                # computed from currently observed learner states. Features
+                # without a real LMS/sensor source remain explicitly prior-filled.
+                summary = store.get_class_summary(class_id)
+                mastery_values = [student["mastery"] for student in store.get_students(class_id)]
+                event_telemetry = {}
+                if event.get("video_progress") is not None:
+                    event_telemetry["video_engagement_ratio"] = event["video_progress"]
+                first_click_ms = event.get("first_click_ms")
+                latency_ms = _safe_nonnegative_int(first_click_ms if first_click_ms is not None else response_ms)
+                event["state_snapshot"] = build_state_snapshot(
+                    telemetry=event_telemetry,
+                    derived_features={
+                        "mean_mastery": summary["mean_mastery"],
+                        "q25_mastery": summary["q25_mastery"],
+                        "q75_mastery": summary["q75_mastery"],
+                        "var_mastery": float(np.var(mastery_values)) if mastery_values else 0.0,
+                        "rho_weak": float(np.mean(np.asarray(mastery_values) < 0.4)) if mastery_values else 0.0,
+                        "hint_request_intensity": min(1.0, _safe_nonnegative_int(event.get("hints_used")) / 3.0),
+                        "step_latency_norm": min(1.0, latency_ms / 60000.0),
+                    },
+                    source_details={
+                        "mean_mastery": "observed learners' current mastery estimates in this class",
+                        "q25_mastery": "25th percentile of observed learners' current mastery estimates",
+                        "q75_mastery": "75th percentile of observed learners' current mastery estimates",
+                        "var_mastery": "variance of observed learners' current mastery estimates",
+                        "rho_weak": "share of observed learners with mastery below 0.40",
+                        "hint_request_intensity": "hints_used / 3, clipped to [0, 1]",
+                        "step_latency_norm": (
+                            "event.first_click_ms / 60000, clipped to [0, 1]"
+                            if first_click_ms is not None
+                            else "event.response_ms / 60000, clipped to [0, 1]; first-click unavailable, using response-time proxy"
+                        ),
+                        "video_engagement_ratio": "event.video_progress",
+                    },
                 )
             else:
                 curr["last_ts"] = event["event_ts_ms"]
@@ -179,7 +287,28 @@ def get_class_state(class_id: str):
 
 @app.get("/v1/classes/{class_id}/students")
 def get_class_students(class_id: str):
-    return {"class_id": class_id, "students": store.get_students(class_id)}
+    roster = get_demo_roster(class_id)
+    profiles = {student.get("id"): student for student in roster}
+    stored = {student["id"]: student for student in store.get_students(class_id)}
+    students = []
+    # The bundled roster is authoritative; old simulator IDs must not inflate it.
+    selected_ids = [row.get("id") for row in roster if row.get("id")] if roster else list(stored)
+    for student_id in selected_ids:
+        student = stored.get(student_id)
+        if student is None:
+            state = store.get_or_create_student_state(class_id, student_id)
+            student = {
+                "id": student_id,
+                "mastery": state["mastery_estimate"],
+                "n_obs": state["n_obs"],
+                "last_ts": state["last_ts"],
+                "recent_events": list(state.get("recent_events", [])),
+                "telemetry": dict(state.get("telemetry", {})),
+                "state_snapshot": state.get("state_snapshot"),
+            }
+        profile = profiles.get(student_id, {})
+        students.append({**student, "display_name": profile.get("display_name", student_id)})
+    return {"class_id": class_id, "students": students}
 
 @app.get("/v1/teacher/questions")
 def list_teacher_questions():
@@ -228,12 +357,31 @@ def submit_student_answer(assignment_id: str, req: StudentAnswerRequest):
         "is_correct": is_correct,
         "response_ms": req.response_ms,
         "hints_used": req.hints_used,
-        "video_progress": req.video_progress,
         "event_ts_ms": int(time.time() * 1000),
         "source": "classtwin_lms",
     }
+    if req.first_click_ms is not None:
+        event["first_click_ms"] = req.first_click_ms
+    if req.video_progress is not None:
+        event["video_progress"] = req.video_progress
     ingest_events_batch(EventBatchRequest(events=[event]))
-    return {"status": "accepted", "is_correct": is_correct, "explanation": question["explanation"]}
+    state = store.get_student_state(req.class_id, req.student_id)
+    env = demo_envs.get(req.class_id)
+    if env is not None:
+        for learner in env.students:
+            if learner.student_id == req.student_id:
+                learner.mastery = state["mastery"] if state else learner.mastery
+                learner.step_error_rate = 0.0 if is_correct else 1.0
+                learner.hint_request_intensity = min(1.0, req.hints_used / 3.0)
+                latency_ms = req.first_click_ms if req.first_click_ms is not None else req.response_ms
+                learner.step_latency_norm = min(1.0, latency_ms / 60000.0)
+                break
+    return {
+        "status": "accepted",
+        "is_correct": is_correct,
+        "explanation": question["explanation"],
+        "state_snapshot": state["state_snapshot"] if state else None,
+    }
 
 @app.get("/v1/policies/status")
 def get_policies_status():
@@ -294,7 +442,7 @@ def simulate_counterfactuals(req: SimulationRequest):
     env = demo_envs.get(req.class_id)
     if env is None:
         summary = store.get_class_summary(req.class_id)
-        env = ClassroomDigitalTwinEnv(cohort_size=summary.get("n_enrolled", 53), use_real_data=True, seed=42, dkt_model=dkt_inst)
+        env = ClassroomDigitalTwinEnv(cohort_size=summary.get("n_enrolled", 48), use_real_data=True, seed=42, dkt_model=dkt_inst)
         env.reset()
 
     results = []
@@ -334,6 +482,27 @@ def demo_init_classroom(req: DemoInitRequest):
         dkt_model=dkt_inst
     )
     env.reset()
+    # Reuse the bundled class roster and observed learner mastery in the
+    # simulator so LMS answers and classroom recommendations share identities.
+    observed_students = store.get_students(req.class_id)
+    demo_roster = get_demo_roster(req.class_id)
+    if demo_roster:
+        observed_by_id = {student["id"]: student for student in observed_students}
+        env.students = env.students[: len(demo_roster)]
+        env.cohort_size = len(env.students)
+        for learner, profile in zip(env.students, demo_roster):
+            learner.student_id = profile["id"]
+            observed = observed_by_id.get(profile["id"])
+            if observed is not None:
+                learner.mastery = observed["mastery"]
+    elif observed_students:
+        env.students = env.students[: len(observed_students)]
+        env.cohort_size = len(env.students)
+        for learner, observed in zip(env.students, observed_students):
+            learner.student_id = observed["id"]
+            learner.mastery = observed["mastery"]
+    if env.peer_matrix is not None:
+        env.peer_matrix = env.peer_matrix[: len(env.students), : len(env.students)]
     demo_envs[req.class_id] = env
 
     store._class_metadata[req.class_id] = {
@@ -343,6 +512,7 @@ def demo_init_classroom(req: DemoInitRequest):
     }
 
     students_payload = []
+    display_names = {row.get("id"): row.get("display_name") for row in get_demo_roster(req.class_id)}
     for idx, s in enumerate(env.students):
         student_id = s.student_id or f"u10{idx:03d}"
         hidden_vec = s.hidden_state[-1, 0].cpu().numpy() if s.hidden_state is not None else np.zeros(128, dtype=np.float32)
@@ -357,6 +527,7 @@ def demo_init_classroom(req: DemoInitRequest):
         col = (idx % 8) + 1
         students_payload.append({
             "id": student_id,
+            "display_name": display_names.get(student_id, student_id),
             "row": row,
             "col": col,
             "mastery": round(float(s.mastery), 3),
@@ -406,6 +577,7 @@ def demo_step_classroom(req: DemoStepRequest):
     _, reward, done, info = env.step(action=req.action, duration_minutes=req.duration_minutes)
 
     students_payload = []
+    display_names = {row.get("id"): row.get("display_name") for row in get_demo_roster(req.class_id)}
     for idx, s in enumerate(env.students):
         hidden_vec = s.hidden_state[-1, 0].cpu().numpy() if s.hidden_state is not None else np.zeros(128, dtype=np.float32)
         store.update_student_state(
@@ -419,6 +591,7 @@ def demo_step_classroom(req: DemoStepRequest):
         col = (idx % 8) + 1
         students_payload.append({
             "id": s.student_id,
+            "display_name": display_names.get(s.student_id, s.student_id),
             "row": row,
             "col": col,
             "mastery": round(float(s.mastery), 3),

@@ -7,7 +7,7 @@ export default function StudentModal({ student, onClose }) {
     <div className="modal-overlay">
       <div className="modal-card">
         <div className="modal-header">
-          <div className="modal-title">Sinh viên {student.id}</div>
+          <div className="modal-title">{student.display_name || `Sinh viên ${student.id}`}</div>
           <button className="modal-close-btn" onClick={onClose}>&times;</button>
         </div>
 
@@ -40,14 +40,29 @@ export default function StudentModal({ student, onClose }) {
           </div>
         </div>
 
+        {student.state_snapshot && <details style={{ marginBottom: "18px", padding: "12px", border: "1px solid var(--border-subtle)", borderRadius: "8px", background: "rgba(0,0,0,0.18)" }}>
+          <summary style={{ cursor: "pointer", color: "var(--primary-glow)", fontSize: "0.8rem" }}>
+            Vector trạng thái {student.state_snapshot.dimension} chiều · {Object.values(student.state_snapshot.provenance || {}).filter(source => source !== "prior").length} chiều từ dữ liệu hoặc suy ra
+          </summary>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: "5px 12px", maxHeight: "220px", overflowY: "auto", marginTop: "12px", fontSize: "0.68rem", fontFamily: "'JetBrains Mono', monospace" }}>
+            {student.state_snapshot.feature_names.map((name, index) => <React.Fragment key={name}>
+              <span>{name}</span>
+              <strong>{Number(student.state_snapshot.values[index]).toFixed(3)}</strong>
+              <span title={student.state_snapshot.provenance_details?.[name]?.source || ""} style={{ color: "var(--text-dim)" }}>
+                {student.state_snapshot.provenance[name] === "prior" ? "prior" : student.state_snapshot.provenance[name] === "derived" ? "suy ra" : student.state_snapshot.provenance[name] === "simulated" ? "mô phỏng" : "quan sát"}
+              </span>
+            </React.Fragment>)}
+          </div>
+        </details>}
+
         <h4 style={{ fontSize: "0.85rem", marginBottom: "10px" }}>Nhật Ký Tương Tác Gần Nhất (EdNet KT1 Log)</h4>
         <div style={{ background: "rgba(0,0,0,0.3)", borderRadius: "8px", padding: "10px", fontFamily: "'JetBrains Mono', monospace", fontSize: "0.72rem", lineHeight: 1.6, color: "#94a3b8", maxHeight: "120px", overflowY: "auto" }}>
           {(student.recentLogs || [
             { q: "q10428 (Algebra)", ans: "Correct (b)", elapsed: "18s" },
             { q: "q10429 (Functions)", ans: student.mastery > 0.4 ? "Correct (a)" : "Incorrect (c)", elapsed: "35s" }
           ]).map((log, idx) => (
-            <div key={idx}>
-              &gt; [{log.q}] • Kết quả: <span style={{ color: log.ans.includes('Correct') ? '#10b981' : log.ans === 'Incorrect' ? '#ef4444' : '#f59e0b' }}>{log.ans}</span> ({log.elapsed})
+              <div key={idx}>
+                &gt; [{log.q}] • Kết quả: <span style={{ color: log.ans.includes('Correct') ? '#10b981' : log.ans === 'Incorrect' ? '#ef4444' : '#f59e0b' }}>{log.ans}</span> • tổng {log.elapsed}{log.firstClick ? ` • click đầu ${log.firstClick}` : ''}
             </div>
           ))}
         </div>

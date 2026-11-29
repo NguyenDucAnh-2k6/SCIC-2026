@@ -5,7 +5,9 @@
 *.py[cod]
 frontend/node_modules
 frontend/dist
-data
+data/*
+!data/demo_class/
+!data/demo_class/**
 docs
 notebooks
 tests

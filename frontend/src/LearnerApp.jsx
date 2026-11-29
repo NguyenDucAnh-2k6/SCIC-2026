@@ -14,8 +14,13 @@ export default function LearnerApp() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const questionStartedAt = useRef(Date.now());
+  const firstClickAt = useRef(null);
   const lastOpenedRef = useRef('');
   const question = assignment?.questions?.[questionIndex];
+
+  const recordFirstClick = () => {
+    if (firstClickAt.current === null) firstClickAt.current = Date.now();
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -54,6 +59,7 @@ export default function LearnerApp() {
     if (lastOpenedRef.current === openKey) return;
     lastOpenedRef.current = openKey;
     questionStartedAt.current = Date.now();
+    firstClickAt.current = null;
     fetch('/v1/events:batch', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -80,7 +86,7 @@ export default function LearnerApp() {
           question_id: question.id,
           selected_index: choice,
           response_ms: Date.now() - questionStartedAt.current,
-          video_progress: 1,
+          first_click_ms: firstClickAt.current === null ? undefined : firstClickAt.current - questionStartedAt.current,
           hints_used: hints
         })
       });
@@ -99,6 +105,7 @@ export default function LearnerApp() {
     setHints(0);
     setResult(null);
     questionStartedAt.current = Date.now();
+    firstClickAt.current = null;
   };
 
   return (
@@ -114,7 +121,7 @@ export default function LearnerApp() {
           <p>Hoàn thành bài học và câu hỏi. ClassTwin ghi nhận tiến độ để giảng viên hiểu lớp học tốt hơn.</p>
           <label className="learner-select-label" htmlFor="learner-select">Học viên demo</label>
           <select id="learner-select" value={studentId} onChange={event => setStudentId(event.target.value)}>
-            {learners.map((learner, index) => <option value={learner.id} key={learner.id}>Học viên {String(index + 1).padStart(2, '0')}</option>)}
+            {learners.map((learner, index) => <option value={learner.id} key={learner.id}>{learner.display_name || `Học viên ${String(index + 1).padStart(2, '0')}`}</option>)}
             {!learners.length && <option value="demo_learner_01">Học viên demo</option>}
           </select>
           <div className="learner-progress"><div><span>{assignment?.title || 'BÀI TẬP'}</span><strong>{result ? 'ĐÃ NỘP' : 'ĐANG HỌC'}</strong></div><div className="progress-track"><i style={{ width: result ? `${Math.round(((questionIndex + 1) / (assignment?.questions?.length || 1)) * 100)}%` : '12%' }} /></div><small>Bài {questionIndex + 1} / {assignment?.questions?.length || '—'} · chọn tên học viên demo</small></div>
@@ -132,14 +139,24 @@ export default function LearnerApp() {
                 {question.options.map((answer, index) => {
                   const isCorrectChoice = result?.is_correct && choice === index;
                   const isWrongChoice = result && choice === index && !result.is_correct;
-                  return <button key={answer} disabled={Boolean(result)} className={`answer-option ${choice === index ? 'selected' : ''} ${isCorrectChoice ? 'correct' : ''} ${isWrongChoice ? 'incorrect' : ''}`} onClick={() => setChoice(index)}><span>{String.fromCharCode(65 + index)}</span>{answer}<i>{isCorrectChoice ? '✓' : isWrongChoice ? '×' : ''}</i></button>;
+                  return <button key={answer} disabled={Boolean(result)} className={`answer-option ${choice === index ? 'selected' : ''} ${isCorrectChoice ? 'correct' : ''} ${isWrongChoice ? 'incorrect' : ''}`} onClick={() => { recordFirstClick(); setChoice(index); }}><span>{String.fromCharCode(65 + index)}</span>{answer}<i>{isCorrectChoice ? '✓' : isWrongChoice ? '×' : ''}</i></button>;
                 })}
               </div>
             </> : <div className="assignment-empty">{error || 'Đang tải bài được giao…'}</div>}
-            {result && <div className={`answer-feedback ${result.is_correct ? 'positive' : 'try-again'}`}><b>{result.is_correct ? 'Chính xác!' : 'Mình cùng xem lại nhé.'}</b><span>{result.explanation}</span></div>}
+            {result && <div className={`answer-feedback ${result.is_correct ? 'positive' : 'try-again'}`}><b>{result.is_correct ? 'Chính xác!' : 'Mình cùng xem lại nhé.'}</b><span>{result.explanation}</span>
+              {result.state_snapshot && <details className="state-snapshot">
+                <summary>Vector trạng thái: {result.state_snapshot.dimension} chiều · {Object.values(result.state_snapshot.provenance).filter(source => source !== 'prior').length} chiều từ dữ liệu hoặc suy ra</summary>
+                <div className="state-snapshot-list">
+                  {result.state_snapshot.feature_names.map((name, index) => <div key={name}>
+                    <span>{name}</span><strong>{Number(result.state_snapshot.values[index]).toFixed(3)}</strong>
+                    <small>{result.state_snapshot.provenance[name] === 'prior' ? 'prior' : result.state_snapshot.provenance[name] === 'derived' ? 'suy ra' : result.state_snapshot.provenance[name] === 'simulated' ? 'mô phỏng' : 'quan sát'}</small>
+                  </div>)}
+                </div>
+              </details>}
+            </div>}
             {error && <div className="learner-error">{error}</div>}
             <div className="lesson-actions">
-              <button className="hint-button" onClick={() => setHints(count => count + 1)} disabled={Boolean(result) || !question}>Gợi ý <span>({hints})</span></button>
+              <button className="hint-button" onClick={() => { recordFirstClick(); setHints(count => count + 1); }} disabled={Boolean(result) || !question}>Gợi ý <span>({hints})</span></button>
               {!result ? <button className="submit-answer" onClick={submitAnswer} disabled={choice === null || busy || !question}>{busy ? 'Đang gửi…' : 'Kiểm tra đáp án'} <span>→</span></button> : <button className="submit-answer" onClick={nextQuestion}>Bài tiếp theo <span>→</span></button>}
             </div>
           </div>

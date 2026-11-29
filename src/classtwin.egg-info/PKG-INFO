@@ -15,6 +15,7 @@ Requires-Dist: pydantic>=2.0.0
 Requires-Dist: pyyaml>=6.0
 Requires-Dist: scipy>=1.10.0
 Requires-Dist: scikit-learn>=1.2.0
+Requires-Dist: tqdm>=4.65.0
 Provides-Extra: dev
 Requires-Dist: pytest>=7.0.0; extra == "dev"
 Requires-Dist: pytest-cov>=4.0.0; extra == "dev"
@@ -29,6 +30,7 @@ Dynamic: license-file
 </p>
 
 <p align="center">
+  <!-- Backend & Core ML -->
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white" alt="Python 3.10+"/></a>
   <a href="https://pytorch.org/"><img src="https://img.shields.io/badge/PyTorch-2.12.0%2B-EE4C2C?style=flat&logo=pytorch&logoColor=white" alt="PyTorch"/></a>
   <a href="https://numpy.org/"><img src="https://img.shields.io/badge/NumPy-2.3.5-013243?style=flat&logo=numpy&logoColor=white" alt="NumPy"/></a>
@@ -39,6 +41,11 @@ Dynamic: license-file
   <a href="https://scikit-learn.org/"><img src="https://img.shields.io/badge/Scikit--Learn-1.6.1-F7931E?style=flat&logo=scikitlearn&logoColor=white" alt="Scikit-Learn"/></a>
   <a href="https://scipy.org/"><img src="https://img.shields.io/badge/SciPy-1.16.3-8CAAE6?style=flat&logo=scipy&logoColor=white" alt="SciPy"/></a>
   <a href="https://www.kaggle.com/"><img src="https://img.shields.io/badge/Kaggle-GPU%20Ready-20BEFF?style=flat&logo=kaggle&logoColor=white" alt="Kaggle"/></a>
+  <!-- Frontend UI & Web Dashboard -->
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-19.x-61DAFB?style=flat&logo=react&logoColor=black" alt="React 19"/></a>
+  <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-8.x-646CFF?style=flat&logo=vite&logoColor=white" alt="Vite"/></a>
+  <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript"><img src="https://img.shields.io/badge/JavaScript-ES2023-F7DF1E?style=flat&logo=javascript&logoColor=black" alt="JavaScript ES2023"/></a>
+  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-18%2B-339933?style=flat&logo=nodedotjs&logoColor=white" alt="Node.js"/></a>
 </p>
 
 ---
@@ -58,107 +65,139 @@ Dynamic: license-file
 
 ---
 
-## ⚙️ Hướng dẫn Điều chỉnh Tham số (Chỉnh ở đâu?)
+## 💾 Dữ liệu Thực nghiệm & Tải về (Google Drive)
 
-Mọi tham số của dự án đều được tách biệt hoàn toàn trong thư mục [`configs/`](file:///d:/SCIC%202026/SCIC-2026/configs/) dưới dạng file YAML rõ ràng, không hardcode trong mã nguồn:
+Toàn bộ dữ liệu thực địa đa nguồn của dự án (bao gồm `EdNet`, `ASSISTments`, `SocioPatterns`, `In-Gauge / En-Gage`, `OULAD`, `Bridge to Algebra`) được lưu trữ tập trung tại liên kết Google Drive chính thức:
 
-### 1. Tham số Dữ liệu & Tiền xử lý ([`configs/preprocess.yaml`](file:///d:/SCIC%202026/SCIC-2026/configs/preprocess.yaml))
-* `raw_zip_path`: Đường dẫn tới file `EdNet-KT1.zip`.
-* `shards_dir`: Thư mục lưu trữ các file Parquet phân mảnh (`train/`, `val/`, `test/`).
-* `chunk_size_rows`: Kích thước mỗi shard Parquet (mặc định: `50,000` dòng/shard).
-* `train_ratio`, `val_ratio`, `test_ratio`: Tỷ lệ chia tập theo Protocol A (mặc định: `0.8 / 0.1 / 0.1` theo hash `student_id`).
-* `seed`: Seed ngẫu nhiên cố định để tái lập kết quả phân chia.
+<p align="center">
+  <a href="https://drive.google.com/drive/folders/1kUhHPoQuXi-qhQR8K59SuRW_6PnX_teB?usp=sharing">
+    <img src="https://img.shields.io/badge/Google_Drive-Tải_Dữ_Liệu_ClassTwin_Tại_Đây-34A853?style=for-the-badge&logo=googledrive&logoColor=white" alt="Google Drive Datasets"/>
+  </a>
+</p>
 
-### 2. Tham số Mô hình Ước lượng Trạng thái ([`configs/estimator.yaml`](file:///d:/SCIC%202026/SCIC-2026/configs/estimator.yaml))
-* `d_model`: Kích thước vector nhúng câu hỏi (mặc định: `64`).
-* `d_hidden`: Kích thước vector ẩn của mạng GRU (mặc định: `128`).
-* `dropout`: Tỷ lệ dropout chống quá khớp (mặc định: `0.1`).
-* `learning_rate`: Tốc độ học tối ưu hóa AdamW (mặc định: `0.001`).
-* `batch_size`: Số lượng chuỗi trong mỗi mini-batch (mặc định: `64`).
-* `max_epochs`: Số epoch huấn luyện tối đa (mặc định: `20`).
-* `probe_sample_size`: Số lượng câu hỏi kiểm định cố định theo kỹ năng để tính Probe Mastery.
+🔗 **Đường dẫn truy cập:** [Google Drive - Thư mục Dữ liệu ClassTwin](https://drive.google.com/drive/folders/1kUhHPoQuXi-qhQR8K59SuRW_6PnX_teB?usp=sharing)
 
-### 3. Tham số Chính sách Offline RL & Digital Twin ([`configs/policy_sim.yaml`](file:///d:/SCIC%202026/SCIC-2026/configs/policy_sim.yaml))
-* `d_state`: Chiều của vector trạng thái lớp học $\mathbf{x}_t$ (chuẩn: `12`).
-* `cql_alpha`: Hệ số phạt bảo thủ CQL dìm giá trị Q ngoài phân phối (mặc định: `1.0`).
-* `gamma_base`: Hệ số chiết khấu cơ sở (mặc định: `0.99`).
-* `tau_seconds`: Hằng số thời gian chuẩn hóa bước chuyển Bán Markov (mặc định: `60.0` giây).
-* `workload_budget`: Ngân sách công sức tối đa cho phép của giảng viên trong 1 tiết (mặc định: `15.0`).
-* `default_cohort_size`: Sĩ số lớp học mô phỏng (mặc định: `60` sinh viên).
-* `mc_rollout_samples`: Số mẫu Monte-Carlo khi chạy kịch bản phản thực What-if (mặc định: `20`).
+### ⚠️ Hướng dẫn Sắp xếp & Giải nén Dữ liệu Bắt buộc:
+Sau khi tải các tệp từ Drive về, hãy đặt toàn bộ vào thư mục `data/` trong thư mục gốc của dự án theo cấu trúc sau:
 
-### 4. Ghi đè nhanh qua Command Line (CLI Overrides)
-Bạn có thể ghi đè tham số trực tiếp qua dòng lệnh mà không cần sửa file YAML:
-```bash
-# Thay đổi số epoch của estimator và số session của policy:
-python scripts/pipeline.py --estimator-epochs 15 --policy-episodes 50 --policy-steps 200
 ```
+data/
+├── EdNet-KT1.zip                <-- GIỮ NGUYÊN FILE .ZIP (TUYỆT ĐỐI KHÔNG GIẢI NÉN)
+├── EdNet-KT2.zip                <-- GIỮ NGUYÊN FILE .ZIP (TUYỆT ĐỐI KHÔNG GIẢI NÉN)
+├── EdNet-KT3.zip                <-- GIỮ NGUYÊN FILE .ZIP (TUYỆT ĐỐI KHÔNG GIẢI NÉN)
+├── EdNet-KT4.zip                <-- GIỮ NGUYÊN FILE .ZIP (TUYỆT ĐỐI KHÔNG GIẢI NÉN)
+├── assistments/                 <-- GIẢI NÉN TOÀN BỘ FILE ZIP BÊN TRONG RA THƯ MỤC NÀY
+├── assistments_affect/          <-- GIẢI NÉN TOÀN BỘ FILE ZIP BÊN TRONG RA THƯ MỤC NÀY
+├── in_gauge_engage/             <-- GIẢI NÉN FILE in_gauge_engage.zip RA THƯ MỤC NÀY
+├── sociopatterns/               <-- GIẢI NÉN TOÀN BỘ FILE .CSV.GZ / ZIP BÊN TRONG
+├── bridge_to_algebra_2006_2007/ <-- GIẢI NÉN TOÀN BỘ FILE ZIP BÊN TRONG RA THƯ MỤC NÀY
+└── oulad/                       <-- GIẢI NÉN TOÀN BỘ FILE ZIP BÊN TRONG RA THƯ MỤC NÀY
+```
+
+> [!IMPORTANT]
+> **Quy tắc giải nén quan trọng cần lưu ý:**
+> 1. **GIỮ NGUYÊN ĐỊNH DẠNG `.zip` ĐỐI VỚI CÁC TỆP `EdNet-*.zip`** (`EdNet-KT1.zip`, `EdNet-KT2.zip`, ...): Module tiền xử lý `StreamingZipReader` của ClassTwin được thiết kế để đọc và trích xuất dữ liệu trực tiếp từ file zip qua luồng stream trong RAM, **không cần giải nén ra đĩa**, giúp tiết kiệm hơn 15 GB dung lượng ổ cứng.
+> 2. **GIẢI NÉN TẤT CẢ CÁC TỆP NÉN CÒN LẠI**: Các tệp nén của `in_gauge_engage.zip`, `assistments`, `sociopatterns`, `oulad`, v.v. cần được giải nén ra các tệp `.csv` / `.tsv` trong thư mục con tương ứng để [MultiSourceDataManager](file:///d:/SCIC%202026/SCIC-2026/src/classtwin/data/multisource.py) có thể nạp trực tiếp vào môi trường Digital Twin.
 
 ---
 
-## 🚀 Hướng dẫn Chạy Chi tiết trên Kaggle (GPU Miễn phí)
+## ⚙️ Cấu hình Hợp nhất & Tham số Điều khiển ([`configs/pipeline.yaml`](file:///d:/SCIC%202026/SCIC-2026/configs/pipeline.yaml))
 
-Kaggle cung cấp GPU T4 x2 hoặc P100 với 30 giờ tính toán miễn phí/tuần. Dưới đây là hướng dẫn từ A-Z:
+Toàn bộ tham số của cả 3 giai đoạn (Tiền xử lý $\to$ Estimator GRU-DKT $\to$ Policy Discrete-CQL & Digital Twin Đa nguồn) được tập trung tại file **[`configs/pipeline.yaml`](file:///d:/SCIC%202026/SCIC-2026/configs/pipeline.yaml)**:
 
-### Bước 1: Upload Dữ liệu EdNet lên Kaggle
-1. Truy cập [Kaggle Datasets](https://www.kaggle.com/datasets) và nhấn nút **New Dataset**.
-2. Đặt tiêu đề Dataset là: `ednet-kt1`.
-3. Kéo thả file `EdNet-KT1.zip` vào ô tải lên và nhấn **Create**.
-4. Sau khi tải xong, đường dẫn dữ liệu trên Kaggle sẽ là:
-   ```
-   /kaggle/input/ednet-kt1/EdNet-KT1.zip
-   ```
+### 1. Tham số Dữ liệu & Tiền xử lý (`data:`)
+* `raw_zip_path`: Đường dẫn tới file zip thô (`data/EdNet-KT1.zip`).
+* `shards_dir`: Thư mục lưu trữ các file Parquet phân mảnh (`data/shards/train/`, `val/`, `test/`).
+* `chunk_size_rows`: Kích thước mỗi shard Parquet (mặc định: `50,000` dòng/shard).
+* `train_ratio`, `val_ratio`, `test_ratio`: Tỷ lệ chia tập (`0.8 / 0.1 / 0.1` theo hash `student_id`).
 
-### Bước 2: Tạo Kaggle Notebook & Bật GPU
-1. Nhấn nút **New Notebook** trên Kaggle.
-2. Tại cột menu bên phải (**Notebook options**):
-   * **Accelerator:** Chọn `GPU T4 x2` hoặc `GPU P100`.
-   * **Internet:** Chọn `Always On` (để clone git và tải thư viện).
-3. Nhấn **+ Add Data** ở góc phải và chọn dataset `ednet-kt1` vừa tạo ở Bước 1.
+### 2. Tham số Mô hình Ước lượng Trạng thái (`estimator:`)
+* `model_type`: Loại mô hình Knowledge Tracing (`gru_dkt`).
+* `d_model`: Kích thước vector nhúng câu hỏi (mặc định: `64`).
+* `d_hidden`: Kích thước vector ẩn của mạng GRU (mặc định: `128`).
+* `batch_size`: Số lượng chuỗi trong mini-batch (mặc định: `128`).
+* `max_epochs`: Số epoch huấn luyện tối đa (mặc định: `5`).
+* `probe_sample_size`: Số câu hỏi kiểm định cố định theo kỹ năng để đo Probe Mastery.
 
-### Bước 3: Clone Mã nguồn và Kiểm tra
-Trong ô code đầu tiên của Notebook, chạy:
+### 3. Tham số Chính sách Offline RL (`policy:`)
+* `policy_type`: Thuật toán Offline RL (`cql` - Discrete Conservative Q-Learning).
+* `d_state`: Chiều vector trạng thái lớp học $\mathbf{x}_t$ (**32 chiều đa nguồn hợp nhất**, tương thích dung sai khi khuyết trường).
+* `cql_alpha`: Hệ số phạt bảo thủ CQL dìm giá trị Q ngoài phân phối (mặc định: `1.0`).
+* `gamma_base`: Hệ số chiết khấu cơ sở (`0.99`).
+* `tau_seconds`: Hằng số thời gian chuẩn hóa bước chuyển Bán Markov (`60.0` giây).
+* `workload_budget`: Trần công sức tối đa của giảng viên trong tiết học (`15.0`).
+
+### 4. Tham số Môi trường Bản sao số Lớp học Đa nguồn (`twin:`)
+* `use_real_data`: Kích hoạt nạp dữ liệu thực địa đa nguồn (`true` / `false`).
+* `class_id`: ID lớp học thực tế trích xuất từ ASSISTments (mặc định: `12262` gồm 53 học sinh, hỗ trợ domain randomization qua 250 lớp).
+* `default_cohort_size`: Sĩ số lớp học mô phỏng (mặc định: `53`).
+* `episode_duration_minutes`: Thời lượng tiết học (chuẩn: `60`–`90` phút).
+* `mc_rollout_samples`: Số mẫu Monte-Carlo khi chạy kịch bản phản thực What-if (`30`).
+
+---
+
+## 🏗️ Kiến trúc Tinh gọn & 2 Entrypoints Duy nhất trong `scripts/`
+
+Toàn bộ logic huấn luyện, tiền xử lý và đánh giá đã được đóng gói thành các module chuẩn trong `src/classtwin/`:
+* `src/classtwin/data/`: Mỗi bộ dữ liệu được tổ chức thành 1 package chuyên trách (`assistments/`, `assistments_affect/`, `bridge_to_algebra/`, `ednet/`, `in_gauge_engage/`, `oulad/`, `sociopatterns/`).
+* `src/classtwin/data/orchestrator.py`: Điều phối trích xuất **vector trạng thái 32 chiều $\mathbf{x}_t \in \mathbb{R}^{32}$** với cơ chế tự động bù khuyết (*missing telemetry imputation*).
+* `src/classtwin/data/preprocessing.py`: Trích xuất shards Parquet và precompute empirical priors cho 7 datasets.
+* `src/classtwin/state_estimation/trainer.py`: Huấn luyện và hiệu chuẩn mạng GRU-DKT.
+* `src/classtwin/policies/trainer.py`: Mô phỏng Digital Twin và huấn luyện Offline RL (CQL / MaxEnt-IRL) kèm bộ đệm cache tensor transition.
+* `src/classtwin/evaluation/benchmark.py`: Đánh giá toàn diện ECE, Brier, Shannon Action Entropy và chẩn đoán Reward Hacking.
+
+Thư mục `scripts/` hiện **chỉ duy nhất giữ lại 2 entrypoints**:
+1. **[`scripts/pipeline.py`](file:///d:/SCIC%202026/SCIC-2026/scripts/pipeline.py)**: Master Pipeline CLI linh hoạt hỗ trợ chạy trọn gói hoặc từng giai đoạn (`--stage`), tích hợp cơ chế cache tensor tại `data/cache/`.
+2. **[`scripts/run_api.py`](file:///d:/SCIC%202026/SCIC-2026/scripts/run_api.py)**: Khởi chạy FastAPI Backend Service và Vite React Real-time Dashboard.
+
+---
+
+## ⚡ Hướng dẫn Thực thi với `scripts/pipeline.py`
+
+### 1. Chạy Toàn bộ Pipeline Mặc định (Full Pipeline Run)
 ```bash
-# 1. Clone mã nguồn dự án vào thư mục làm việc /kaggle/working/classtwin
-!git clone https://github.com/NguyenDucAnh-2k6/SCIC-2026.git /kaggle/working/classtwin
-%cd /kaggle/working/classtwin
+python scripts/pipeline.py
+# Hoặc sử dụng script launcher:
+./train.sh          # Linux / macOS
+train.bat           # Windows
+```
+> **Cơ chế Tự động Nhận diện (Smart Auto-detection):** Nếu phát hiện thư mục `data/shards/` đã có sẵn Parquet shards, script sẽ tự động bỏ qua bước tiền xử lý ZIP và chuyển sang huấn luyện GRU-DKT và CQL.
 
-# 2. Chạy bộ kiểm thử tự động xác minh môi trường (13 unit tests)
-!python -c "
-import sys, importlib.util
-from pathlib import Path
-sys.path.insert(0, '/kaggle/working/classtwin')
-sys.path.insert(0, '/kaggle/working/classtwin/src')
-for tf in ['tests/test_schemas.py', 'tests/test_state_estimation.py', 'tests/test_twin.py', 'tests/test_cql.py', 'tests/test_inference.py']:
-    spec = importlib.util.spec_from_file_location(Path(tf).stem, tf)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    for a in dir(mod):
-        if a.startswith('test_'): getattr(mod, a)()
-print('All 13 unit tests passed successfully on Kaggle!')
-"
+### 2. Chạy Linh hoạt Theo Từng Giai đoạn (`--stage`)
+Hệ thống cho phép chạy độc lập từng giai đoạn tùy theo nhu cầu:
+```bash
+# Giai đoạn 1: Chỉ tiền xử lý và trích xuất priors từ 7 datasets
+python scripts/pipeline.py --stage preprocess
+
+# Giai đoạn 2: Chỉ huấn luyện mô hình GRU-DKT State Estimator
+python scripts/pipeline.py --stage estimator --estimator-epochs 5
+
+# Giai đoạn 3: Chỉ huấn luyện Chính sách Offline RL (Discrete CQL)
+python scripts/pipeline.py --stage policy --reward-mode explicit --policy-episodes 40 --policy-steps 150
+
+# Giai đoạn 3 (Nâng cao): Huấn luyện Chính sách MaxEnt Inverse RL (IRL)
+python scripts/pipeline.py --stage policy --reward-mode irl --policy-episodes 40 --policy-steps 150
+
+# Giai đoạn 4: Chỉ chạy Benchmark Đánh giá Mô hình & Shannon Entropy
+python scripts/pipeline.py --stage evaluate
 ```
 
-### Bước 4: Chạy Luồng Pipeline Hợp nhất trên Kaggle
-Chạy toàn bộ chu trình tiền xử lý, huấn luyện Estimator và huấn luyện CQL bằng 1 lệnh duy nhất:
+> **Cơ chế Caching Rollout Transitions:** Dữ liệu rollouts từ mô phỏng Digital Twin được lưu trữ tự động tại `data/cache/rollout_transitions_{reward_mode}_dim32.pt`. Ở các lần chạy sau, hệ thống sẽ tự động kích hoạt `[CACHE HIT]`, giúp huấn luyện RL ngay lập tức (<0.1s) mà không cần mô phỏng lại! Dùng cờ `--no-cache` nếu muốn ép mô phỏng lại từ đầu.
+
+### 3. Chạy Nhanh để Kiểm thử trên CPU (Fast Smoke Run)
+Chạy thử 2 shards dữ liệu, 50 sinh viên, 1 epoch DKT, 5 episodes mô phỏng (~10 giây):
 ```bash
-!python scripts/pipeline.py \
-    --config configs/kaggle_pipeline.yaml \
-    --output-dir /kaggle/working/output \
-    --estimator-epochs 15 \
-    --policy-episodes 40 \
-    --policy-steps 150
+python scripts/pipeline.py --stage all --num-shards 2 --max-students 50 --estimator-epochs 1 --policy-episodes 5 --policy-steps 10
+# Hoặc:
+./train.sh smoke    # Linux / macOS
+train.bat smoke     # Windows
 ```
 
-> **Ghi chú về cơ chế Resume:** Nếu phiên làm việc Kaggle bị ngắt, bạn chỉ cần chạy lại lệnh trên. File `processed_ledger.json` sẽ tự động bỏ qua các file đã xử lý và tiếp tục từ vị trí dừng.
-
-### Bước 5: Kiểm tra và Tải về Checkpoint
-Tất cả checkpoint và tài liệu phát hành sẽ được lưu tại `/kaggle/working/output`:
+### 4. Huấn luyện Quy mô Lớn trên GPU (Production Run)
+Huấn luyện trên toàn bộ 1.521 shards Parquet (>76M lượt tương tác) và 100 phiên mô phỏng:
 ```bash
-!ls -lh /kaggle/working/output/models
-!cat /kaggle/working/output/release_manifest.json
+python scripts/pipeline.py --stage all --num-shards -1 --estimator-epochs 10 --policy-episodes 100 --policy-steps 500
 ```
-Bạn có thể tải trực tiếp file `release_manifest.json`, `gru_dkt.pt` và `cql_policy.pt` từ mục **Data > Output** ở cột bên phải giao diện Kaggle.
 
 ---
 
@@ -166,45 +205,36 @@ Bạn có thể tải trực tiếp file `release_manifest.json`, `gru_dkt.pt` v
 
 ### Cài đặt Môi trường
 ```bash
-# Cài đặt gói ở chế độ phát triển
 pip install -e .
 ```
 
-### Chạy Bộ Kiểm thử
+### Chạy Bộ Kiểm thử Toàn diện (19/19 Unit Tests)
 ```bash
-python -c "
-import sys, importlib.util
-from pathlib import Path
-sys.path.insert(0, str(Path('.').resolve()))
-sys.path.insert(0, str(Path('src').resolve()))
-for tf in ['tests/test_schemas.py', 'tests/test_state_estimation.py', 'tests/test_twin.py', 'tests/test_cql.py', 'tests/test_inference.py']:
-    spec = importlib.util.spec_from_file_location(Path(tf).stem, tf)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    for a in dir(mod):
-        if a.startswith('test_'): getattr(mod, a)()
-print('13/13 tests passed!')
-"
+python tests/run_all_tests.py
 ```
+> Kiểm thử khép kín 6 modules: Schemas & Multi-tier EdNet adapter, Digital Twin dynamics, Offline CQL policy, GRU-DKT state estimation, Inference API engine, và Digital Twin 32D rollout evolution.
 
-### Khởi chạy Server API Hỗ trợ Quyết định (FastAPI)
+### Khởi chạy Server API & React Dashboard
 ```bash
-python scripts/run_api.py
+python scripts/run_api.py --dev
+# Hoặc:
+./run_api.sh        # Linux / macOS
+run_api.bat         # Windows
 ```
-Truy cập tài liệu Swagger UI tương tác tại: [http://localhost:8000/docs](http://localhost:8000/docs)
+* **FastAPI Backend (Swagger UI):** [http://localhost:8000/docs](http://localhost:8000/docs)
+* **React Digital Twin Dashboard:** [http://localhost:3000](http://localhost:3000)
 
 Các API endpoints sẵn sàng phục vụ giảng đường:
 * `POST /v1/events:batch`: Tiếp nhận luồng sự kiện tương tác của sinh viên.
 * `GET /v1/classes/{class_id}/state`: Lấy snapshot trạng thái tổng hợp của lớp học (độ trễ $< 1\text{s}$).
 * `POST /v1/recommendations`: Nhận gợi ý can thiệp sư phạm tối ưu kèm giải thích và kịch bản mô phỏng What-if.
 * `POST /v1/teacher-decisions`: Ghi nhận quyết định phê duyệt/tùy biến của giảng viên (Human-in-the-Loop).
-* `POST /v1/simulations`: Chạy mô phỏng phản thực Monte-Carlo cho danh sách hành động ứng viên.
-
+* `POST /v1/simulations`: Chạy mô phỏng phản thực Monte-Carlo cho danh sách hành động ứng viên. <br>
 ---
 
 ## 📄 Tài liệu Đề án (LaTeX & PDF)
 
-* **Bản thảo Đề án Toàn diện (19 trang):** [docs/ClassTwin_Proposal_SCIC2026.pdf](file:///d:/SCIC%202026/SCIC-2026/docs/ClassTwin_Proposal_SCIC2026.pdf)
+* **Bản thảo Đề án Toàn diện (29 trang):** [docs/ClassTwin_Proposal_SCIC2026.pdf](file:///d:/SCIC%202026/SCIC-2026/docs/ClassTwin_Proposal_SCIC2026.pdf)
 * **Mã nguồn LaTeX:** [docs/ClassTwin_Proposal_SCIC2026.tex](file:///d:/SCIC%202026/SCIC-2026/docs/ClassTwin_Proposal_SCIC2026.tex)
 * **Đặc tả Thiết kế Kỹ thuật:** [docs/build_technical_design.py](file:///d:/SCIC%202026/SCIC-2026/docs/build_technical_design.py)
 
@@ -212,4 +242,4 @@ Các API endpoints sẵn sàng phục vụ giảng đường:
 
 ## 📜 Giấy phép (License)
 
-Dự án được phân phối dưới giấy phép [MIT License](file:///d:/SCIC%202026/SCIC-2026/LICENSE). Bản quyền thuộc về **Nguyen Duc Anh & Nhóm Nghiên cứu ClassTwin (SCIC 2026)**.
+Dự án được phân phối dưới giấy phép [MIT License](file:///d:/SCIC%202026/SCIC-2026/LICENSE).

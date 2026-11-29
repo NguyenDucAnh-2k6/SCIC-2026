@@ -135,9 +135,18 @@ function TeacherDashboard() {
           const recentLogs = events.slice(-5).map(event => ({
             q: event.question_id || event.event_type,
             ans: event.event_type === 'question_open' ? 'Đang làm' : event.is_correct ? 'Correct' : 'Incorrect',
-            elapsed: event.response_ms ? `${Math.round(event.response_ms / 1000)}s` : '—'
+            elapsed: event.response_ms ? `${Math.round(event.response_ms / 1000)}s` : '—',
+            firstClick: Number.isFinite(event.first_click_ms) ? `${(event.first_click_ms / 1000).toFixed(1)}s` : null,
           }));
-          return { ...student, mastery: live.mastery, isWeak: live.mastery < 0.4, activityStatus, recentLogs };
+          return {
+            ...student,
+            display_name: live.display_name || student.display_name,
+            mastery: live.mastery,
+            isWeak: live.mastery < 0.4,
+            activityStatus,
+            recentLogs,
+            state_snapshot: live.state_snapshot,
+          };
         }));
         setTelemetry(current => ({
           ...current,
@@ -538,6 +547,7 @@ function TeacherDashboard() {
         onRunWhatIf={() => runWhatIf(false)}
         addToast={addToast}
         telemetryAction={telemetry.currentAction}
+        studentCount={students.length || 48}
       />
 
       {/* Main Layout */}

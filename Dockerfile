@@ -15,10 +15,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 COPY pyproject.toml README.md ./
 COPY src/ ./src/
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir --no-deps torch --index-url https://download.pytorch.org/whl/cpu \
+    && pip install --no-cache-dir .
 
 COPY scripts/ ./scripts/
 COPY configs/ ./configs/
+COPY data/demo_class/ ./data/demo_class/
 COPY output/models/ ./output/models/
 COPY --from=frontend-build /app/frontend/dist/ ./frontend/dist/
 
