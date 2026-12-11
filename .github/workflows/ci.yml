@@ -1,0 +1,137 @@
+name: ClassTwin CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend Tests & API Smoke Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: |
+            pyproject.toml
+            requirements.txt
+
+      - name: Install CPU PyTorch and project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-deps torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev]"
+
+      - name: Syntax check Python sources
+        run: python -m compileall -q src scripts tests
+
+      - name: Run ClassTwin unit test suite
+        run: python tests/run_all_tests.py
+
+      - name: Verify API app startup & core routes
+        run: |
+          python -c "
+          from src.classtwin.inference.api import (
+              health_check,
+              get_policies_status,
+              get_active_assignment,
+              get_class_students,
+              get_recommendation,
+              RecommendationRequest,
+          )
+          assert health_check()['status'] == 'healthy'
+          policies = get_policies_status()
+          assert 'cql_explicit' in policies and 'cql_irl' in policies
+          assignment = get_active_assignment('class_scic_01')
+          assert len(assignment['questions']) >= 1
+          roster = get_class_students('class_scic_01')
+          assert len(roster['students']) == 48
+          rec = get_recommendation(RecommendationRequest(class_id='class_scic_01', run_simulation=False))
+          assert 'recommended_action' in rec and 'decision_id' in rec
+          print('API smoke check passed:', rec['recommended_action'])
+          "
+
+  frontend:
+    name: Frontend Lint & Vite Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run oxlint
+        run: npm run lint
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Upload frontend dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 7
+
+  docker:
+    name: Docker Build & Healthcheck
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: classtwin:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test container /health endpoint
+        run: |
+          docker run -d --name classtwin-ci -p 10000:10000 classtwin:ci
+          trap "docker logs classtwin-ci || true; docker rm -f classtwin-ci || true" EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:10000/health; then
+              echo ""
+              curl -fsS http://127.0.0.1:10000/v1/policies/status
+              echo ""
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Container failed to pass /health in time"
+          exit 1
