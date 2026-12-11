@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Header from './components/Header';
 import TelemetryRow from './components/TelemetryRow';
 import ClassroomGrid from './components/ClassroomGrid';
@@ -11,12 +11,29 @@ import ToastContainer from './components/ToastContainer';
 import LearnerApp from './LearnerApp';
 import TeacherPortal from './TeacherPortal';
 
+const ACTION_DURATIONS = {
+  groupwork: 10,
+  quiz: 3,
+  lecture: 15,
+  discussion: 8,
+  break: 5
+};
+
+const EDNET_FALLBACK_IDS = [
+  "u10023", "u10025", "u10034", "u10041", "u10052", "u10067", "u10078", "u10089",
+  "u10101", "u10115", "u10122", "u10134", "u10145", "u10156", "u10167", "u10178",
+  "u10190", "u10203", "u10214", "u10228", "u10239", "u10250", "u10261", "u10275",
+  "u10286", "u10298", "u10310", "u10321", "u10335", "u10346", "u10359", "u10370",
+  "u10382", "u10394", "u10405", "u10418", "u10429", "u10441", "u10452", "u10465",
+  "u10476", "u10488", "u10501", "u10512", "u10524", "u10536", "u10547", "u10559"
+];
+
 function TeacherDashboard() {
   const [classId] = useState("class_scic_01");
   const [students, setStudents] = useState([]);
   const [isAutoPlay, setIsAutoPlay] = useState(false);
-  const [sessionDuration, setSessionDuration] = useState(180); // 45 | 90 | 180
-  const [policyMode, setPolicyMode] = useState("cql_explicit"); // "cql_explicit" | "cql_irl"
+  const [sessionDuration, setSessionDuration] = useState(180);
+  const [policyMode, setPolicyMode] = useState("cql_explicit");
   const [activeDecision, setActiveDecision] = useState(null);
   const activeDecisionRef = useRef(null);
 
@@ -26,7 +43,7 @@ function TeacherDashboard() {
     q75Mastery: 0.71,
     meanAttention: 0.78,
     meanFatigue: 0.18,
-    workload: 3.5,
+    workload: 0.0,
     timeRemainingMinutes: 180.0,
     timeElapsedMinutes: 0.0,
     co2: 650,
@@ -35,48 +52,14 @@ function TeacherDashboard() {
     currentAction: "lecture"
   });
 
-  const isSteppingRef = useRef(false);
-  const currentActionRef = useRef(telemetry.currentAction);
-  useEffect(() => {
-    currentActionRef.current = telemetry.currentAction;
-  }, [telemetry.currentAction]);
-
-  // Auto-tick timer: khi bật AutoPlay, sau mỗi 5 giây tự động tiến triển 5 phút lớp học
-  useEffect(() => {
-    let timer = null;
-    if (isAutoPlay) {
-      timer = setInterval(async () => {
-        if (isSteppingRef.current) return;
-        if (telemetry.timeRemainingMinutes <= 0.0) {
-          setIsAutoPlay(false);
-          addToast(`Buổi học (${sessionDuration} phút) đã hoàn tất! Các mô hình đã ghi nhận toàn bộ tiến trình học tập.`, "success");
-          return;
-        }
-        isSteppingRef.current = true;
-        try {
-          await stepClassroom(currentActionRef.current || "lecture", 5.0);
-        } catch (e) {
-          console.warn("Auto-step error:", e);
-        } finally {
-          isSteppingRef.current = false;
-        }
-      }, 5000);
-    }
-    return () => {
-      if (timer) clearInterval(timer);
-    };
-  }, [isAutoPlay, telemetry.timeRemainingMinutes]);
-
-  const [recommendation, setRecommendation] = useState({
-    decision_id: "dec_init",
-    recommended_action: "groupwork",
-    planned_duration_s: 600,
-    evidence_level: "cql_offline_policy",
-    coverage: 0.92,
-    uncertainty: 0.08,
-    explanation: "Phát hiện 28% sinh viên nhóm dưới (Q25) đang mất tập trung khi nghe giảng kéo dài. Đề xuất chuyển sang thảo luận nhóm để kích hoạt học tập đồng đẳng.",
-    latency_ms: 1.8
-  });
+  const [recommendation, setRecommendation] = useState(null);
+  const [isInferring, setIsInferring] = useState(false);
+  const [isTelemetryUpdating, setIsTelemetryUpdating] = useState(false);
+  const [isSimulatingWhatIf, setIsSimulatingWhatIf] = useState(false);
+  const [telemetryUpdateKey, setTelemetryUpdateKey] = useState(0);
+  const [inferenceLogs, setInferenceLogs] = useState([
+    "Đang khởi tạo Digital Twin & nạp trọng số GRU-DKT / Discrete-CQL..."
+  ]);
 
   const [activeFilter, setActiveFilter] = useState("all");
   const [selectedStudent, setSelectedStudent] = useState(null);
@@ -92,147 +75,33 @@ function TeacherDashboard() {
     { candidate_action: "break", mean_delta_mastery: 0.000, median_reward: 0.28 }
   ]);
   const [toasts, setToasts] = useState([]);
-  const stepCountRef = useRef(0);
 
-  const addToast = (msg, type = "info") => {
+  const stepCountRef = useRef(0);
+  const isSteppingRef = useRef(false);
+  const currentActionRef = useRef(telemetry.currentAction);
+  const telemetryRef = useRef(telemetry);
+  const lastObservedSignatureRef = useRef("");
+  const hasMountedRef = useRef(false);
+
+  useEffect(() => {
+    currentActionRef.current = telemetry.currentAction;
+    telemetryRef.current = telemetry;
+  }, [telemetry]);
+
+  const appendInferenceLog = useCallback((lines) => {
+    const items = Array.isArray(lines) ? lines : [lines];
+    setInferenceLogs(prev => [...prev, ...items].slice(-12));
+  }, []);
+
+  const addToast = useCallback((msg, type = "info") => {
     const id = Date.now() + Math.random();
-    setToasts(prev => {
-      // Giữ tối đa 3 toast mới nhất để không nghẽn DOM và hiệu ứng mượt mà
-      const trimmed = prev.slice(-2);
-      return [...trimmed, { id, msg, type }];
-    });
+    setToasts(prev => [...prev.slice(-2), { id, msg, type }]);
     setTimeout(() => {
       setToasts(prev => prev.filter(t => t.id !== id));
     }, 2500);
-  };
-
-  // Khởi tạo ban đầu
-  useEffect(() => {
-    initClassroom();
   }, []);
 
-  useEffect(() => {
-    const refreshLearnerData = async () => {
-      try {
-        const [summaryRes, studentsRes] = await Promise.all([
-          fetch(`/v1/classes/${classId}/state`),
-          fetch(`/v1/classes/${classId}/students`)
-        ]);
-        if (!summaryRes.ok || !studentsRes.ok) return;
-        const summary = await summaryRes.json();
-        const { students: observed = [] } = await studentsRes.json();
-        const byId = new Map(observed.map(student => [student.id, student]));
-        setStudents(current => current.map(student => {
-          const live = byId.get(student.id);
-          if (!live) return student;
-          const events = live.recent_events || [];
-          const lastEvent = events[events.length - 1];
-          const activityStatus = lastEvent?.event_type === 'question_open'
-            ? `Đang làm ${lastEvent.question_id}`
-            : lastEvent?.event_type === 'quiz_answer'
-              ? `Đã trả lời ${lastEvent.question_id}`
-              : student.activityStatus;
-          const recentLogs = events.slice(-5).map(event => ({
-            q: event.question_id || event.event_type,
-            ans: event.event_type === 'question_open' ? 'Đang làm' : event.is_correct ? 'Correct' : 'Incorrect',
-            elapsed: event.response_ms ? `${Math.round(event.response_ms / 1000)}s` : '—',
-            firstClick: Number.isFinite(event.first_click_ms) ? `${(event.first_click_ms / 1000).toFixed(1)}s` : null,
-          }));
-          return {
-            ...student,
-            display_name: live.display_name || student.display_name,
-            mastery: live.mastery,
-            isWeak: live.mastery < 0.4,
-            activityStatus,
-            recentLogs,
-            state_snapshot: live.state_snapshot,
-          };
-        }));
-        setTelemetry(current => ({
-          ...current,
-          meanMastery: summary.mean_mastery,
-          q25Mastery: summary.q25_mastery,
-          q75Mastery: summary.q75_mastery
-        }));
-      } catch (error) {
-        console.warn('Could not refresh learner events:', error);
-      }
-    };
-    const timer = setInterval(refreshLearnerData, 2500);
-    return () => clearInterval(timer);
-  }, [classId]);
-
-  // Khi thay đổi chế độ thuật toán (CQL vs Inverse RL), gọi lại khuyến nghị ngay
-  useEffect(() => {
-    fetchRecommendation(telemetry.timeRemainingMinutes, telemetry.workload, policyMode);
-  }, [policyMode]);
-
-  const initClassroom = async (notify = false, duration = sessionDuration) => {
-    try {
-      const res = await fetch("/v1/demo/init-classroom", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ class_id: classId, cohort_size: 48, seed: 42, duration_minutes: duration })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setStudents(data.students || []);
-        if (data.telemetry) setTelemetry(prev => ({ ...prev, ...data.telemetry }));
-        fetchRecommendation(data.telemetry?.timeRemainingMinutes || duration, data.telemetry?.workload || 3.5, policyMode);
-        runWhatIf(true);
-        if (notify) addToast(`Đã nạp thành công 48 sinh viên! Buổi học: ${duration} phút.`, "success");
-        return;
-      }
-    } catch (err) {
-      console.warn("Backend not reached, fallback to local cohort generator:", err);
-    }
-    generateLocalCohort();
-    setTelemetry(prev => ({ ...prev, timeRemainingMinutes: duration, timeElapsedMinutes: 0.0 }));
-    runWhatIf(true);
-    if (notify) addToast(`Đã nạp thành công 48 sinh viên! Buổi học: ${duration} phút.`, "success");
-  };
-
-  const handleDurationChange = (newDuration) => {
-    setSessionDuration(newDuration);
-    initClassroom(true, newDuration);
-  };
-
-  const generateLocalCohort = () => {
-    const list = [];
-    const ednetIds = [
-      "u10023", "u10025", "u10034", "u10041", "u10052", "u10067", "u10078", "u10089",
-      "u10101", "u10115", "u10122", "u10134", "u10145", "u10156", "u10167", "u10178",
-      "u10190", "u10203", "u10214", "u10228", "u10239", "u10250", "u10261", "u10275",
-      "u10286", "u10298", "u10310", "u10321", "u10335", "u10346", "u10359", "u10370",
-      "u10382", "u10394", "u10405", "u10418", "u10429", "u10441", "u10452", "u10465",
-      "u10476", "u10488", "u10501", "u10512", "u10524", "u10536", "u10547", "u10559"
-    ];
-
-    for (let i = 0; i < 48; i++) {
-      const rawM = (Math.random() + Math.random() + Math.random()) / 3.0;
-      const mastery = Math.min(0.95, Math.max(0.15, rawM + (Math.random() * 0.2 - 0.1)));
-      const attention = Math.min(0.95, Math.max(0.35, 0.75 + (Math.random() * 0.3 - 0.15)));
-      const fatigue = Math.min(0.80, Math.max(0.05, 0.15 + (Math.random() * 0.2 - 0.05)));
-
-      list.push({
-        id: ednetIds[i] || `u10${i < 10 ? '0' + i : i}`,
-        row: Math.floor(i / 8) + 1,
-        col: (i % 8) + 1,
-        mastery: parseFloat(mastery.toFixed(3)),
-        attention: parseFloat(attention.toFixed(3)),
-        fatigue: parseFloat(fatigue.toFixed(3)),
-        isWeak: mastery < 0.40,
-        recentLogs: [
-          { q: `q${1000 + i} (Algebra)`, ans: mastery > 0.4 ? "Correct (b)" : "Incorrect (a)", elapsed: `${Math.floor(15 + Math.random() * 20)}s` },
-          { q: `q${2000 + i} (Geometry)`, ans: mastery > 0.55 ? "Correct (c)" : "Incorrect (d)", elapsed: `${Math.floor(20 + Math.random() * 25)}s` }
-        ]
-      });
-    }
-    setStudents(list);
-    computeStats(list);
-  };
-
-  const computeStats = (currentStudents) => {
+  const computeStats = useCallback((currentStudents) => {
     if (!currentStudents.length) return;
     const masteries = currentStudents.map(s => s.mastery).sort((a, b) => a - b);
     const attentions = currentStudents.map(s => s.attention);
@@ -252,9 +121,41 @@ function TeacherDashboard() {
       meanAttention: meanAtt,
       meanFatigue: meanFat
     }));
-  };
+    setTelemetryUpdateKey(k => k + 1);
+  }, []);
 
-  const fetchRecommendation = async (timeRem = telemetry.timeRemainingMinutes, workload = telemetry.workload, mode = policyMode) => {
+  const generateLocalCohort = useCallback(() => {
+    const list = [];
+    for (let i = 0; i < 48; i++) {
+      const rawM = ((i % 7) + 2) / 10.0;
+      const mastery = Math.min(0.95, Math.max(0.15, rawM));
+      const attention = 0.75;
+      const fatigue = 0.15;
+      list.push({
+        id: EDNET_FALLBACK_IDS[i] || `u10${i < 10 ? '0' + i : i}`,
+        row: Math.floor(i / 8) + 1,
+        col: (i % 8) + 1,
+        mastery: parseFloat(mastery.toFixed(3)),
+        attention,
+        fatigue,
+        isWeak: mastery < 0.40,
+        recentLogs: [
+          { q: `q${1000 + i} (Algebra)`, ans: mastery > 0.4 ? "Correct (b)" : "Incorrect (a)", elapsed: "20s" },
+          { q: `q${2000 + i} (Geometry)`, ans: mastery > 0.55 ? "Correct (c)" : "Incorrect (d)", elapsed: "28s" }
+        ]
+      });
+    }
+    setStudents(list);
+    computeStats(list);
+  }, [computeStats]);
+
+  const fetchRecommendation = useCallback(async (
+    timeRem = telemetryRef.current.timeRemainingMinutes,
+    workload = telemetryRef.current.workload,
+    mode = policyMode
+  ) => {
+    setIsInferring(true);
+    appendInferenceLog(`[Engine] Đang suy luận chính sách ${mode === "cql_irl" ? "MaxEnt-IRL" : "Discrete-CQL"} (T_rem=${Math.round(timeRem)}', W=${Number(workload).toFixed(1)})...`);
     try {
       const res = await fetch("/v1/recommendations", {
         method: "POST",
@@ -271,24 +172,88 @@ function TeacherDashboard() {
       if (res.ok) {
         const data = await res.json();
         setRecommendation(data);
+        if (Array.isArray(data.inference_steps) && data.inference_steps.length > 0) {
+          appendInferenceLog(data.inference_steps);
+        }
       }
     } catch (e) {
       console.warn("Could not fetch recommendation from API:", e);
+      appendInferenceLog("[Warning] Không kết nối được API suy luận.");
+    } finally {
+      setIsInferring(false);
     }
-  };
+  }, [appendInferenceLog, classId, policyMode]);
 
-  const ACTION_DURATIONS = {
-    groupwork: 10,
-    quiz: 3,
-    lecture: 15,
-    discussion: 8,
-    break: 5
-  };
+  const runWhatIf = useCallback(async (silent = false) => {
+    if (!silent) addToast("Đang chạy mô phỏng What-If Monte Carlo (30 rollouts)...", "info");
+    setIsSimulatingWhatIf(true);
+    appendInferenceLog("[Twin-M2] Đang chạy 30 Monte-Carlo rollouts cho 5 hành động...");
+    try {
+      const res = await fetch("/v1/simulations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          class_id: classId,
+          candidate_actions: ["groupwork", "quiz", "lecture", "discussion", "break"],
+          duration_minutes: 5.0,
+          num_samples: 6
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setWhatIfSims(data.simulations);
+        appendInferenceLog("[Twin-M2] Đã cập nhật dự báo phản thực 30 rollouts.");
+        if (!silent) addToast("Mô phỏng What-If hoàn tất!", "success");
+        return;
+      }
+    } catch (e) {
+      console.warn("Simulation fallback:", e);
+    } finally {
+      setIsSimulatingWhatIf(false);
+    }
+    if (!silent) addToast("Mô phỏng What-If hoàn tất!", "success");
+  }, [addToast, appendInferenceLog, classId]);
 
-  const stepClassroom = async (action, dtMinutes = 5.0, fromDecision = false) => {
+  const initClassroom = useCallback(async (notify = false, duration = sessionDuration) => {
+    setIsTelemetryUpdating(true);
+    setIsInferring(true);
+    appendInferenceLog(`[Init] Đang nạp lớp ${classId} (${duration}') & đồng bộ GRU-DKT...`);
+    try {
+      const res = await fetch("/v1/demo/init-classroom", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ class_id: classId, cohort_size: 48, seed: 42, duration_minutes: duration })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setStudents(data.students || []);
+        if (data.telemetry) {
+          setTelemetry(prev => ({ ...prev, ...data.telemetry }));
+          setTelemetryUpdateKey(k => k + 1);
+        }
+        setIsTelemetryUpdating(false);
+        await fetchRecommendation(data.telemetry?.timeRemainingMinutes || duration, data.telemetry?.workload || 0.0, policyMode);
+        runWhatIf(true);
+        if (notify) addToast(`Đã nạp thành công 48 sinh viên! Buổi học: ${duration} phút.`, "success");
+        return;
+      }
+    } catch (err) {
+      console.warn("Backend not reached, fallback to local cohort generator:", err);
+    }
+    generateLocalCohort();
+    setTelemetry(prev => ({ ...prev, timeRemainingMinutes: duration, timeElapsedMinutes: 0.0 }));
+    setIsTelemetryUpdating(false);
+    setIsInferring(false);
+    runWhatIf(true);
+    if (notify) addToast(`Đã nạp thành công 48 sinh viên! Buổi học: ${duration} phút.`, "success");
+  }, [addToast, appendInferenceLog, classId, fetchRecommendation, generateLocalCohort, policyMode, runWhatIf, sessionDuration]);
+
+  const stepClassroom = useCallback(async (action, dtMinutes = 5.0, fromDecision = false) => {
     stepCountRef.current += 1;
     const currentStepCount = stepCountRef.current;
     currentActionRef.current = action;
+    setIsTelemetryUpdating(true);
+    appendInferenceLog(`[Twin-M2] Đang mô phỏng bước [${action.toUpperCase()}] (+${dtMinutes}') trên 48 sinh viên...`);
 
     try {
       const res = await fetch("/v1/demo/step-classroom", {
@@ -307,11 +272,12 @@ function TeacherDashboard() {
           setTelemetry(prev => ({
             ...prev,
             ...data.telemetry,
-            currentAction: action // Luôn đồng bộ hành động vừa thực thi
+            currentAction: action
           }));
+          setTelemetryUpdateKey(k => k + 1);
         }
+        setIsTelemetryUpdating(false);
 
-        // Kiểm tra tiến trình hoạt động giáo viên đang phê duyệt thực thi
         if (activeDecisionRef.current && activeDecisionRef.current.isExecuting) {
           const currentElapsedInAct = (activeDecisionRef.current.elapsed || 0) + dtMinutes;
           if (currentElapsedInAct >= activeDecisionRef.current.duration) {
@@ -331,7 +297,6 @@ function TeacherDashboard() {
             .catch(err => console.warn("Background rec error:", err));
         }
 
-        // Chỉ chạy What-If khi thao tác thủ công hoặc mỗi 3 bước (15 phút lớp học) để tránh nghẽn CPU
         if (!isAutoPlay || currentStepCount % 3 === 0) {
           runWhatIf(true).catch(err => console.warn("Background what-if error:", err));
         }
@@ -347,44 +312,34 @@ function TeacherDashboard() {
       let m = s.mastery;
       let a = s.attention;
       let f = s.fatigue;
-      const noiseM = (Math.random() - 0.5) * 0.015;
-      const noiseA = (Math.random() - 0.5) * 0.02;
-      const noiseF = (Math.random() - 0.5) * 0.015;
-
       const effectiveAtt = a * Math.max(0.1, 1.0 - 0.7 * f * f);
 
       if (action === "lecture") {
-        m = Math.min(1.0, Math.max(0.0, m + 0.018 * dtFactor * effectiveAtt + noiseM));
-        a = Math.max(0.10, Math.min(1.0, a - 0.05 * dtFactor + noiseA));
-        f = Math.min(1.0, f + 0.045 * dtFactor + noiseF);
+        m = Math.min(1.0, Math.max(0.0, m + 0.018 * dtFactor * effectiveAtt));
+        a = Math.max(0.10, Math.min(1.0, a - 0.05 * dtFactor));
+        f = Math.min(1.0, f + 0.045 * dtFactor);
       } else if (action === "quiz") {
         if (f > 0.55) {
-          m = Math.max(0.0, m - 0.012 * dtFactor + noiseM);
-          a = Math.max(0.10, a - 0.04 * dtFactor + noiseA);
-          f = Math.min(1.0, f + 0.075 * dtFactor + noiseF);
+          m = Math.max(0.0, m - 0.012 * dtFactor);
+          a = Math.max(0.10, a - 0.04 * dtFactor);
+          f = Math.min(1.0, f + 0.075 * dtFactor);
         } else {
-          m = Math.min(1.0, m + 0.032 * dtFactor + noiseM);
-          a = Math.min(1.0, a + 0.03 * dtFactor + noiseA);
-          f = Math.min(1.0, f + 0.055 * dtFactor + noiseF);
+          m = Math.min(1.0, m + 0.032 * dtFactor);
+          a = Math.min(1.0, a + 0.03 * dtFactor);
+          f = Math.min(1.0, f + 0.055 * dtFactor);
         }
       } else if (action === "groupwork") {
-        if (f > 0.65) {
-          m = Math.min(1.0, m + 0.002 * dtFactor + noiseM);
-          a = Math.max(0.10, a - 0.03 * dtFactor + noiseA);
-          f = Math.min(1.0, f + 0.04 * dtFactor + noiseF);
-        } else {
-          m = Math.min(1.0, m + 0.035 * dtFactor + noiseM);
-          a = Math.min(1.0, a + 0.04 * dtFactor + noiseA);
-          f = Math.min(1.0, f + 0.025 * dtFactor + noiseF);
-        }
+        m = Math.min(1.0, m + (f > 0.65 ? 0.002 : 0.035) * dtFactor);
+        a = Math.min(1.0, Math.max(0.10, a + (f > 0.65 ? -0.03 : 0.04) * dtFactor));
+        f = Math.min(1.0, f + (f > 0.65 ? 0.04 : 0.025) * dtFactor);
       } else if (action === "discussion") {
-        m = Math.min(1.0, m + 0.022 * dtFactor * effectiveAtt + noiseM);
-        a = Math.min(1.0, a + 0.05 * dtFactor + noiseA);
-        f = Math.min(1.0, f + 0.035 * dtFactor + noiseF);
+        m = Math.min(1.0, m + 0.022 * dtFactor * effectiveAtt);
+        a = Math.min(1.0, a + 0.05 * dtFactor);
+        f = Math.min(1.0, f + 0.035 * dtFactor);
       } else if (action === "break") {
-        m = Math.max(0.0, m - 0.002 * dtFactor + noiseM);
-        a = Math.min(1.0, a + 0.25 * dtFactor + noiseA);
-        f = Math.max(0.05, f - 0.28 * dtFactor + noiseF);
+        m = Math.max(0.0, m - 0.002 * dtFactor);
+        a = Math.min(1.0, a + 0.25 * dtFactor);
+        f = Math.max(0.05, f - 0.28 * dtFactor);
       }
 
       return {
@@ -398,6 +353,7 @@ function TeacherDashboard() {
 
     setStudents(updated);
     computeStats(updated);
+    setIsTelemetryUpdating(false);
 
     const costMap = { lecture: 1.0, quiz: 1.8, groupwork: 2.0, discussion: 1.5, break: -1.5 };
     const actCost = (costMap[action] || 1.0) * dtFactor;
@@ -406,7 +362,7 @@ function TeacherDashboard() {
       const co2Delta = action === "break" ? -140 : (action === "lecture" ? 15 : 22);
       const newCo2 = Math.min(1400, Math.max(450, prev.co2 + co2Delta * dtFactor));
       const newElapsed = (prev.timeElapsedMinutes || 0) + dtMinutes;
-      const newRemaining = Math.max(0.0, 180.0 - newElapsed);
+      const newRemaining = Math.max(0.0, sessionDuration - newElapsed);
       const newWorkload = Math.max(0.5, (prev.workload * 0.95) + actCost);
 
       return {
@@ -425,7 +381,7 @@ function TeacherDashboard() {
         addToast(`Hoạt động [${action.toUpperCase()}] (${activeDecisionRef.current.duration} phút) đã hoàn tất! AI đang tính toán bước kế tiếp.`, "success");
         setActiveDecision(null);
         activeDecisionRef.current = null;
-        fetchRecommendation(telemetry.timeRemainingMinutes, telemetry.workload, policyMode);
+        fetchRecommendation(telemetryRef.current.timeRemainingMinutes, telemetryRef.current.workload, policyMode);
       } else {
         const updatedDecision = { ...activeDecisionRef.current, elapsed: currentElapsedInAct };
         setActiveDecision(updatedDecision);
@@ -433,28 +389,153 @@ function TeacherDashboard() {
       }
     } else if (!fromDecision) {
       addToast(`Đang thực thi [${action.toUpperCase()}] (+${dtMinutes} phút)...`, "info");
-      fetchRecommendation(telemetry.timeRemainingMinutes, telemetry.workload, policyMode);
+      fetchRecommendation(telemetryRef.current.timeRemainingMinutes, telemetryRef.current.workload, policyMode);
     }
 
     runWhatIf(true);
+  }, [addToast, appendInferenceLog, classId, computeStats, fetchRecommendation, isAutoPlay, policyMode, runWhatIf, sessionDuration, students]);
+
+  // Khởi tạo ban đầu
+  useEffect(() => {
+    if (hasMountedRef.current) return;
+    hasMountedRef.current = true;
+    initClassroom(false, 180);
+  }, [initClassroom]);
+
+  // Auto-tick timer: khi bật AutoPlay, sau mỗi 5 giây tự động tiến triển 5 phút lớp học
+  useEffect(() => {
+    let timer = null;
+    if (isAutoPlay) {
+      timer = setInterval(async () => {
+        if (isSteppingRef.current) return;
+        if (telemetryRef.current.timeRemainingMinutes <= 0.0) {
+          setIsAutoPlay(false);
+          addToast(`Buổi học (${sessionDuration} phút) đã hoàn tất! Các mô hình đã ghi nhận toàn bộ tiến trình học tập.`, "success");
+          return;
+        }
+        isSteppingRef.current = true;
+        try {
+          await stepClassroom(currentActionRef.current || "lecture", 5.0);
+        } catch (e) {
+          console.warn("Auto-step error:", e);
+        } finally {
+          isSteppingRef.current = false;
+        }
+      }, 5000);
+    }
+    return () => {
+      if (timer) clearInterval(timer);
+    };
+  }, [addToast, isAutoPlay, sessionDuration, stepClassroom]);
+
+  // Polling LMS learner events mỗi 2.5s và kích hoạt tái suy luận khi có bài nộp mới từ /learn
+  useEffect(() => {
+    const refreshLearnerData = async () => {
+      try {
+        const [summaryRes, studentsRes] = await Promise.all([
+          fetch(`/v1/classes/${classId}/state`),
+          fetch(`/v1/classes/${classId}/students`)
+        ]);
+        if (!summaryRes.ok || !studentsRes.ok) return;
+        const summary = await summaryRes.json();
+        const { students: observed = [] } = await studentsRes.json();
+        const byId = new Map(observed.map(student => [student.id, student]));
+        const signature = observed
+          .map(s => `${s.id}:${s.n_obs}:${s.last_ts}`)
+          .join("|");
+        const hasNewLmsEvent =
+          Boolean(lastObservedSignatureRef.current) &&
+          lastObservedSignatureRef.current !== signature &&
+          observed.some(s => (s.recent_events || []).some(ev => ev.source === "classtwin_lms"));
+        lastObservedSignatureRef.current = signature;
+
+        if (hasNewLmsEvent) {
+          setIsTelemetryUpdating(true);
+          appendInferenceLog("[LMS → GRU-DKT] Nhận sự kiện làm bài mới từ /learn -> đang cập nhật & suy luận...");
+        }
+
+        setStudents(current => current.map(student => {
+          const live = byId.get(student.id);
+          if (!live) return student;
+          const events = live.recent_events || [];
+          const lastEvent = events[events.length - 1];
+          const activityStatus = lastEvent?.event_type === 'question_open'
+            ? `Đang làm ${lastEvent.question_id}`
+            : lastEvent?.event_type === 'quiz_answer'
+              ? `Đã trả lời ${lastEvent.question_id}`
+              : student.activityStatus;
+          const recentLogs = events.length > 0
+            ? events.slice(-5).map(event => ({
+                q: event.question_id || event.event_type,
+                ans: event.event_type === 'question_open' ? 'Đang làm' : event.is_correct ? 'Correct' : 'Incorrect',
+                elapsed: event.response_ms ? `${Math.round(event.response_ms / 1000)}s` : '—',
+                firstClick: Number.isFinite(event.first_click_ms) ? `${(event.first_click_ms / 1000).toFixed(1)}s` : null,
+              }))
+            : student.recentLogs;
+          return {
+            ...student,
+            display_name: live.display_name || student.display_name,
+            mastery: live.mastery,
+            isWeak: live.mastery < 0.4,
+            activityStatus,
+            recentLogs,
+            state_snapshot: live.state_snapshot,
+          };
+        }));
+        setTelemetry(current => ({
+          ...current,
+          meanMastery: summary.mean_mastery,
+          q25Mastery: summary.q25_mastery,
+          q75Mastery: summary.q75_mastery
+        }));
+
+        if (hasNewLmsEvent) {
+          setTelemetryUpdateKey(k => k + 1);
+          setIsTelemetryUpdating(false);
+          fetchRecommendation(telemetryRef.current.timeRemainingMinutes, telemetryRef.current.workload, policyMode)
+            .catch(err => console.warn("LMS refresh recommendation error:", err));
+        }
+      } catch (error) {
+        console.warn('Could not refresh learner events:', error);
+      }
+    };
+    const timer = setInterval(refreshLearnerData, 2500);
+    return () => clearInterval(timer);
+  }, [appendInferenceLog, classId, fetchRecommendation, policyMode]);
+
+  const handlePolicyModeChange = (nextMode) => {
+    setPolicyMode(nextMode);
+    fetchRecommendation(telemetry.timeRemainingMinutes, telemetry.workload, nextMode);
+  };
+
+  const handleDurationChange = (newDuration) => {
+    setSessionDuration(newDuration);
+    initClassroom(true, newDuration);
   };
 
   const handleTeacherDecision = async (status, overrideAction = null, reason = "") => {
+    if (!recommendation?.decision_id) return;
     const executedAction = overrideAction || recommendation.recommended_action || "groupwork";
     const durationMin = ACTION_DURATIONS[executedAction] || 5;
 
     try {
-      await fetch("/v1/teacher-decisions", {
+      const decRes = await fetch("/v1/teacher-decisions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          decision_id: recommendation.decision_id || `dec_${Date.now()}`,
+          decision_id: recommendation.decision_id,
           status: status,
           executed_action: executedAction,
           actual_duration_s: durationMin * 60,
           override_reason: reason
         })
       });
+      if (decRes.ok) {
+        const decData = await decRes.json();
+        if (typeof decData.cumulative_workload === "number") {
+          setTelemetry(prev => ({ ...prev, workload: decData.cumulative_workload }));
+        }
+      }
     } catch (e) {
       console.warn("Could not sync teacher decision:", e);
     }
@@ -471,7 +552,6 @@ function TeacherDashboard() {
     ]);
 
     if (status !== "REJECTED") {
-      // Khóa và hiển thị đúng hành động giáo viên đã chọn kèm theo dõi tiến độ
       const decisionObj = {
         action: executedAction,
         status: status,
@@ -498,31 +578,6 @@ function TeacherDashboard() {
     await fetchRecommendation(telemetry.timeRemainingMinutes, telemetry.workload, policyMode);
   };
 
-  const runWhatIf = async (silent = false) => {
-    if (!silent) addToast("Đang chạy mô phỏng What-If Monte Carlo...", "info");
-    try {
-      const res = await fetch("/v1/simulations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          class_id: classId,
-          candidate_actions: ["groupwork", "quiz", "lecture", "discussion", "break"],
-          duration_minutes: 5.0,
-          num_samples: 4
-        })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setWhatIfSims(data.simulations);
-        if (!silent) addToast("Mô phỏng What-If hoàn tất!", "success");
-        return;
-      }
-    } catch (e) {
-      console.warn("Simulation fallback:", e);
-    }
-    if (!silent) addToast("Mô phỏng What-If hoàn tất!", "success");
-  };
-
   const filteredStudents = students.filter(s => {
     if (activeFilter === "weak") return s.mastery < 0.40;
     if (activeFilter === "low-att") return s.attention < 0.50;
@@ -534,12 +589,11 @@ function TeacherDashboard() {
     <div className="app-container">
       <a className="role-switch role-switch-secondary" href="/teacher">Soạn & giao bài ↗</a>
       <a className="role-switch" href="/learn">Mở LMS học viên ↗</a>
-      {/* Top Header with Policy Mode Switcher */}
       <Header
         isAutoPlay={isAutoPlay}
         setIsAutoPlay={setIsAutoPlay}
         policyMode={policyMode}
-        setPolicyMode={setPolicyMode}
+        setPolicyMode={handlePolicyModeChange}
         sessionDuration={sessionDuration}
         onDurationChange={handleDurationChange}
         onInitClassroom={() => initClassroom(true, sessionDuration)}
@@ -548,15 +602,17 @@ function TeacherDashboard() {
         addToast={addToast}
         telemetryAction={telemetry.currentAction}
         studentCount={students.length || 48}
+        isInferring={isInferring || isTelemetryUpdating || isSimulatingWhatIf}
       />
 
-      {/* Main Layout */}
       <main className="main-layout">
         <div className="center-content">
-          {/* Telemetry Row */}
-          <TelemetryRow telemetry={telemetry} />
+          <TelemetryRow
+            telemetry={telemetry}
+            isUpdating={isTelemetryUpdating}
+            updateKey={telemetryUpdateKey}
+          />
 
-          {/* Seating Map Section */}
           <ClassroomGrid
             students={students}
             filteredStudents={filteredStudents}
@@ -567,23 +623,23 @@ function TeacherDashboard() {
           />
         </div>
 
-        {/* Right Sidebar: AI Decision Support & Teacher Action */}
         <aside className="sidebar-panel">
           <RecommendationCard
             recommendation={recommendation}
             activeDecision={activeDecision}
+            isInferring={isInferring}
+            inferenceLogs={inferenceLogs}
             onTeacherDecision={handleTeacherDecision}
             onOpenModifyModal={() => setShowModifyModal(true)}
             onRequestNextRecommendation={handleRequestNextRecommendation}
           />
 
-          <WhatIfPanel whatIfSims={whatIfSims} />
+          <WhatIfPanel whatIfSims={whatIfSims} isSimulating={isSimulatingWhatIf} />
 
           <AuditTrail auditTrail={auditTrail} />
         </aside>
       </main>
 
-      {/* Modals & Toasts */}
       <StudentModal
         student={selectedStudent}
         onClose={() => setSelectedStudent(null)}

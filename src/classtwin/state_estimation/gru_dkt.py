@@ -1,3 +1,4 @@
+from pathlib import Path
 import torch
 import torch.nn as nn
 from typing import Tuple, Optional
@@ -80,3 +81,28 @@ class GRUDKT(nn.Module):
             logits, next_hidden = self.forward(q_t, resp_t, el_t, hidden_state)
             probs = torch.sigmoid(logits.squeeze(1))  # [1, num_questions + 1]
             return probs, next_hidden
+
+
+def load_gru_dkt_checkpoint(checkpoint_path: Path) -> Optional[GRUDKT]:
+    """Load a trained GRUDKT checkpoint, inferring vocabulary and hidden dimensions."""
+    path = Path(checkpoint_path)
+    if not path.exists():
+        return None
+    state_dict = torch.load(path, map_location="cpu")
+    q_weight = state_dict.get("q_embedding.weight")
+    out_weight = state_dict.get("out_proj.weight")
+    if q_weight is None or out_weight is None:
+        raise ValueError(f"Invalid GRUDKT checkpoint at {path}")
+    num_questions = int(q_weight.shape[0]) - 1
+    d_model = int(q_weight.shape[1])
+    d_hidden = int(out_weight.shape[1])
+    model = GRUDKT(
+        num_questions=num_questions,
+        d_model=d_model,
+        d_hidden=d_hidden,
+        num_layers=1,
+        dropout=0.0,
+    )
+    model.load_state_dict(state_dict)
+    model.eval()
+    return model

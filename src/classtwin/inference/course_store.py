@@ -37,6 +37,7 @@ class CourseStore:
                     options_json TEXT NOT NULL,
                     correct_index INTEGER NOT NULL,
                     explanation TEXT NOT NULL,
+                    hints_json TEXT NOT NULL DEFAULT '[]',
                     created_at TEXT NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS assignments (
@@ -57,6 +58,9 @@ class CourseStore:
                 CREATE INDEX IF NOT EXISTS idx_active_assignment
                     ON assignments(class_id, status, created_at);
             """)
+            cols = {row["name"] for row in db.execute("PRAGMA table_info(questions)")}
+            if "hints_json" not in cols:
+                db.execute("ALTER TABLE questions ADD COLUMN hints_json TEXT NOT NULL DEFAULT '[]'")
             has_questions = db.execute("SELECT 1 FROM questions LIMIT 1").fetchone()
             if not has_questions:
                 self._seed_demo(db)
@@ -65,14 +69,47 @@ class CourseStore:
     def _seed_demo(db):
         now = datetime.now(timezone.utc).isoformat()
         examples = [
-            ("demo-algebra-01", "Đại số", "Nghiệm của phương trình 2x + 6 = 14 là gì?", ["x = 3", "x = 4", "x = 5", "x = 10"], 1, "Trừ 6 hai vế được 2x = 8, vậy x = 4."),
-            ("demo-algebra-02", "Đại số", "Rút gọn 3(a + 2) − a.", ["2a + 6", "3a + 2", "2a + 2", "a + 6"], 0, "Phân phối 3 rồi thu gọn: 3a + 6 − a = 2a + 6."),
-            ("demo-algebra-03", "Đại số", "20% của 150 bằng bao nhiêu?", ["20", "25", "30", "35"], 2, "20% = 0,2; 0,2 × 150 = 30."),
+            (
+                "demo-algebra-01",
+                "Đại số",
+                "Nghiệm của phương trình 2x + 6 = 14 là gì?",
+                ["x = 3", "x = 4", "x = 5", "x = 10"],
+                1,
+                "Trừ 6 hai vế được 2x = 8, vậy x = 4.",
+                [
+                    "Bước 1: Chuyển hằng số +6 sang vế phải (14 − 6) để cô lập 2x.",
+                    "Bước 2: Chia cả hai vế của 2x = 8 cho 2 để tìm x."
+                ],
+            ),
+            (
+                "demo-algebra-02",
+                "Đại số",
+                "Rút gọn 3(a + 2) − a.",
+                ["2a + 6", "3a + 2", "2a + 2", "a + 6"],
+                0,
+                "Phân phối 3 rồi thu gọn: 3a + 6 − a = 2a + 6.",
+                [
+                    "Bước 1: Nhân phân phối 3 vào (a + 2) để được 3a + 6.",
+                    "Bước 2: Gom các hạng tử đồng dạng: (3a − a) + 6."
+                ],
+            ),
+            (
+                "demo-algebra-03",
+                "Đại số",
+                "20% của 150 bằng bao nhiêu?",
+                ["20", "25", "30", "35"],
+                2,
+                "20% = 0,2; 0,2 × 150 = 30.",
+                [
+                    "Bước 1: Đổi 20% sang dạng thập phân (20 / 100 = 0,2) hoặc 1/5.",
+                    "Bước 2: Nhân 0,2 với 150 (hoặc chia 150 cho 5)."
+                ],
+            ),
         ]
-        for question_id, topic, prompt, options, correct_index, explanation in examples:
+        for question_id, topic, prompt, options, correct_index, explanation, hints in examples:
             db.execute(
-                "INSERT INTO questions VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (question_id, topic, prompt, json.dumps(options, ensure_ascii=False), correct_index, explanation, now),
+                "INSERT INTO questions (id, topic, prompt, options_json, correct_index, explanation, hints_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (question_id, topic, prompt, json.dumps(options, ensure_ascii=False), correct_index, explanation, json.dumps(hints, ensure_ascii=False), now),
             )
         assignment_id = "assignment-algebra-demo"
         db.execute(
@@ -86,10 +123,18 @@ class CourseStore:
 
     @staticmethod
     def _question(row: sqlite3.Row) -> dict[str, Any]:
+        raw_hints = row["hints_json"] if "hints_json" in row.keys() else "[]"
+        hints = json.loads(raw_hints or "[]")
+        if not hints:
+            hints = [
+                f"Bước 1: Xác định dữ kiện chính và quy tắc trong chủ đề {row['topic']}.",
+                "Bước 2: Kiểm tra lại phép biến đổi hoặc loại trừ đáp án không hợp lý trước khi nộp.",
+            ]
         return {
             "id": row["id"], "topic": row["topic"], "prompt": row["prompt"],
             "options": json.loads(row["options_json"]),
             "correct_index": row["correct_index"], "explanation": row["explanation"],
+            "hints": hints,
             "created_at": row["created_at"],
         }
 
@@ -100,10 +145,11 @@ class CourseStore:
     def create_question(self, payload: dict[str, Any]) -> dict[str, Any]:
         question_id = f"question-{uuid4().hex[:12]}"
         now = datetime.now(timezone.utc).isoformat()
+        hints = [h.strip() for h in (payload.get("hints") or []) if str(h).strip()]
         with self._connect() as db:
             db.execute(
-                "INSERT INTO questions VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (question_id, payload["topic"], payload["prompt"], json.dumps(payload["options"], ensure_ascii=False), payload["correct_index"], payload["explanation"], now),
+                "INSERT INTO questions (id, topic, prompt, options_json, correct_index, explanation, hints_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (question_id, payload["topic"], payload["prompt"], json.dumps(payload["options"], ensure_ascii=False), payload["correct_index"], payload["explanation"], json.dumps(hints, ensure_ascii=False), now),
             )
             row = db.execute("SELECT * FROM questions WHERE id = ?", (question_id,)).fetchone()
             return self._question(row)

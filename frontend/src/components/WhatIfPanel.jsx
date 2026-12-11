@@ -1,36 +1,24 @@
 import React from 'react';
 
-const actionLabels = {
-  groupwork: "Thảo luận nhóm",
-  quiz: "Kiểm tra ngắn",
-  lecture: "Giảng bài tiếp",
-  discussion: "Hỏi đáp mở",
-  break: "Nghỉ giải lao"
-};
+export default function WhatIfPanel({ whatIfSims, isSimulating = false }) {
+  const totalRollouts = whatIfSims?.[0]?.total_rollout_samples || 30;
 
-const actionColors = {
-  groupwork: "linear-gradient(90deg, #8b5cf6, #d946ef)",
-  quiz: "linear-gradient(90deg, #38bdf8, #2563eb)",
-  lecture: "linear-gradient(90deg, #64748b, #94a3b8)",
-  discussion: "linear-gradient(90deg, #06b6d4, #10b981)",
-  break: "linear-gradient(90deg, #10b981, #34d399)"
-};
-
-export default function WhatIfPanel({ whatIfSims }) {
   return (
     <div className="glass-box">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
         <h3 style={{ fontSize: "0.95rem", fontWeight: 700, fontFamily: "'Outfit', sans-serif" }}>
           Dự Báo What-If (Monte Carlo M2)
         </h3>
-        <span style={{ fontSize: "0.72rem", color: "var(--text-dim)" }}>10 rollouts</span>
+        <span style={{ fontSize: "0.72rem", color: isSimulating ? "#38bdf8" : "var(--text-dim)" }}>
+          {isSimulating ? "Đang rollout..." : `${totalRollouts} rollouts`}
+        </span>
       </div>
 
       <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", lineHeight: 1.4 }}>
         Mô phỏng đa kịch bản nếu giáo viên chọn các hành động sư phạm khác nhau:
       </p>
 
-      <div className="whatif-chart">
+      <div className={`whatif-chart ${isSimulating ? "infer-blur" : "infer-reveal"}`}>
         {whatIfSims.map(sim => {
           const act = sim.candidate_action;
           const deltaMVal = (sim.mean_delta_mastery || 0) * 100;
@@ -39,7 +27,6 @@ export default function WhatIfPanel({ whatIfSims }) {
           const rewStr = rawRew.toFixed(2);
           const isNegative = rawRew < 0;
 
-          // Chuẩn hóa chiều dài thanh tiến trình
           let widthPct = 20;
           if (rawRew >= 0) {
             widthPct = Math.min(100, Math.max(15, (rawRew / 0.6) * 100));
@@ -75,3 +62,19 @@ export default function WhatIfPanel({ whatIfSims }) {
     </div>
   );
 }
+
+const actionLabels = {
+  groupwork: "Thảo luận nhóm",
+  quiz: "Kiểm tra ngắn",
+  lecture: "Giảng bài tiếp",
+  discussion: "Hỏi đáp mở",
+  break: "Nghỉ giải lao"
+};
+
+const actionColors = {
+  groupwork: "linear-gradient(90deg, #8b5cf6, #d946ef)",
+  quiz: "linear-gradient(90deg, #38bdf8, #2563eb)",
+  lecture: "linear-gradient(90deg, #64748b, #94a3b8)",
+  discussion: "linear-gradient(90deg, #06b6d4, #10b981)",
+  break: "linear-gradient(90deg, #10b981, #34d399)"
+};

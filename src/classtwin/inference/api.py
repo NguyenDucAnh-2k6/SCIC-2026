@@ -7,6 +7,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 import json
 import time
+import zlib
 from uuid import uuid4
 import numpy as np
 
@@ -26,22 +27,30 @@ app = FastAPI(
 import torch
 from ..policies.cql import DiscreteCQL
 from ..policies.action_space import PEDAGOGICAL_ACTIONS
-from ..state_estimation.gru_dkt import GRUDKT
+from ..state_estimation.gru_dkt import GRUDKT, load_gru_dkt_checkpoint
+from ..state_estimation.probe_mastery import compute_probe_mastery
 
 repo_root = Path(__file__).resolve().parent.parent.parent.parent
 
 # Global singleton runtime state
 store = ClassroomStateStore()
 course_store = CourseStore(repo_root / "data" / "classtwin_demo.sqlite3")
+DEFAULT_PROBE_INDICES = list(range(100, 130))
+
+vocab_path = repo_root / "output" / "artifacts" / "vocab.json"
+_QUESTION_VOCAB: Dict[str, int] = {}
+if vocab_path.exists():
+    try:
+        _QUESTION_VOCAB = json.loads(vocab_path.read_text(encoding="utf-8"))
+    except Exception:
+        _QUESTION_VOCAB = {}
 
 # Load trained GRU-DKT Model if exists
 dkt_model_path = repo_root / "output" / "models" / "gru_dkt.pt"
 dkt_inst = None
 if dkt_model_path.exists():
     try:
-        dkt_inst = GRUDKT(num_questions=12280, d_model=64, d_hidden=128, num_layers=1, dropout=0.0)
-        dkt_inst.load_state_dict(torch.load(dkt_model_path, map_location="cpu"))
-        dkt_inst.eval()
+        dkt_inst = load_gru_dkt_checkpoint(dkt_model_path)
     except Exception:
         dkt_inst = None
 
@@ -71,7 +80,12 @@ if irl_model_path.exists():
     except Exception as e:
         irl_inst = None
 
-engine = DecisionSupportEngine(state_store=store, cql_policy=cql_inst, irl_policy=irl_inst)
+engine = DecisionSupportEngine(
+    state_store=store,
+    cql_policy=cql_inst,
+    irl_policy=irl_inst,
+    dkt_active=(dkt_inst is not None),
+)
 demo_envs: Dict[str, ClassroomDigitalTwinEnv] = {}
 
 
@@ -80,6 +94,181 @@ def _safe_nonnegative_int(value: Any) -> int:
         return max(0, int(value or 0))
     except (TypeError, ValueError, OverflowError):
         return 0
+
+
+def _resolve_dkt_question_idx(question_id: Any, model: GRUDKT) -> int:
+    raw = str(question_id or "0")
+    if raw in _QUESTION_VOCAB:
+        idx = int(_QUESTION_VOCAB[raw])
+        if 1 <= idx <= model.num_questions:
+            return idx
+    digits = raw.lstrip("qQ")
+    if digits.isdigit():
+        idx = int(digits)
+        if 1 <= idx <= model.num_questions:
+            return idx
+    return 1 + (zlib.crc32(raw.encode("utf-8")) % max(1, model.num_questions))
+
+
+def _apply_quiz_answer_to_student(
+    class_id: str,
+    student_id: str,
+    event: Dict[str, Any],
+    build_snapshot: bool = False,
+) -> Dict[str, Any]:
+    curr = store.get_or_create_student_state(class_id, student_id)
+    prev_m = float(curr.get("mastery_estimate", 0.5))
+    hints = _safe_nonnegative_int(event.get("hints_used"))
+    response_ms = _safe_nonnegative_int(event.get("response_ms"))
+    attempts = max(1, _safe_nonnegative_int(event.get("attempts") or 1))
+    is_correct = bool(event["is_correct"])
+
+    confidence = max(0.35, 1.0 - min(hints, 3) * 0.15 - min(attempts - 1, 2) * 0.08)
+    if response_ms > 90000:
+        confidence *= 0.8
+
+    new_hidden = curr["hidden"]
+    probe_m = float(curr.get("probe_mastery", prev_m))
+    probe_unc = float(curr.get("uncertainty", 1.0))
+    dkt_used = False
+
+    if dkt_inst is not None:
+        hidden_vec = np.asarray(curr["hidden"], dtype=np.float32).reshape(-1)
+        if hidden_vec.shape[0] != dkt_inst.d_hidden:
+            hidden_vec = np.zeros(dkt_inst.d_hidden, dtype=np.float32)
+        hidden_t = torch.from_numpy(hidden_vec).view(1, 1, dkt_inst.d_hidden)
+        prev_probe_m, _ = compute_probe_mastery(
+            dkt_inst, hidden_t, DEFAULT_PROBE_INDICES, n_observed=int(curr.get("n_obs", 0))
+        )
+        q_idx = _resolve_dkt_question_idx(event.get("question_id"), dkt_inst)
+        _, next_hidden = dkt_inst.step_single(
+            q_idx=q_idx,
+            response=1.0 if is_correct else 0.0,
+            elapsed_ms=float(max(100, response_ms)),
+            hidden_state=hidden_t,
+        )
+        probe_m, probe_unc = compute_probe_mastery(
+            dkt_inst, next_hidden, DEFAULT_PROBE_INDICES, n_observed=int(curr.get("n_obs", 0)) + 1
+        )
+        probe_delta = probe_m - prev_probe_m
+        new_hidden = next_hidden[-1, 0].detach().cpu().numpy().astype(np.float32)
+        dkt_used = True
+        step_delta = (0.04 * confidence + max(0.0, probe_delta)) if is_correct else (-0.045 + min(0.0, probe_delta))
+        new_m = min(1.0, max(0.0, prev_m + step_delta))
+    else:
+        delta = 0.05 * confidence if is_correct else -0.05
+        new_m = min(1.0, max(0.0, prev_m + delta))
+
+    store.update_student_state(
+        class_id=class_id,
+        student_id=student_id,
+        hidden=new_hidden,
+        ts_ms=_safe_nonnegative_int(event.get("event_ts_ms")),
+        mastery=new_m,
+        probe_mastery=round(float(probe_m), 4),
+        uncertainty=round(float(probe_unc), 4),
+        dkt_active=dkt_used,
+    )
+
+    if build_snapshot:
+        summary = store.get_class_summary(class_id)
+        mastery_values = [student["mastery"] for student in store.get_students(class_id)]
+        event_telemetry: Dict[str, Any] = {}
+        derived_features: Dict[str, Any] = {
+            "mean_mastery": summary["mean_mastery"],
+            "q25_mastery": summary["q25_mastery"],
+            "q75_mastery": summary["q75_mastery"],
+            "var_mastery": float(np.var(mastery_values)) if mastery_values else 0.0,
+            "rho_weak": float(np.mean(np.asarray(mastery_values) < 0.4)) if mastery_values else 0.0,
+            "hint_request_intensity": min(1.0, hints / 3.0),
+            "step_latency_norm": min(
+                1.0,
+                _safe_nonnegative_int(event.get("first_click_ms") if event.get("first_click_ms") is not None else response_ms) / 60000.0,
+            ),
+        }
+        source_details: Dict[str, str] = {
+            "mean_mastery": "observed learners' current mastery estimates in this class",
+            "q25_mastery": "25th percentile of observed learners' current mastery estimates",
+            "q75_mastery": "75th percentile of observed learners' current mastery estimates",
+            "var_mastery": "variance of observed learners' current mastery estimates",
+            "rho_weak": "share of observed learners with mastery below 0.40",
+            "hint_request_intensity": "hints_used / 3, clipped to [0, 1]",
+            "step_latency_norm": (
+                "event.first_click_ms / 60000, clipped to [0, 1]"
+                if event.get("first_click_ms") is not None
+                else "event.response_ms / 60000, clipped to [0, 1]; first-click unavailable, using response-time proxy"
+            ),
+        }
+        video_val = event.get("video_progress") if event.get("video_progress") is not None else event.get("video_ratio")
+        if video_val is not None:
+            event_telemetry["video_engagement_ratio"] = float(video_val)
+            source_details["video_engagement_ratio"] = "event.video_progress from client media tracker"
+        if event.get("focus_ratio") is not None:
+            event_telemetry["mean_attention"] = float(event["focus_ratio"])
+            source_details["mean_attention"] = "event.focus_ratio from window focus/visibility tracker"
+        fatigue_val = event.get("session_fatigue_estimate") if event.get("session_fatigue_estimate") is not None else event.get("fatigue")
+        if fatigue_val is not None:
+            event_telemetry["session_fatigue_rate"] = float(fatigue_val)
+            source_details["session_fatigue_rate"] = "event.session_fatigue_estimate from client session tracker"
+        for aff_key in ("prob_frustrated", "prob_confused", "prob_concentrating", "prob_bored"):
+            if event.get(aff_key) is not None:
+                derived_features[aff_key] = float(event[aff_key])
+                source_details[aff_key] = f"Baker-Ryan cursor/dwell heuristic ({aff_key})"
+        if event.get("step_error_rate") is not None:
+            derived_features["step_error_rate"] = float(event["step_error_rate"])
+            source_details["step_error_rate"] = "event.step_error_rate from LMS step/attempt tracker"
+
+        event["state_snapshot"] = build_state_snapshot(
+            telemetry=event_telemetry,
+            derived_features=derived_features,
+            source_details=source_details,
+        )
+
+    return {
+        "prev_mastery": prev_m,
+        "new_mastery": new_m,
+        "probe_mastery": round(float(probe_m), 4),
+        "uncertainty": round(float(probe_unc), 4),
+        "dkt_active": dkt_used,
+    }
+
+
+def _sync_event_to_demo_env(class_id: str, student_id: str, event: Dict[str, Any], update_info: Dict[str, Any]) -> None:
+    env = demo_envs.get(class_id)
+    if env is None:
+        return
+    for learner in env.students:
+        if learner.student_id != student_id:
+            continue
+        learner.mastery = float(update_info["new_mastery"])
+        learner.uncertainty = float(update_info["uncertainty"])
+        learner.n_observed += 1
+        state_entry = store.get_or_create_student_state(class_id, student_id)
+        hidden_arr = np.asarray(state_entry["hidden"], dtype=np.float32).reshape(-1)
+        if hidden_arr.shape[0] == 128:
+            learner.hidden_state = torch.from_numpy(hidden_arr).view(1, 1, 128)
+        if "is_correct" in event:
+            err_rate = event.get("step_error_rate")
+            learner.step_error_rate = float(err_rate) if err_rate is not None else (0.0 if bool(event["is_correct"]) else 1.0)
+        if event.get("hints_used") is not None:
+            learner.hint_request_intensity = min(1.0, _safe_nonnegative_int(event.get("hints_used")) / 3.0)
+        latency_ms = event.get("first_click_ms") if event.get("first_click_ms") is not None else event.get("response_ms")
+        if latency_ms is not None:
+            learner.step_latency_norm = min(1.0, _safe_nonnegative_int(latency_ms) / 60000.0)
+        if event.get("focus_ratio") is not None:
+            learner.attention = float(np.clip(float(event["focus_ratio"]), 0.0, 1.0))
+        fatigue_val = event.get("session_fatigue_estimate") if event.get("session_fatigue_estimate") is not None else event.get("fatigue")
+        if fatigue_val is not None:
+            learner.fatigue = float(np.clip(float(fatigue_val), 0.0, 1.0))
+        for raw_key, aff_key in (
+            ("prob_frustrated", "frustrated"),
+            ("prob_confused", "confused"),
+            ("prob_concentrating", "concentrating"),
+            ("prob_bored", "bored"),
+        ):
+            if event.get(raw_key) is not None:
+                learner.affect_probs[aff_key] = float(np.clip(float(event[raw_key]), 0.01, 0.99))
+        break
 
 
 def restore_learning_state() -> None:
@@ -105,17 +294,7 @@ def restore_learning_state() -> None:
                         continue
                     curr = store.get_or_create_student_state(class_id, student_id)
                     if event.get("event_type") == "quiz_answer" and "is_correct" in event:
-                        hints = _safe_nonnegative_int(event.get("hints_used"))
-                        response_ms = _safe_nonnegative_int(event.get("response_ms"))
-                        confidence = max(0.35, 1.0 - min(hints, 3) * 0.15)
-                        if response_ms > 90000:
-                            confidence *= 0.8
-                        delta = 0.05 * confidence if bool(event["is_correct"]) else -0.05
-                        mastery = min(1.0, max(0.0, curr["mastery_estimate"] + delta))
-                        store.update_student_state(
-                            class_id, student_id, curr["hidden"],
-                            _safe_nonnegative_int(event.get("event_ts_ms")), mastery,
-                        )
+                        _apply_quiz_answer_to_student(class_id, student_id, event, build_snapshot=False)
                     else:
                         curr["last_ts"] = _safe_nonnegative_int(event.get("event_ts_ms"))
                     store.record_learning_event(class_id, student_id, event)
@@ -173,6 +352,7 @@ class QuestionCreateRequest(BaseModel):
     options: List[str] = Field(..., min_length=2, max_length=6)
     correct_index: int = Field(..., ge=0)
     explanation: str = Field(default="", max_length=1000)
+    hints: List[str] = Field(default_factory=list)
 
 class AssignmentPublishRequest(BaseModel):
     class_id: str = "class_scic_01"
@@ -188,7 +368,17 @@ class StudentAnswerRequest(BaseModel):
     response_ms: int = Field(default=0, ge=0)
     first_click_ms: Optional[int] = Field(default=None, ge=0)
     hints_used: int = Field(default=0, ge=0)
+    attempts: int = Field(default=1, ge=1)
     video_progress: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    focus_ratio: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    cursor_jitter: Optional[float] = Field(default=None, ge=0.0)
+    dwell_ms: Optional[int] = Field(default=None, ge=0)
+    session_fatigue_estimate: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    prob_frustrated: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    prob_confused: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    prob_concentrating: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    prob_bored: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    step_error_rate: Optional[float] = Field(default=None, ge=0.0, le=1.0)
 
 @app.get("/health")
 def health_check():
@@ -197,6 +387,7 @@ def health_check():
 @app.post("/v1/events:batch")
 def ingest_events_batch(req: EventBatchRequest):
     accepted_ids = []
+    inference_updates = []
     results_dir = repo_root / "data" / "demo_results"
     results_dir.mkdir(parents=True, exist_ok=True)
     event_log = results_dir / "learning_events.jsonl"
@@ -214,62 +405,25 @@ def ingest_events_batch(req: EventBatchRequest):
                 "received_at": datetime.now(timezone.utc).isoformat(),
             }
             curr = store.get_or_create_student_state(class_id, student_id)
-            prev_m = curr.get("mastery_estimate", 0.5)
-            new_m = prev_m
             if event.get("event_type") == "quiz_answer" and "is_correct" in event:
-                # Correct answers increase mastery; response latency and hints soften the gain.
-                hints = _safe_nonnegative_int(event.get("hints_used"))
-                response_ms = _safe_nonnegative_int(event.get("response_ms"))
-                confidence = max(0.35, 1.0 - min(hints, 3) * 0.15)
-                if response_ms > 90000:
-                    confidence *= 0.8
-                delta = 0.05 * confidence if bool(event["is_correct"]) else -0.05
-                new_m = min(1.0, max(0.0, prev_m + delta))
-                store.update_student_state(
-                    class_id=class_id,
-                    student_id=student_id,
-                    hidden=curr["hidden"],
-                    ts_ms=event["event_ts_ms"],
-                    mastery=new_m
-                )
-                # The response is the observation; cohort statistics are
-                # computed from currently observed learner states. Features
-                # without a real LMS/sensor source remain explicitly prior-filled.
-                summary = store.get_class_summary(class_id)
-                mastery_values = [student["mastery"] for student in store.get_students(class_id)]
-                event_telemetry = {}
-                if event.get("video_progress") is not None:
-                    event_telemetry["video_engagement_ratio"] = event["video_progress"]
-                first_click_ms = event.get("first_click_ms")
-                latency_ms = _safe_nonnegative_int(first_click_ms if first_click_ms is not None else response_ms)
-                event["state_snapshot"] = build_state_snapshot(
-                    telemetry=event_telemetry,
-                    derived_features={
-                        "mean_mastery": summary["mean_mastery"],
-                        "q25_mastery": summary["q25_mastery"],
-                        "q75_mastery": summary["q75_mastery"],
-                        "var_mastery": float(np.var(mastery_values)) if mastery_values else 0.0,
-                        "rho_weak": float(np.mean(np.asarray(mastery_values) < 0.4)) if mastery_values else 0.0,
-                        "hint_request_intensity": min(1.0, _safe_nonnegative_int(event.get("hints_used")) / 3.0),
-                        "step_latency_norm": min(1.0, latency_ms / 60000.0),
-                    },
-                    source_details={
-                        "mean_mastery": "observed learners' current mastery estimates in this class",
-                        "q25_mastery": "25th percentile of observed learners' current mastery estimates",
-                        "q75_mastery": "75th percentile of observed learners' current mastery estimates",
-                        "var_mastery": "variance of observed learners' current mastery estimates",
-                        "rho_weak": "share of observed learners with mastery below 0.40",
-                        "hint_request_intensity": "hints_used / 3, clipped to [0, 1]",
-                        "step_latency_norm": (
-                            "event.first_click_ms / 60000, clipped to [0, 1]"
-                            if first_click_ms is not None
-                            else "event.response_ms / 60000, clipped to [0, 1]; first-click unavailable, using response-time proxy"
-                        ),
-                        "video_engagement_ratio": "event.video_progress",
-                    },
-                )
+                update_info = _apply_quiz_answer_to_student(class_id, student_id, event, build_snapshot=True)
+                _sync_event_to_demo_env(class_id, student_id, event, update_info)
+                inference_updates.append({
+                    "student_id": student_id,
+                    **update_info,
+                })
             else:
-                curr["last_ts"] = event["event_ts_ms"]
+                curr["last_ts"] = _safe_nonnegative_int(event["event_ts_ms"])
+                if class_id in demo_envs:
+                    _sync_event_to_demo_env(
+                        class_id,
+                        student_id,
+                        event,
+                        {
+                            "new_mastery": float(curr.get("mastery_estimate", 0.5)),
+                            "uncertainty": float(curr.get("uncertainty", 1.0)),
+                        },
+                    )
             store.record_learning_event(class_id, student_id, event)
             with event_log.open("a", encoding="utf-8") as output:
                 output.write(json.dumps(event, ensure_ascii=False) + "\n")
@@ -277,7 +431,9 @@ def ingest_events_batch(req: EventBatchRequest):
     return {
         "status": "success",
         "accepted_count": len(accepted_ids),
-        "accepted_ids": accepted_ids
+        "accepted_ids": accepted_ids,
+        "dkt_active": dkt_inst is not None,
+        "updates": inference_updates,
     }
 
 @app.get("/v1/classes/{class_id}/state")
@@ -357,35 +513,57 @@ def submit_student_answer(assignment_id: str, req: StudentAnswerRequest):
         "is_correct": is_correct,
         "response_ms": req.response_ms,
         "hints_used": req.hints_used,
+        "attempts": req.attempts,
         "event_ts_ms": int(time.time() * 1000),
         "source": "classtwin_lms",
     }
-    if req.first_click_ms is not None:
-        event["first_click_ms"] = req.first_click_ms
-    if req.video_progress is not None:
-        event["video_progress"] = req.video_progress
-    ingest_events_batch(EventBatchRequest(events=[event]))
+    optional_fields = (
+        "first_click_ms",
+        "video_progress",
+        "focus_ratio",
+        "cursor_jitter",
+        "dwell_ms",
+        "session_fatigue_estimate",
+        "prob_frustrated",
+        "prob_confused",
+        "prob_concentrating",
+        "prob_bored",
+        "step_error_rate",
+    )
+    for field_name in optional_fields:
+        val = getattr(req, field_name)
+        if val is not None:
+            event[field_name] = val
+
+    batch_result = ingest_events_batch(EventBatchRequest(events=[event]))
     state = store.get_student_state(req.class_id, req.student_id)
-    env = demo_envs.get(req.class_id)
-    if env is not None:
-        for learner in env.students:
-            if learner.student_id == req.student_id:
-                learner.mastery = state["mastery"] if state else learner.mastery
-                learner.step_error_rate = 0.0 if is_correct else 1.0
-                learner.hint_request_intensity = min(1.0, req.hints_used / 3.0)
-                latency_ms = req.first_click_ms if req.first_click_ms is not None else req.response_ms
-                learner.step_latency_norm = min(1.0, latency_ms / 60000.0)
-                break
+    update_meta = batch_result["updates"][0] if batch_result.get("updates") else {}
     return {
         "status": "accepted",
         "is_correct": is_correct,
         "explanation": question["explanation"],
+        "mastery": state["mastery"] if state else None,
+        "probe_mastery": state["probe_mastery"] if state else None,
+        "uncertainty": state["uncertainty"] if state else None,
+        "dkt_active": dkt_inst is not None,
+        "inference_log": [
+            f"[LMS] Chấm đáp án {req.question_id}: {'Đúng' if is_correct else 'Sai'} (first_click={req.first_click_ms or req.response_ms}ms, hints={req.hints_used}, attempts={req.attempts}).",
+            f"[GRU-DKT] {'Cập nhật hidden state h ∈ ℝ¹²⁸ & Probe Mastery' if dkt_inst is not None else 'Fallback heuristic'}: mastery {update_meta.get('prev_mastery', 0.5):.3f} → {update_meta.get('new_mastery', 0.5):.3f}.",
+            f"[Digital Engine] Đồng bộ vector trạng thái 32 chiều & ClassroomDigitalTwinEnv.",
+        ],
         "state_snapshot": state["state_snapshot"] if state else None,
     }
 
 @app.get("/v1/policies/status")
 def get_policies_status():
     return {
+        "dkt_estimator": {
+            "loaded": dkt_inst is not None,
+            "path": str(dkt_model_path),
+            "num_questions": dkt_inst.num_questions if dkt_inst is not None else None,
+            "d_hidden": dkt_inst.d_hidden if dkt_inst is not None else None,
+            "description": "GRU-DKT Neural Knowledge Tracing (h_{i,t} ∈ ℝ¹²⁸ + Probe Mastery Decoder)"
+        },
         "cql_explicit": {
             "loaded": cql_inst is not None,
             "path": str(cql_model_path),
@@ -425,15 +603,28 @@ def record_teacher_decision(req: TeacherDecisionRequest):
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Decision ID {req.decision_id} not found."
         )
+    executed_action = req.executed_action or dec.get("recommended_action")
+    actual_duration_s = req.actual_duration_s or dec.get("planned_duration_s") or 300
     dec["teacher_status"] = req.status
-    dec["executed_action"] = req.executed_action or dec.get("recommended_action")
-    dec["actual_duration_s"] = req.actual_duration_s or dec.get("planned_duration_s")
+    dec["executed_action"] = executed_action
+    dec["actual_duration_s"] = actual_duration_s
     dec["override_reason"] = req.override_reason
     store.record_decision(req.decision_id, dec)
+
+    class_id = dec.get("class_id", "class_scic_01")
+    meta = store._class_metadata.setdefault(class_id, {"n_enrolled": 48, "last_action": "lecture", "cumulative_workload": 0.0})
+    workload_cost_map = {"lecture": 1.0, "quiz": 1.4, "groupwork": 1.7, "discussion": 1.3, "break": -0.4}
+    dt_factor = max(0.2, float(actual_duration_s) / 300.0)
+    if req.status != "REJECTED" and executed_action:
+        act_cost = workload_cost_map.get(executed_action, 1.0) * dt_factor
+        meta["last_action"] = executed_action
+        meta["cumulative_workload"] = round(max(0.0, float(meta.get("cumulative_workload", 0.0)) * 0.95 + act_cost), 2)
+
     return {
         "status": "recorded",
         "decision_id": req.decision_id,
-        "recorded_action": dec["executed_action"]
+        "recorded_action": dec["executed_action"],
+        "cumulative_workload": meta.get("cumulative_workload", 0.0),
     }
 
 @app.post("/v1/simulations")
@@ -471,6 +662,53 @@ class DemoStepRequest(BaseModel):
     action: str = "lecture"
     duration_minutes: float = 5.0
 
+def _build_student_card_payload(
+    idx: int,
+    learner: Any,
+    display_names: Dict[str, Any],
+    stored_student: Optional[Dict[str, Any]],
+) -> Dict[str, Any]:
+    student_id = learner.student_id or f"u10{idx:03d}"
+    events = (stored_student or {}).get("recent_events") or []
+    last_event = events[-1] if events else None
+    activity_status = None
+    if last_event:
+        if last_event.get("event_type") == "question_open":
+            activity_status = f"Đang làm {last_event.get('question_id', '')}"
+        elif last_event.get("event_type") == "quiz_answer":
+            activity_status = f"Đã trả lời {last_event.get('question_id', '')}"
+    if events:
+        recent_logs = [
+            {
+                "q": ev.get("question_id") or ev.get("event_type"),
+                "ans": "Đang làm" if ev.get("event_type") == "question_open" else ("Correct" if ev.get("is_correct") else "Incorrect"),
+                "elapsed": f"{round(ev['response_ms'] / 1000)}s" if ev.get("response_ms") else "—",
+                "firstClick": f"{ev['first_click_ms'] / 1000:.1f}s" if ev.get("first_click_ms") is not None else None,
+            }
+            for ev in events[-5:]
+        ]
+    else:
+        recent_logs = [
+            {"q": f"q{1000 + idx}", "ans": "Correct (b)" if learner.mastery > 0.4 else "Incorrect (a)", "elapsed": "22s"},
+            {"q": f"q{2000 + idx}", "ans": "Correct (c)" if learner.mastery > 0.55 else "Incorrect (d)", "elapsed": "34s"},
+        ]
+
+    return {
+        "id": student_id,
+        "display_name": display_names.get(student_id, student_id),
+        "row": (idx // 8) + 1,
+        "col": (idx % 8) + 1,
+        "mastery": round(float(learner.mastery), 3),
+        "attention": round(float(learner.attention), 3),
+        "fatigue": round(float(learner.fatigue), 3),
+        "isWeak": learner.mastery < 0.40,
+        "activityStatus": activity_status,
+        "recentLogs": recent_logs,
+        "state_snapshot": (stored_student or {}).get("state_snapshot"),
+        "dkt_active": bool((stored_student or {}).get("dkt_active", dkt_inst is not None)),
+    }
+
+
 @app.post("/v1/demo/init-classroom")
 def demo_init_classroom(req: DemoInitRequest):
     # Khởi tạo Digital Twin thực tế từ ASSISTments, In-Gauge, SocioPatterns và GRU-DKT Neural Estimator
@@ -485,9 +723,9 @@ def demo_init_classroom(req: DemoInitRequest):
     # Reuse the bundled class roster and observed learner mastery in the
     # simulator so LMS answers and classroom recommendations share identities.
     observed_students = store.get_students(req.class_id)
+    observed_by_id = {student["id"]: student for student in observed_students}
     demo_roster = get_demo_roster(req.class_id)
     if demo_roster:
-        observed_by_id = {student["id"]: student for student in observed_students}
         env.students = env.students[: len(demo_roster)]
         env.cohort_size = len(env.students)
         for learner, profile in zip(env.students, demo_roster):
@@ -495,6 +733,10 @@ def demo_init_classroom(req: DemoInitRequest):
             observed = observed_by_id.get(profile["id"])
             if observed is not None:
                 learner.mastery = observed["mastery"]
+                raw_state = store.get_or_create_student_state(req.class_id, profile["id"])
+                hidden_arr = np.asarray(raw_state["hidden"], dtype=np.float32).reshape(-1)
+                if hidden_arr.shape[0] == 128 and np.any(hidden_arr != 0.0):
+                    learner.hidden_state = torch.from_numpy(hidden_arr).view(1, 1, 128)
     elif observed_students:
         env.students = env.students[: len(observed_students)]
         env.cohort_size = len(env.students)
@@ -512,7 +754,7 @@ def demo_init_classroom(req: DemoInitRequest):
     }
 
     students_payload = []
-    display_names = {row.get("id"): row.get("display_name") for row in get_demo_roster(req.class_id)}
+    display_names = {row.get("id"): row.get("display_name") for row in demo_roster}
     for idx, s in enumerate(env.students):
         student_id = s.student_id or f"u10{idx:03d}"
         hidden_vec = s.hidden_state[-1, 0].cpu().numpy() if s.hidden_state is not None else np.zeros(128, dtype=np.float32)
@@ -521,24 +763,12 @@ def demo_init_classroom(req: DemoInitRequest):
             student_id=student_id,
             hidden=hidden_vec,
             ts_ms=0,
-            mastery=float(s.mastery)
+            mastery=float(s.mastery),
+            dkt_active=(dkt_inst is not None),
         )
-        row = (idx // 8) + 1
-        col = (idx % 8) + 1
-        students_payload.append({
-            "id": student_id,
-            "display_name": display_names.get(student_id, student_id),
-            "row": row,
-            "col": col,
-            "mastery": round(float(s.mastery), 3),
-            "attention": round(float(s.attention), 3),
-            "fatigue": round(float(s.fatigue), 3),
-            "isWeak": s.mastery < 0.40,
-            "recentLogs": [
-                {"q": f"q{1000 + idx}", "ans": "Correct (b)" if s.mastery > 0.4 else "Incorrect (a)", "elapsed": "22s"},
-                {"q": f"q{2000 + idx}", "ans": "Correct (c)" if s.mastery > 0.55 else "Incorrect (d)", "elapsed": "34s"}
-            ]
-        })
+        students_payload.append(
+            _build_student_card_payload(idx, s, display_names, observed_by_id.get(student_id))
+        )
 
     summary = store.get_class_summary(req.class_id, default_enrolled=len(env.students))
     return {
@@ -578,6 +808,7 @@ def demo_step_classroom(req: DemoStepRequest):
 
     students_payload = []
     display_names = {row.get("id"): row.get("display_name") for row in get_demo_roster(req.class_id)}
+    stored_by_id = {row["id"]: row for row in store.get_students(req.class_id)}
     for idx, s in enumerate(env.students):
         hidden_vec = s.hidden_state[-1, 0].cpu().numpy() if s.hidden_state is not None else np.zeros(128, dtype=np.float32)
         store.update_student_state(
@@ -585,24 +816,13 @@ def demo_step_classroom(req: DemoStepRequest):
             student_id=s.student_id,
             hidden=hidden_vec,
             ts_ms=int(env.time_elapsed_minutes * 60 * 1000),
-            mastery=float(s.mastery)
+            mastery=float(s.mastery),
+            uncertainty=float(s.uncertainty),
+            dkt_active=(dkt_inst is not None),
         )
-        row = (idx // 8) + 1
-        col = (idx % 8) + 1
-        students_payload.append({
-            "id": s.student_id,
-            "display_name": display_names.get(s.student_id, s.student_id),
-            "row": row,
-            "col": col,
-            "mastery": round(float(s.mastery), 3),
-            "attention": round(float(s.attention), 3),
-            "fatigue": round(float(s.fatigue), 3),
-            "isWeak": s.mastery < 0.40,
-            "recentLogs": [
-                {"q": f"q{3000 + idx}", "ans": "Correct (b)" if s.mastery > 0.45 else "Incorrect (a)", "elapsed": "19s"},
-                {"q": f"q{4000 + idx}", "ans": "Correct (d)" if s.mastery > 0.6 else "Incorrect (b)", "elapsed": "28s"}
-            ]
-        })
+        students_payload.append(
+            _build_student_card_payload(idx, s, display_names, stored_by_id.get(s.student_id))
+        )
 
     summary = store.get_class_summary(req.class_id, default_enrolled=len(env.students))
     time_rem = max(0.0, round(float(env.episode_duration_minutes - env.time_elapsed_minutes), 1))

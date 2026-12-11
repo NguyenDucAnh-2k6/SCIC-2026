@@ -12,7 +12,8 @@ export default function Header({
   onRunWhatIf,
   addToast,
   telemetryAction,
-  studentCount = 48
+  studentCount = 48,
+  isInferring = false
 }) {
   return (
     <header className="app-header">
@@ -28,7 +29,7 @@ export default function Header({
         {/* Status Badge */}
         <div className="status-badge">
           <span className="status-dot"></span>
-          <span>Digital Twin Online</span>
+          <span>{isInferring ? "Đang suy luận..." : "Digital Twin Online"}</span>
         </div>
 
         {/* Session Duration Selector: 45m | 90m | 180m */}
@@ -163,7 +164,7 @@ export default function Header({
           style={isAutoPlay ? { backgroundColor: '#ef4444', color: '#fff', border: 'none' } : {}}
           onClick={() => {
             setIsAutoPlay(!isAutoPlay);
-            addToast(isAutoPlay ? "Đã dừng Auto-Play thời gian!" : "Đã bật Auto-Play: Lớp học tự động tiến triển 5 phút / 3 giây!", "info");
+            addToast(isAutoPlay ? "Đã dừng Auto-Play thời gian!" : "Đã bật Auto-Play: Lớp học tự động tiến triển 5 phút / 5 giây!", "info");
           }}
         >
           <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">

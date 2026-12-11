@@ -731,3 +731,92 @@ body {
   from { transform: translateX(50px); opacity: 0; }
   to { transform: translateX(0); opacity: 1; }
 }
+
+/* Inference loading blur & reveal transitions */
+.infer-blur {
+  filter: blur(4px);
+  opacity: 0.42;
+  transition: filter 0.22s ease, opacity 0.22s ease;
+  pointer-events: none;
+}
+
+.infer-reveal {
+  animation: inferReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes inferReveal {
+  0% {
+    filter: blur(5px);
+    opacity: 0.35;
+    transform: translateY(2px);
+  }
+  100% {
+    filter: blur(0);
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.infer-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.infer-spinner {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+  animation: pulse 0.9s infinite;
+}
+
+.inference-log-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(6, 11, 22, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.69rem;
+  line-height: 1.5;
+  color: #94a3b8;
+  max-height: 130px;
+  overflow-y: auto;
+}
+
+.inference-log-box .log-line-active {
+  color: #38bdf8;
+}
+
+.q-values-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.q-chip {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+}
+
+.q-chip.best {
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.12);
+  font-weight: 700;
+}

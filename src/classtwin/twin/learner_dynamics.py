@@ -159,8 +159,36 @@ class IndividualLearnerDynamics:
         # Latency slows down when fatigued or solving difficult problems
         self.step_latency_norm = float(np.clip(0.20 + 0.40 * self.fatigue + 0.25 * (1.0 - self.mastery), 0.05, 1.0))
 
+        # Pedagogical & peer-driven mastery increment (calibrated across all actions)
+        if action == "lecture":
+            d_mastery = (0.018 * effective_attention + individual_jitter) * dt_factor * phi_mastery_boost
+        elif action == "quiz":
+            if self.fatigue > 0.55:
+                d_mastery = -0.012 * dt_factor * (1.0 + (self.fatigue - 0.55) * 2.0)
+            else:
+                d_mastery = 0.032 * dt_factor * phi_mastery_boost * fatigue_penalty_factor if effective_attention > 0.3 else 0.008
+        elif action == "groupwork":
+            if self.fatigue > 0.65:
+                d_mastery = 0.002 * dt_factor
+            else:
+                d_mastery = (0.022 + 1.2 * peer_mastery_gain + individual_jitter) * dt_factor * phi_mastery_boost * fatigue_penalty_factor
+        elif action == "discussion":
+            if self.fatigue > 0.60:
+                d_mastery = 0.005 * dt_factor
+            else:
+                d_mastery = (0.028 + 0.6 * peer_mastery_gain) * dt_factor * phi_mastery_boost * fatigue_penalty_factor
+        else:
+            d_mastery = 0.0
+
         # NEURAL KNOWLEDGE TRACING DYNAMICS (GRU-DKT)
+        dkt_probe_delta = 0.0
         if dkt_model is not None and probe_indices:
+            prev_probe_m = self.mastery
+            if self.hidden_state is not None:
+                prev_probe_m, _ = compute_probe_mastery(
+                    dkt_model, self.hidden_state, probe_indices, self.n_observed
+                )
+
             if action != "break":
                 if action == "quiz":
                     n_q = min(2, len(probe_indices))
@@ -171,18 +199,8 @@ class IndividualLearnerDynamics:
                     q_batch = []
 
                 for q in q_batch:
-                    if self.hidden_state is not None:
-                        with torch.no_grad():
-                            h_vec = self.hidden_state[-1].squeeze(0)
-                            w_q = dkt_model.out_proj.weight[q]
-                            b_q = dkt_model.out_proj.bias[q]
-                            logit_q = torch.dot(h_vec, w_q) + b_q
-                            p_base = float(torch.sigmoid(logit_q).item())
-                    else:
-                        p_base = self.mastery
-
                     p_actual = float(np.clip(
-                        p_base * effective_attention + peer_mastery_gain + individual_jitter,
+                        self.mastery * effective_attention + peer_mastery_gain + individual_jitter,
                         0.05,
                         0.95
                     ))
@@ -197,33 +215,13 @@ class IndividualLearnerDynamics:
                         self.n_observed += 1
 
             if self.hidden_state is not None:
-                self.mastery, self.uncertainty = compute_probe_mastery(
+                new_probe_m, self.uncertainty = compute_probe_mastery(
                     dkt_model, self.hidden_state, probe_indices, self.n_observed
                 )
-        else:
-            # Parametric fallback if GRU checkpoint is not mounted
-            if action == "lecture":
-                d_mastery = (0.018 * effective_attention + individual_jitter) * dt_factor * phi_mastery_boost
-            elif action == "quiz":
-                if self.fatigue > 0.55:
-                    d_mastery = -0.012 * dt_factor * (1.0 + (self.fatigue - 0.55) * 2.0)
-                else:
-                    d_mastery = 0.032 * dt_factor * phi_mastery_boost * fatigue_penalty_factor if effective_attention > 0.3 else 0.008
-            elif action == "groupwork":
-                if self.fatigue > 0.65:
-                    d_mastery = 0.002 * dt_factor
-                else:
-                    d_mastery = (0.022 + 1.2 * peer_mastery_gain + individual_jitter) * dt_factor * phi_mastery_boost * fatigue_penalty_factor
-            elif action == "discussion":
-                if self.fatigue > 0.60:
-                    d_mastery = 0.005 * dt_factor
-                else:
-                    d_mastery = (0.028 + 0.6 * peer_mastery_gain) * dt_factor * phi_mastery_boost * fatigue_penalty_factor
-            else:
-                d_mastery = 0.0
+                dkt_probe_delta = float(new_probe_m - prev_probe_m)
 
-            noise_m = np.random.normal(0, 0.01)
-            self.mastery = float(np.clip(self.mastery + d_mastery + noise_m, 0.0, 1.0))
+        noise_m = np.random.normal(0, 0.01)
+        self.mastery = float(np.clip(self.mastery + d_mastery + dkt_probe_delta + noise_m, 0.0, 1.0))
 
         return {
             "mastery": self.mastery,

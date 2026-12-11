@@ -33,9 +33,30 @@
 .video-orbit { position: absolute; border: 1px solid #d7f89e22; transform: rotate(-28deg); }
 .orbit-one { width: 260px; height: 92px; border-radius: 50%; }
 .orbit-two { width: 180px; height: 66px; border-radius: 50%; transform: rotate(36deg); }
-.video-play { z-index: 1; width: 45px; height: 45px; display: grid; place-items: center; padding-left: 3px; border: 1px solid #e6ffc65c; border-radius: 50%; color: #c5f36a; background: #121b1699; font-size: 13px; }
+.video-play { z-index: 2; width: 45px; height: 45px; display: grid; place-items: center; padding-left: 2px; border: 1px solid #e6ffc65c; border-radius: 50%; color: #c5f36a; background: #121b1699; font-size: 13px; cursor: pointer; transition: transform .2s ease, background .2s ease; }
+.video-play:hover { transform: scale(1.08); background: #1c2d23d9; }
+.lesson-video.playing .video-orbit { animation: orbitSpin 8s linear infinite; }
+@keyframes orbitSpin { from { transform: rotate(-28deg) scale(1); } to { transform: rotate(332deg) scale(1.04); } }
 .lesson-video > span { position: absolute; top: 18px; left: 20px; color: #d3dfc9; font-size: 8px; letter-spacing: .13em; }
-.video-caption { position: absolute; bottom: 18px; right: 22px; text-align: right; color: #eff4ea; font: 500 18px/1.2 Outfit, sans-serif; letter-spacing: -.03em; }
+.video-caption { position: absolute; bottom: 32px; right: 22px; text-align: right; color: #eff4ea; font: 500 18px/1.2 Outfit, sans-serif; letter-spacing: -.03em; }
+.video-controls { position: absolute; left: 18px; right: 18px; bottom: 10px; z-index: 2; }
+.video-controls input[type="range"] { width: 100%; accent-color: #c5f36a; cursor: pointer; height: 4px; }
+.step-hints-box { margin: 0 0 14px; padding: 10px 12px; border: 1px solid #2d3b2d; border-radius: 8px; background: #131b14; font-size: 11px; color: #c9d8bf; display: grid; gap: 5px; }
+.step-hints-title { font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #c5f36a; }
+.step-hint-item { line-height: 1.45; }
+.step-check-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; padding-top: 6px; border-top: 1px dashed #2a372a; font-size: 10px; color: #95a48e; }
+.step-check-row > div { display: flex; gap: 6px; }
+.step-check-row button { padding: 3px 8px; border-radius: 5px; border: 1px solid #354435; background: #1a241b; color: #bfd0b6; font-size: 10px; cursor: pointer; }
+.step-check-row button.active { border-color: #9fca50; color: #c5f36a; background: #21301e; }
+.step-check-row button.active.warn { border-color: #f59e0b; color: #fcd34d; background: #2f2314; }
+.inferring-blur { filter: blur(3px); opacity: .52; transition: filter .25s ease, opacity .25s ease; }
+.reveal-value { animation: revealPop .35s ease; }
+@keyframes revealPop { from { filter: blur(4px); opacity: .4; } to { filter: blur(0); opacity: 1; } }
+.learner-inferring-log { margin-top: 12px; padding: 10px 12px; border-radius: 7px; border: 1px solid #395534; background: #131c14; display: flex; align-items: center; gap: 10px; font-size: 10px; color: #d5e6c5; }
+.learner-inferring-log small { display: block; color: #8da184; margin-top: 2px; }
+.infer-dot { width: 8px; height: 8px; border-radius: 50%; background: #c5f36a; flex: 0 0 8px; animation: pulseDot 1s infinite; }
+@keyframes pulseDot { 0%, 100% { opacity: .35; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.2); } }
+.inference-trace-box { margin-top: 6px; padding: 7px 9px; border-radius: 6px; background: #0e1410; border: 1px solid #283629; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #a7c499; display: grid; gap: 3px; }
 .lesson-content { padding: 24px 28px 25px; }
 .lesson-heading { display: flex; align-items: center; justify-content: space-between; }
 .lesson-heading small { font-size: 8px; color: #89939d; }

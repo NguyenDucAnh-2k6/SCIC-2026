@@ -29,6 +29,9 @@ class ClassroomStateStore:
                 "last_ts": 0,
                 "n_obs": 0,
                 "mastery_estimate": 0.5,
+                "probe_mastery": 0.5,
+                "uncertainty": 1.0,
+                "dkt_active": False,
                 "recent_events": [],
                 "telemetry": {},
                 "state_snapshot": None,
@@ -41,23 +44,44 @@ class ClassroomStateStore:
         student_id: str,
         hidden: np.ndarray,
         ts_ms: int,
-        mastery: float
+        mastery: float,
+        probe_mastery: Optional[float] = None,
+        uncertainty: Optional[float] = None,
+        dkt_active: Optional[bool] = None,
     ) -> None:
         state = self.get_or_create_student_state(class_id, student_id, len(hidden))
         state["hidden"] = hidden
         state["last_ts"] = ts_ms
         state["n_obs"] += 1
         state["mastery_estimate"] = mastery
+        if probe_mastery is not None:
+            state["probe_mastery"] = probe_mastery
+        if uncertainty is not None:
+            state["uncertainty"] = uncertainty
+        if dkt_active is not None:
+            state["dkt_active"] = dkt_active
 
     def record_learning_event(self, class_id: str, student_id: str, event: Dict[str, Any]) -> None:
         state = self.get_or_create_student_state(class_id, student_id)
         state["recent_events"].append(event)
         state["recent_events"] = state["recent_events"][-10:]
-        state["telemetry"] = {
-            key: event[key]
-            for key in ("response_ms", "first_click_ms", "video_progress", "hints_used", "event_type")
-            if key in event
-        }
+        telemetry_keys = (
+            "response_ms",
+            "first_click_ms",
+            "video_progress",
+            "focus_ratio",
+            "cursor_jitter",
+            "dwell_ms",
+            "hints_used",
+            "attempts",
+            "prob_frustrated",
+            "prob_confused",
+            "prob_concentrating",
+            "prob_bored",
+            "step_error_rate",
+            "event_type",
+        )
+        state["telemetry"] = {key: event[key] for key in telemetry_keys if key in event}
         if event.get("state_snapshot") is not None:
             state["state_snapshot"] = event["state_snapshot"]
 
@@ -68,8 +92,13 @@ class ClassroomStateStore:
         return {
             "id": student_id,
             "mastery": state["mastery_estimate"],
+            "probe_mastery": state.get("probe_mastery", state["mastery_estimate"]),
+            "uncertainty": state.get("uncertainty", 1.0),
+            "dkt_active": bool(state.get("dkt_active", False)),
             "n_obs": state["n_obs"],
             "last_ts": state["last_ts"],
+            "recent_events": list(state.get("recent_events", [])),
+            "telemetry": dict(state.get("telemetry", {})),
             "state_snapshot": state.get("state_snapshot"),
         }
 
@@ -78,6 +107,9 @@ class ClassroomStateStore:
             {
                 "id": student_id,
                 "mastery": state["mastery_estimate"],
+                "probe_mastery": state.get("probe_mastery", state["mastery_estimate"]),
+                "uncertainty": state.get("uncertainty", 1.0),
+                "dkt_active": bool(state.get("dkt_active", False)),
                 "n_obs": state["n_obs"],
                 "last_ts": state["last_ts"],
                 "recent_events": list(state.get("recent_events", [])),

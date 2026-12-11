@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import './LearnerApp.css';
+import { createClassTwinTracker } from './classtwin-tracker';
 
 const CLASS_ID = 'class_scic_01';
+const MICRO_VIDEO_SECONDS = 134;
+
+function formatClock(totalSeconds) {
+  const sec = Math.max(0, Math.floor(totalSeconds));
+  const mins = String(Math.floor(sec / 60)).padStart(2, '0');
+  const rem = String(sec % 60).padStart(2, '0');
+  return `${mins}:${rem}`;
+}
 
 export default function LearnerApp() {
   const [learners, setLearners] = useState([]);
@@ -10,17 +19,30 @@ export default function LearnerApp() {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [choice, setChoice] = useState(null);
   const [hints, setHints] = useState(0);
+  const [attempts, setAttempts] = useState(0);
+  const [stepChecked, setStepChecked] = useState(null);
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const questionStartedAt = useRef(Date.now());
-  const firstClickAt = useRef(null);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+  const [videoTimeSec, setVideoTimeSec] = useState(0);
+  const [liveTelemetry, setLiveTelemetry] = useState({
+    focusRatio: 1.0,
+    cursorJitter: 1.0,
+    videoProgress: 0,
+    attempts: 1,
+    probConcentrating: 0.65,
+    probConfused: 0.12,
+    probFrustrated: 0.08,
+    probBored: 0.15,
+  });
+
+  const trackerRef = useRef(null);
+  if (trackerRef.current === null) {
+    trackerRef.current = createClassTwinTracker();
+  }
   const lastOpenedRef = useRef('');
   const question = assignment?.questions?.[questionIndex];
-
-  const recordFirstClick = () => {
-    if (firstClickAt.current === null) firstClickAt.current = Date.now();
-  };
 
   useEffect(() => {
     let cancelled = false;
@@ -54,12 +76,52 @@ export default function LearnerApp() {
   }, []);
 
   useEffect(() => {
+    const tracker = trackerRef.current;
+    const onMouseMove = (event) => tracker.recordMouseSample(event.clientX, event.clientY);
+    const onVisibilityChange = () => tracker.recordFocusState(document.hidden);
+    const onBlur = () => tracker.recordFocusState(true);
+    const onFocus = () => tracker.recordFocusState(false);
+
+    window.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+
+    const previewTimer = setInterval(() => {
+      const snap = tracker.getTelemetrySnapshot();
+      setLiveTelemetry(snap.livePreview);
+    }, 600);
+
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+      clearInterval(previewTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isVideoPlaying) return undefined;
+    const timer = setInterval(() => {
+      setVideoTimeSec((prev) => {
+        const next = prev + 1 >= MICRO_VIDEO_SECONDS ? MICRO_VIDEO_SECONDS : prev + 1;
+        trackerRef.current.updateVideoProgress(next, MICRO_VIDEO_SECONDS);
+        if (next >= MICRO_VIDEO_SECONDS) {
+          setIsVideoPlaying(false);
+        }
+        return next;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [isVideoPlaying]);
+
+  useEffect(() => {
     if (!assignment || !question || !studentId) return;
     const openKey = `${assignment.id}:${question.id}:${studentId}`;
     if (lastOpenedRef.current === openKey) return;
     lastOpenedRef.current = openKey;
-    questionStartedAt.current = Date.now();
-    firstClickAt.current = null;
+    trackerRef.current.resetQuestion();
     fetch('/v1/events:batch', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -71,24 +133,63 @@ export default function LearnerApp() {
     }).catch(reason => console.warn('Could not record opened question:', reason));
   }, [assignment, question, studentId]);
 
+  const handleOptionSelect = (index) => {
+    trackerRef.current.recordOptionClick(index);
+    const snap = trackerRef.current.getTelemetrySnapshot();
+    setAttempts(snap.attempts);
+    setLiveTelemetry(snap.livePreview);
+    setChoice(index);
+  };
+
+  const handleHintClick = () => {
+    trackerRef.current.recordHint();
+    setHints((count) => count + 1);
+    const snap = trackerRef.current.getTelemetrySnapshot();
+    setLiveTelemetry(snap.livePreview);
+  };
+
+  const handleStepFeedback = (understood) => {
+    setStepChecked(understood);
+    trackerRef.current.recordStepOutcome(understood);
+  };
+
+  const handleSeekVideo = (event) => {
+    const nextSec = Number(event.target.value);
+    setVideoTimeSec(nextSec);
+    trackerRef.current.updateVideoProgress(nextSec, MICRO_VIDEO_SECONDS);
+  };
+
   const submitAnswer = async () => {
     if (choice === null || busy || result) return;
     setBusy(true);
     setError('');
+    const snap = trackerRef.current.getTelemetrySnapshot();
     try {
+      const payload = {
+        assignment_id: assignment.id,
+        class_id: CLASS_ID,
+        student_id: studentId,
+        question_id: question.id,
+        selected_index: choice,
+        response_ms: snap.response_ms,
+        first_click_ms: snap.first_click_ms,
+        hints_used: snap.hints_used,
+        attempts: snap.attempts,
+        video_progress: snap.video_progress,
+        focus_ratio: snap.focus_ratio,
+        cursor_jitter: snap.cursor_jitter,
+        dwell_ms: snap.dwell_ms,
+        session_fatigue_estimate: snap.session_fatigue_estimate,
+        prob_frustrated: snap.prob_frustrated,
+        prob_confused: snap.prob_confused,
+        prob_concentrating: snap.prob_concentrating,
+        prob_bored: snap.prob_bored,
+        step_error_rate: snap.step_error_rate,
+      };
       const response = await fetch(`/v1/assignments/${assignment.id}/answers`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          assignment_id: assignment.id,
-          class_id: CLASS_ID,
-          student_id: studentId,
-          question_id: question.id,
-          selected_index: choice,
-          response_ms: Date.now() - questionStartedAt.current,
-          first_click_ms: firstClickAt.current === null ? undefined : firstClickAt.current - questionStartedAt.current,
-          hints_used: hints
-        })
+        body: JSON.stringify(payload)
       });
       if (!response.ok) throw new Error('API từ chối sự kiện học tập.');
       setResult(await response.json());
@@ -103,10 +204,17 @@ export default function LearnerApp() {
     setQuestionIndex(index => (index + 1) % assignment.questions.length);
     setChoice(null);
     setHints(0);
+    setAttempts(0);
+    setStepChecked(null);
     setResult(null);
-    questionStartedAt.current = Date.now();
-    firstClickAt.current = null;
+    trackerRef.current.resetQuestion();
   };
+
+  const availableHints = question?.hints || [];
+  const revealedHints = availableHints.slice(0, hints);
+  const nonPriorCount = result?.state_snapshot
+    ? Object.values(result.state_snapshot.provenance).filter(source => source !== 'prior').length
+    : 0;
 
   return (
     <div className="learner-page">
@@ -118,34 +226,105 @@ export default function LearnerApp() {
         <section className="learner-welcome">
           <div className="learner-eyebrow">LỚP HỌC SỐ · TOÁN ỨNG DỤNG</div>
           <h1>Học theo nhịp độ<br /><em>của bạn.</em></h1>
-          <p>Hoàn thành bài học và câu hỏi. ClassTwin ghi nhận tiến độ để giảng viên hiểu lớp học tốt hơn.</p>
+          <p>Hoàn thành video vi mô, các bước gợi ý và câu hỏi. ClassTwin ghi nhận telemetry phi camera để cập nhật GRU-DKT.</p>
           <label className="learner-select-label" htmlFor="learner-select">Học viên demo</label>
           <select id="learner-select" value={studentId} onChange={event => setStudentId(event.target.value)}>
             {learners.map((learner, index) => <option value={learner.id} key={learner.id}>{learner.display_name || `Học viên ${String(index + 1).padStart(2, '0')}`}</option>)}
             {!learners.length && <option value="demo_learner_01">Học viên demo</option>}
           </select>
-          <div className="learner-progress"><div><span>{assignment?.title || 'BÀI TẬP'}</span><strong>{result ? 'ĐÃ NỘP' : 'ĐANG HỌC'}</strong></div><div className="progress-track"><i style={{ width: result ? `${Math.round(((questionIndex + 1) / (assignment?.questions?.length || 1)) * 100)}%` : '12%' }} /></div><small>Bài {questionIndex + 1} / {assignment?.questions?.length || '—'} · chọn tên học viên demo</small></div>
-          <div className="learner-note"><span>✦</span><p><b>Learning twin đang hoạt động</b><br />Thời gian trả lời, kết quả và gợi ý được gửi đến ClassTwin.</p></div>
+          <div className={`learner-progress ${busy ? 'inferring-blur' : ''}`}>
+            <div><span>{assignment?.title || 'BÀI TẬP'}</span><strong>{busy ? 'ĐANG SUY LUẬN…' : result ? 'ĐÃ NỘP' : 'ĐANG HỌC'}</strong></div>
+            <div className="progress-track"><i style={{ width: result ? `${Math.round(((questionIndex + 1) / (assignment?.questions?.length || 1)) * 100)}%` : '12%' }} /></div>
+            <small>
+              Bài {questionIndex + 1} / {assignment?.questions?.length || '—'} · lần chọn: {Math.max(1, attempts)}
+              {result?.mastery !== undefined && result?.mastery !== null ? ` · GRU-DKT Mastery: ${(result.mastery * 100).toFixed(1)}%` : ''}
+            </small>
+          </div>
+          <div className="learner-note">
+            <span>✦</span>
+            <p>
+              <b>Tracker UC1–UC4 đang hoạt động (phi camera)</b><br />
+              Focus: {Math.round(liveTelemetry.focusRatio * 100)}% · Jitter: {liveTelemetry.cursorJitter.toFixed(2)} · Tập trung: {Math.round(liveTelemetry.probConcentrating * 100)}% · Video: {Math.round(liveTelemetry.videoProgress * 100)}%
+            </p>
+          </div>
         </section>
 
         <section className="lesson-card">
           <div className="lesson-topline"><span>CHƯƠNG 01 <b>—</b> {question?.topic?.toUpperCase() || 'BÀI HỌC'}</span><span>{String(questionIndex + 1).padStart(2, '0')} / {String(assignment?.questions?.length || 0).padStart(2, '0')}</span></div>
-          <div className="lesson-video"><div className="video-orbit orbit-one"/><div className="video-orbit orbit-two"/><div className="video-play">▶</div><span>MICRO LESSON · 02:14</span><div className="video-caption">Một phương trình,<br />một bước giải.</div></div>
+          <div className={`lesson-video ${isVideoPlaying ? 'playing' : ''}`}>
+            <div className="video-orbit orbit-one"/>
+            <div className="video-orbit orbit-two"/>
+            <button
+              type="button"
+              className="video-play"
+              aria-label={isVideoPlaying ? 'Tạm dừng video bài giảng' : 'Phát video bài giảng vi mô'}
+              onClick={() => {
+                trackerRef.current.recordFirstInteraction();
+                trackerRef.current.updateVideoProgress(videoTimeSec || 1, MICRO_VIDEO_SECONDS);
+                setIsVideoPlaying(playing => !playing);
+              }}
+            >
+              {isVideoPlaying ? '❚❚' : '▶'}
+            </button>
+            <span>MICRO LESSON · {formatClock(videoTimeSec)} / {formatClock(MICRO_VIDEO_SECONDS)}</span>
+            <div className="video-caption">Một phương trình,<br />một bước giải.</div>
+            <div className="video-controls">
+              <input
+                type="range"
+                min={0}
+                max={MICRO_VIDEO_SECONDS}
+                value={videoTimeSec}
+                onChange={handleSeekVideo}
+                aria-label="Tiến độ xem video vi mô"
+              />
+            </div>
+          </div>
           <div className="lesson-content">
             {question ? <>
               <div className="lesson-heading"><div><small>{assignment.title.toUpperCase()}</small><h2>Câu {questionIndex + 1}</h2></div><span className="lesson-tag">● Đang học</span></div>
               <p className="question-prompt">{question.prompt}</p>
+              {revealedHints.length > 0 && (
+                <div className="step-hints-box">
+                  <div className="step-hints-title">Giàn giáo từng bước (UC4 · Bridge to Algebra)</div>
+                  {revealedHints.map((hintText, idx) => (
+                    <div className="step-hint-item" key={idx}>• {hintText}</div>
+                  ))}
+                  <div className="step-check-row">
+                    <span>Bước gợi ý này có giúp bạn giải tiếp?</span>
+                    <div>
+                      <button type="button" className={stepChecked === true ? 'active' : ''} onClick={() => handleStepFeedback(true)}>Đã hiểu</button>
+                      <button type="button" className={stepChecked === false ? 'active warn' : ''} onClick={() => handleStepFeedback(false)}>Còn vướng</button>
+                    </div>
+                  </div>
+                </div>
+              )}
               <div className="answer-list">
                 {question.options.map((answer, index) => {
                   const isCorrectChoice = result?.is_correct && choice === index;
                   const isWrongChoice = result && choice === index && !result.is_correct;
-                  return <button key={answer} disabled={Boolean(result)} className={`answer-option ${choice === index ? 'selected' : ''} ${isCorrectChoice ? 'correct' : ''} ${isWrongChoice ? 'incorrect' : ''}`} onClick={() => { recordFirstClick(); setChoice(index); }}><span>{String.fromCharCode(65 + index)}</span>{answer}<i>{isCorrectChoice ? '✓' : isWrongChoice ? '×' : ''}</i></button>;
+                  return <button key={answer} disabled={Boolean(result) || busy} className={`answer-option ${choice === index ? 'selected' : ''} ${isCorrectChoice ? 'correct' : ''} ${isWrongChoice ? 'incorrect' : ''}`} onClick={() => handleOptionSelect(index)}><span>{String.fromCharCode(65 + index)}</span>{answer}<i>{isCorrectChoice ? '✓' : isWrongChoice ? '×' : ''}</i></button>;
                 })}
               </div>
             </> : <div className="assignment-empty">{error || 'Đang tải bài được giao…'}</div>}
-            {result && <div className={`answer-feedback ${result.is_correct ? 'positive' : 'try-again'}`}><b>{result.is_correct ? 'Chính xác!' : 'Mình cùng xem lại nhé.'}</b><span>{result.explanation}</span>
+
+            {busy && (
+              <div className="learner-inferring-log">
+                <span className="infer-dot" />
+                <div>
+                  <strong>Đang suy luận trên Digital Engine…</strong>
+                  <small>Gửi telemetry UC1–UC4 → chạy GRU-DKT (h ∈ ℝ¹²⁸) &amp; cập nhật vector 32 chiều…</small>
+                </div>
+              </div>
+            )}
+
+            {result && <div className={`answer-feedback ${result.is_correct ? 'positive' : 'try-again'} reveal-value`}><b>{result.is_correct ? 'Chính xác!' : 'Mình cùng xem lại nhé.'}</b><span>{result.explanation}</span>
+              {result.inference_log && (
+                <div className="inference-trace-box">
+                  {result.inference_log.map((line, idx) => <div key={idx}>▸ {line}</div>)}
+                </div>
+              )}
               {result.state_snapshot && <details className="state-snapshot">
-                <summary>Vector trạng thái: {result.state_snapshot.dimension} chiều · {Object.values(result.state_snapshot.provenance).filter(source => source !== 'prior').length} chiều từ dữ liệu hoặc suy ra</summary>
+                <summary>Vector trạng thái: {result.state_snapshot.dimension} chiều · {nonPriorCount} chiều từ dữ liệu hoặc suy ra ({result.dkt_active ? 'GRU-DKT Active' : 'Heuristic'})</summary>
                 <div className="state-snapshot-list">
                   {result.state_snapshot.feature_names.map((name, index) => <div key={name}>
                     <span>{name}</span><strong>{Number(result.state_snapshot.values[index]).toFixed(3)}</strong>
@@ -156,8 +335,8 @@ export default function LearnerApp() {
             </div>}
             {error && <div className="learner-error">{error}</div>}
             <div className="lesson-actions">
-              <button className="hint-button" onClick={() => { recordFirstClick(); setHints(count => count + 1); }} disabled={Boolean(result) || !question}>Gợi ý <span>({hints})</span></button>
-              {!result ? <button className="submit-answer" onClick={submitAnswer} disabled={choice === null || busy || !question}>{busy ? 'Đang gửi…' : 'Kiểm tra đáp án'} <span>→</span></button> : <button className="submit-answer" onClick={nextQuestion}>Bài tiếp theo <span>→</span></button>}
+              <button className="hint-button" onClick={handleHintClick} disabled={Boolean(result) || !question || (availableHints.length > 0 && hints >= availableHints.length)}>Gợi ý bước ({hints}{availableHints.length ? `/${availableHints.length}` : ''})</button>
+              {!result ? <button className="submit-answer" onClick={submitAnswer} disabled={choice === null || busy || !question}>{busy ? 'Đang suy luận…' : 'Kiểm tra đáp án'} <span>→</span></button> : <button className="submit-answer" onClick={nextQuestion}>Bài tiếp theo <span>→</span></button>}
             </div>
           </div>
         </section>

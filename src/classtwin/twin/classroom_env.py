@@ -13,7 +13,7 @@ from classtwin.data.telemetry_state import (
     DEFAULT_IMPUTED_VALUES,
     build_state_vector
 )
-from classtwin.state_estimation.gru_dkt import GRUDKT
+from classtwin.state_estimation.gru_dkt import GRUDKT, load_gru_dkt_checkpoint
 from classtwin.state_estimation.probe_mastery import compute_probe_mastery
 
 class ClassroomDigitalTwinEnv:
@@ -76,9 +76,7 @@ class ClassroomDigitalTwinEnv:
             self.dkt_model = dkt_model
         elif target_ckpt.exists():
             try:
-                self.dkt_model = GRUDKT(num_questions=12280, d_model=64, d_hidden=128, num_layers=1, dropout=0.0)
-                self.dkt_model.load_state_dict(torch.load(target_ckpt, map_location="cpu"))
-                self.dkt_model.eval()
+                self.dkt_model = load_gru_dkt_checkpoint(target_ckpt)
             except Exception:
                 self.dkt_model = None
         else:
@@ -159,7 +157,7 @@ class ClassroomDigitalTwinEnv:
         if self.dkt_model is not None and self.probe_indices:
             for s in self.students:
                 s.hidden_state = torch.randn(1, 1, 128) * 0.05 + (s.mastery - 0.5) * 0.25
-                s.mastery, s.uncertainty = compute_probe_mastery(
+                _, s.uncertainty = compute_probe_mastery(
                     self.dkt_model, s.hidden_state, self.probe_indices, 0
                 )
             self.cognitive_tutor_priors = {"step_error_rate": 0.28, "hint_intensity": 0.18, "step_latency_norm": 0.30}

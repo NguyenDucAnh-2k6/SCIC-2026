@@ -29,13 +29,15 @@ class DecisionSupportEngine:
         irl_policy: Optional[DiscreteCQL] = None,
         min_coverage_threshold: float = 0.60,
         max_uncertainty_threshold: float = 0.45,
-        d_state: Optional[int] = None
+        d_state: Optional[int] = None,
+        dkt_active: bool = False
     ):
         self.state_store = state_store
         self.cql_policy = cql_policy
         self.irl_policy = irl_policy
         self.min_coverage = min_coverage_threshold
         self.max_uncertainty = max_uncertainty_threshold
+        self.dkt_active = dkt_active
         self.rule_policy = RuleBasedPolicy()
 
         # Detect expected state dimension from policy network
@@ -158,7 +160,15 @@ class DecisionSupportEngine:
         last_action_idx = PEDAGOGICAL_ACTIONS.index(last_action_name) if last_action_name in PEDAGOGICAL_ACTIONS else None
 
         # 3. Select Action via Policy (CQL Explicit vs Inverse RL vs Rule baseline)
+        inference_steps: List[str] = [
+            f"[Store] Thu thập trạng thái {summary.get('n_enrolled', 48)} sinh viên (mean={summary['mean_mastery']:.3f}, Q25={summary['q25_mastery']:.3f}).",
+            f"[GRU-DKT] {'Đang dùng trọng số Neural DKT (h ∈ ℝ¹²⁸)' if self.dkt_active else 'Đang dùng ước lượng heuristic dự phòng'}.",
+            f"[State-32D] Chuẩn hóa vector x_t ∈ [0,1]^{self.d_state} (bù khuyết prior cho kênh phần cứng).",
+        ]
+        q_values: Dict[str, float] = {}
+
         if policy_mode == "cql_irl" and self.irl_policy:
+            q_values = self.irl_policy.compute_q_values(state_vec, valid_mask)
             _, chosen_action = self.irl_policy.select_action(
                 state_vec,
                 valid_mask,
@@ -169,7 +179,9 @@ class DecisionSupportEngine:
             )
             evidence_level = "inverse_rl_policy"
             policy_desc = "Inverse RL (Học hàm thưởng ẩn MaxEnt từ chuyên gia)"
+            inference_steps.append(f"[MaxEnt-IRL] Tính Q(x_t, a) qua mạng neural IRL -> chọn {chosen_action.upper()}.")
         elif self.cql_policy:
+            q_values = self.cql_policy.compute_q_values(state_vec, valid_mask)
             _, chosen_action = self.cql_policy.select_action(
                 state_vec,
                 valid_mask,
@@ -180,6 +192,7 @@ class DecisionSupportEngine:
             )
             evidence_level = "cql_offline_policy"
             policy_desc = "Offline CQL (Hàm thưởng đa mục tiêu cân bằng hiểu bài & kiệt sức)"
+            inference_steps.append(f"[Discrete-CQL] Tính Q(x_t, a) qua mạng neural CQL -> chọn {chosen_action.upper()}.")
         else:
             chosen_action, _ = self.rule_policy.select_action(
                 {"mean_mastery": summary["mean_mastery"], "mean_fatigue": current_fat, "mean_attention": current_att},
@@ -187,26 +200,33 @@ class DecisionSupportEngine:
             )
             evidence_level = "rule_based"
             policy_desc = "Heuristic Rule Based"
+            inference_steps.append(f"[Rule-Fallback] Chọn {chosen_action.upper()}.")
 
         duration_m = DEFAULT_DURATIONS_MINUTES[chosen_action]
 
         # 5. Counterfactual Simulation Rollout (What-if projection)
         rollout_stats = {}
         if run_simulation_rollout:
-            sim_env = ClassroomDigitalTwinEnv(
-                cohort_size=summary.get("n_enrolled", 53),
-                d_state=self.d_state,
-                seed=42
-            )
-            sim_env.reset()
+            sim_env = env
+            if sim_env is None:
+                sim_env = ClassroomDigitalTwinEnv(
+                    cohort_size=summary.get("n_enrolled", 48),
+                    d_state=self.d_state,
+                    seed=42
+                )
+                sim_env.reset()
             rollout_stats = counterfactual_twin_rollout(
                 base_env=sim_env,
                 candidate_action=chosen_action,
                 duration_minutes=duration_m,
-                num_mc_samples=10
+                num_mc_samples=6
+            )
+            inference_steps.append(
+                f"[Twin-M2] Chạy {rollout_stats.get('total_rollout_samples', 30)} Monte-Carlo rollouts trên trạng thái lớp hiện tại."
             )
 
         elapsed_ms = (time.perf_counter() - start_time) * 1000.0
+        inference_steps.append(f"[Engine] Hoàn tất suy luận trong {elapsed_ms:.2f} ms.")
 
         if chosen_action == "break":
             specific_reason = f"Mức độ mệt mỏi nhận thức cao ({current_fat:.1%}) và nồng độ CO2 phòng học tăng. Đề xuất giải lao {duration_m:.0f} phút để phục hồi sự tập trung và giảm tải nhận thức."
@@ -231,6 +251,15 @@ class DecisionSupportEngine:
             "coverage": coverage,
             "uncertainty": uncertainty,
             "simulation_gain": rollout_stats,
+            "q_values": q_values,
+            "model_info": {
+                "policy_mode": policy_mode,
+                "dkt_active": self.dkt_active,
+                "cql_loaded": self.cql_policy is not None,
+                "irl_loaded": self.irl_policy is not None,
+                "d_state": self.d_state,
+            },
+            "inference_steps": inference_steps,
             "explanation": explanation,
             "requires_teacher_decision": True,
             "latency_ms": round(elapsed_ms, 2)

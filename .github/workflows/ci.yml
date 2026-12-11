@@ -56,7 +56,9 @@ jobs:
           )
           assert health_check()['status'] == 'healthy'
           policies = get_policies_status()
-          assert 'cql_explicit' in policies and 'cql_irl' in policies
+          assert policies['dkt_estimator']['loaded'] is True
+          assert policies['cql_explicit']['loaded'] is True
+          assert policies['cql_irl']['loaded'] is True
           assignment = get_active_assignment('class_scic_01')
           assert len(assignment['questions']) >= 1
           roster = get_class_students('class_scic_01')

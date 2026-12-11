@@ -51,6 +51,23 @@ class DiscreteCQL:
 
         self.optimizer = optim.AdamW(self.q_net.parameters(), lr=lr, weight_decay=1e-4)
 
+    def compute_q_values(
+        self,
+        state: np.ndarray,
+        valid_mask: Optional[List[int]] = None,
+    ) -> Dict[str, float]:
+        """Return Q(s, a) for each pedagogical action from the trained Q-network."""
+        self.q_net.eval()
+        with torch.no_grad():
+            s_t = torch.tensor(state, dtype=torch.float32, device=self.device).unsqueeze(0)
+            q_vals = self.q_net(s_t).squeeze(0).cpu().numpy()
+        result: Dict[str, float] = {}
+        for idx, action_name in enumerate(PEDAGOGICAL_ACTIONS):
+            if valid_mask is not None and idx < len(valid_mask) and valid_mask[idx] == 0:
+                continue
+            result[action_name] = round(float(q_vals[idx]), 4)
+        return result
+
     def select_action(
         self,
         state: np.ndarray,

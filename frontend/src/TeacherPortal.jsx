@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import './TeacherPortal.css';
 
-const emptyDraft = { topic: 'Đại số', prompt: '', options: ['', '', '', ''], correct_index: 0, explanation: '' };
+const emptyDraft = { topic: 'Đại số', prompt: '', options: ['', '', '', ''], correct_index: 0, explanation: '', hintsText: '' };
 
 export default function TeacherPortal() {
   const [questions, setQuestions] = useState([]);
@@ -29,9 +29,20 @@ export default function TeacherPortal() {
     setError('');
     setMessage('');
     try {
+      const hints = draft.hintsText
+        .split('\n')
+        .map(line => line.trim())
+        .filter(Boolean);
       const response = await fetch('/v1/teacher/questions', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...draft, options: draft.options.map(option => option.trim()) })
+        body: JSON.stringify({
+          topic: draft.topic,
+          prompt: draft.prompt,
+          options: draft.options.map(option => option.trim()),
+          correct_index: draft.correct_index,
+          explanation: draft.explanation,
+          hints,
+        })
       });
       if (!response.ok) {
         const body = await response.json();
@@ -92,6 +103,7 @@ export default function TeacherPortal() {
                 {draft.options.map((option, index) => <div className="teacher-option-row" key={index}><input type="radio" name="correct-option" checked={draft.correct_index === index} onChange={() => setDraft(current => ({ ...current, correct_index: index }))} aria-label={`Chọn lựa chọn ${index + 1} là đáp án đúng`} /><span>{String.fromCharCode(65 + index)}</span><input value={option} onChange={event => updateOption(index, event.target.value)} placeholder={`Lựa chọn ${String.fromCharCode(65 + index)}`} required /></div>)}
               </div>
               <label>Giải thích đáp án<input value={draft.explanation} onChange={event => setDraft(current => ({ ...current, explanation: event.target.value }))} placeholder="Giải thích ngắn cho học sinh" /></label>
+              <label>Gợi ý từng bước (tùy chọn, mỗi dòng 1 bước)<textarea value={draft.hintsText} onChange={event => setDraft(current => ({ ...current, hintsText: event.target.value }))} placeholder="Ví dụ:&#10;Bước 1: Chuyển hằng số sang vế phải&#10;Bước 2: Chia hai vế cho hệ số của x" rows={2} /></label>
               <button className="teacher-primary" disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu câu hỏi'} <span>→</span></button>
             </form>
           </section>
