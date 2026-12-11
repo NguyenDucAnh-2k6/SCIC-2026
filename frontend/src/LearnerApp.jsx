@@ -20,7 +20,7 @@ export default function LearnerApp() {
   const [choice, setChoice] = useState(null);
   const [hints, setHints] = useState(0);
   const [attempts, setAttempts] = useState(0);
-  const [stepChecked, setStepChecked] = useState(null);
+  const [stepFeedbackMap, setStepFeedbackMap] = useState({});
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -31,6 +31,7 @@ export default function LearnerApp() {
     cursorJitter: 1.0,
     videoProgress: 0,
     attempts: 1,
+    vleClicks: 0,
     probConcentrating: 0.65,
     probConfused: 0.12,
     probFrustrated: 0.08,
@@ -147,6 +148,43 @@ export default function LearnerApp() {
     }).catch(reason => console.warn('Could not record opened question:', reason));
   }, [assignment, question, studentId]);
 
+  const emitLiveEvent = (eventType, extra = {}) => {
+    if (!assignment || !question || !studentId) return;
+    const snap = trackerRef.current.getTelemetrySnapshot();
+    fetch('/v1/events:batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        events: [{
+          event_type: eventType,
+          class_id: CLASS_ID,
+          assignment_id: assignment.id,
+          student_id: studentId,
+          question_id: question.id,
+          event_ts_ms: Date.now(),
+          source: 'classtwin_lms',
+          hints_used: snap.hints_used,
+          attempts: snap.attempts,
+          vle_clicks: snap.vle_clicks,
+          completed_questions: snap.completed_questions,
+          total_questions: assignment?.questions?.length || 0,
+          video_progress: snap.video_progress,
+          focus_ratio: snap.focus_ratio,
+          cursor_jitter: snap.cursor_jitter,
+          dwell_ms: snap.dwell_ms,
+          session_fatigue_estimate: snap.session_fatigue_estimate,
+          prob_frustrated: snap.prob_frustrated,
+          prob_confused: snap.prob_confused,
+          prob_concentrating: snap.prob_concentrating,
+          prob_bored: snap.prob_bored,
+          step_error_rate: snap.step_error_rate,
+          step_feedback: snap.step_feedback,
+          ...extra,
+        }]
+      })
+    }).catch(reason => console.warn('Could not stream live event:', reason));
+  };
+
   const handleOptionSelect = (index) => {
     trackerRef.current.recordOptionClick(index);
     const snap = trackerRef.current.getTelemetrySnapshot();
@@ -163,21 +201,29 @@ export default function LearnerApp() {
   };
 
   const handleStepFeedback = (understood) => {
-    setStepChecked(understood);
-    trackerRef.current.recordStepOutcome(understood);
+    const stepIndex = Math.max(0, hints - 1);
+    setStepFeedbackMap(prev => ({ ...prev, [stepIndex]: understood }));
+    trackerRef.current.recordStepOutcome(stepIndex, understood);
+    const snap = trackerRef.current.getTelemetrySnapshot();
+    setLiveTelemetry(snap.livePreview);
+    emitLiveEvent('step_feedback', { step_index: stepIndex, step_understood: understood });
   };
 
   const handleSeekVideo = (event) => {
     const nextSec = Number(event.target.value);
     setVideoTimeSec(nextSec);
-    trackerRef.current.updateVideoProgress(nextSec, MICRO_VIDEO_SECONDS);
+    trackerRef.current.updateVideoProgress(nextSec, MICRO_VIDEO_SECONDS, true);
+    const snap = trackerRef.current.getTelemetrySnapshot();
+    setLiveTelemetry(snap.livePreview);
   };
 
   const submitAnswer = async () => {
     if (choice === null || busy || result) return;
     setBusy(true);
     setError('');
+    trackerRef.current.recordSubmission(question.id);
     const snap = trackerRef.current.getTelemetrySnapshot();
+    setLiveTelemetry(snap.livePreview);
     try {
       const payload = {
         assignment_id: assignment.id,
@@ -189,6 +235,9 @@ export default function LearnerApp() {
         first_click_ms: snap.first_click_ms,
         hints_used: snap.hints_used,
         attempts: snap.attempts,
+        vle_clicks: snap.vle_clicks,
+        completed_questions: snap.completed_questions,
+        total_questions: assignment?.questions?.length || 0,
         video_progress: snap.video_progress,
         focus_ratio: snap.focus_ratio,
         cursor_jitter: snap.cursor_jitter,
@@ -199,6 +248,7 @@ export default function LearnerApp() {
         prob_concentrating: snap.prob_concentrating,
         prob_bored: snap.prob_bored,
         step_error_rate: snap.step_error_rate,
+        step_feedback: snap.step_feedback,
       };
       const response = await fetch(`/v1/assignments/${encodeURIComponent(assignment.id)}/answers`, {
         method: 'POST',
@@ -225,7 +275,7 @@ export default function LearnerApp() {
             setChoice(null);
             setHints(0);
             setAttempts(0);
-            setStepChecked(null);
+            setStepFeedbackMap({});
             throw new Error('Bài tập vừa được cập nhật hoặc máy chủ vừa khởi động lại. Hệ thống đã tải lại đề mới, hãy chọn đáp án và nộp lại.');
           }
         }
@@ -244,13 +294,15 @@ export default function LearnerApp() {
     setChoice(null);
     setHints(0);
     setAttempts(0);
-    setStepChecked(null);
+    setStepFeedbackMap({});
     setResult(null);
     trackerRef.current.resetQuestion();
   };
 
   const availableHints = question?.hints || [];
   const revealedHints = availableHints.slice(0, hints);
+  const activeStepIndex = Math.max(0, hints - 1);
+  const currentStepChecked = stepFeedbackMap[activeStepIndex] ?? null;
   const nonPriorCount = result?.state_snapshot
     ? Object.values(result.state_snapshot.provenance).filter(source => source !== 'prior').length
     : 0;
@@ -295,8 +347,8 @@ export default function LearnerApp() {
           <div className="learner-note">
             <span>✦</span>
             <p>
-              <b>Tracker UC1–UC4 đang hoạt động (phi camera)</b><br />
-              Focus: {Math.round(liveTelemetry.focusRatio * 100)}% · Jitter: {liveTelemetry.cursorJitter.toFixed(2)} · Tập trung: {Math.round(liveTelemetry.probConcentrating * 100)}% · Video: {Math.round(liveTelemetry.videoProgress * 100)}%
+              <b>Tracker UC1–UC4 &amp; OULAD đang hoạt động (phi camera)</b><br />
+              Focus: {Math.round(liveTelemetry.focusRatio * 100)}% · Jitter: {liveTelemetry.cursorJitter.toFixed(2)} · Tập trung: {Math.round(liveTelemetry.probConcentrating * 100)}% · Video: {Math.round(liveTelemetry.videoProgress * 100)}% · VLE: {liveTelemetry.vleClicks}
             </p>
           </div>
         </section>
@@ -312,8 +364,12 @@ export default function LearnerApp() {
               aria-label={isVideoPlaying ? 'Tạm dừng video bài giảng' : 'Phát video bài giảng vi mô'}
               onClick={() => {
                 trackerRef.current.recordFirstInteraction();
-                trackerRef.current.updateVideoProgress(videoTimeSec || 1, MICRO_VIDEO_SECONDS);
-                setIsVideoPlaying(playing => !playing);
+                trackerRef.current.updateVideoProgress(videoTimeSec || 1, MICRO_VIDEO_SECONDS, true);
+                const nextPlaying = !isVideoPlaying;
+                setIsVideoPlaying(nextPlaying);
+                if (nextPlaying) {
+                  emitLiveEvent('video_interact');
+                }
               }}
             >
               {isVideoPlaying ? '❚❚' : '▶'}
@@ -342,10 +398,10 @@ export default function LearnerApp() {
                     <div className="step-hint-item" key={idx}>• {hintText}</div>
                   ))}
                   <div className="step-check-row">
-                    <span>Bước gợi ý này có giúp bạn giải tiếp?</span>
+                    <span>Bước {activeStepIndex + 1} này có giúp bạn giải tiếp?</span>
                     <div>
-                      <button type="button" className={stepChecked === true ? 'active' : ''} onClick={() => handleStepFeedback(true)}>Đã hiểu</button>
-                      <button type="button" className={stepChecked === false ? 'active warn' : ''} onClick={() => handleStepFeedback(false)}>Còn vướng</button>
+                      <button type="button" className={currentStepChecked === true ? 'active' : ''} onClick={() => handleStepFeedback(true)}>Đã hiểu</button>
+                      <button type="button" className={currentStepChecked === false ? 'active warn' : ''} onClick={() => handleStepFeedback(false)}>Còn vướng</button>
                     </div>
                   </div>
                 </div>

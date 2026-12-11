@@ -74,11 +74,15 @@ class ClassroomStateStore:
             "dwell_ms",
             "hints_used",
             "attempts",
+            "vle_clicks",
+            "completed_questions",
+            "total_questions",
             "prob_frustrated",
             "prob_confused",
             "prob_concentrating",
             "prob_bored",
             "step_error_rate",
+            "step_feedback",
             "event_type",
         )
         state["telemetry"] = {key: event[key] for key in telemetry_keys if key in event}

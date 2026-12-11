@@ -110,6 +110,85 @@ def _resolve_dkt_question_idx(question_id: Any, model: GRUDKT) -> int:
     return 1 + (zlib.crc32(raw.encode("utf-8")) % max(1, model.num_questions))
 
 
+def _build_event_state_snapshot(
+    class_id: str,
+    event: Dict[str, Any],
+    student_mastery: float,
+) -> Dict[str, Any]:
+    summary = store.get_class_summary(class_id)
+    mastery_values = [student["mastery"] for student in store.get_students(class_id)]
+    hints = _safe_nonnegative_int(event.get("hints_used"))
+    response_ms = _safe_nonnegative_int(event.get("response_ms"))
+    first_click_ms = event.get("first_click_ms")
+    event_telemetry: Dict[str, Any] = {}
+    derived_features: Dict[str, Any] = {
+        "mean_mastery": summary["mean_mastery"],
+        "q25_mastery": summary["q25_mastery"],
+        "q75_mastery": summary["q75_mastery"],
+        "var_mastery": float(np.var(mastery_values)) if mastery_values else 0.0,
+        "rho_weak": float(np.mean(np.asarray(mastery_values) < 0.4)) if mastery_values else 0.0,
+        "hint_request_intensity": min(1.0, hints / 3.0),
+        "step_latency_norm": min(
+            1.0,
+            _safe_nonnegative_int(first_click_ms if first_click_ms is not None else response_ms) / 60000.0,
+        ),
+    }
+    source_details: Dict[str, str] = {
+        "mean_mastery": "observed learners' current mastery estimates in this class",
+        "q25_mastery": "25th percentile of observed learners' current mastery estimates",
+        "q75_mastery": "75th percentile of observed learners' current mastery estimates",
+        "var_mastery": "variance of observed learners' current mastery estimates",
+        "rho_weak": "share of observed learners with mastery below 0.40",
+        "hint_request_intensity": "hints_used / 3, clipped to [0, 1]",
+        "step_latency_norm": (
+            "event.first_click_ms / 60000, clipped to [0, 1]"
+            if first_click_ms is not None
+            else "event.response_ms / 60000, clipped to [0, 1]; first-click unavailable, using response-time proxy"
+        ),
+    }
+    video_val = event.get("video_progress") if event.get("video_progress") is not None else event.get("video_ratio")
+    if video_val is not None:
+        event_telemetry["video_engagement_ratio"] = float(video_val)
+        source_details["video_engagement_ratio"] = "event.video_progress from client media tracker"
+    if event.get("focus_ratio") is not None:
+        event_telemetry["mean_attention"] = float(event["focus_ratio"])
+        source_details["mean_attention"] = "event.focus_ratio from window focus/visibility tracker"
+    fatigue_val = event.get("session_fatigue_estimate") if event.get("session_fatigue_estimate") is not None else event.get("fatigue")
+    if fatigue_val is not None:
+        event_telemetry["session_fatigue_rate"] = float(fatigue_val)
+        source_details["session_fatigue_rate"] = "event.session_fatigue_estimate from client session tracker"
+    for aff_key in ("prob_frustrated", "prob_confused", "prob_concentrating", "prob_bored"):
+        if event.get(aff_key) is not None:
+            derived_features[aff_key] = float(event[aff_key])
+            source_details[aff_key] = f"Baker-Ryan cursor/dwell heuristic ({aff_key})"
+    if event.get("step_error_rate") is not None:
+        derived_features["step_error_rate"] = float(event["step_error_rate"])
+        source_details["step_error_rate"] = "Bridge to Algebra step transaction tracker (event.step_error_rate)"
+
+    # Group 7: OULAD VLE clickstream & submission regularity from LMS session
+    if event.get("vle_clicks") is not None:
+        vle_rate = min(1.0, _safe_nonnegative_int(event.get("vle_clicks")) / 10.0)
+        event_telemetry["lms_vle_activity_rate"] = vle_rate
+        source_details["lms_vle_activity_rate"] = "OULAD-aligned VLE clickstream intensity (vle_clicks / 10)"
+        total_q = _safe_nonnegative_int(event.get("total_questions"))
+        completed_q = _safe_nonnegative_int(event.get("completed_questions"))
+        if total_q > 0:
+            sub_reg = min(1.0, 0.55 * (completed_q / total_q) + 0.45 * student_mastery)
+            derived_features["lms_submission_regularity"] = sub_reg
+            source_details["lms_submission_regularity"] = "OULAD-aligned assignment completion & mastery score"
+        bored_val = float(event.get("prob_bored") or 0.15)
+        fat_val = float(fatigue_val if fatigue_val is not None else 0.15)
+        dropout_risk = float(np.clip(0.55 * (1.0 - student_mastery) + 0.25 * fat_val + 0.20 * bored_val, 0.05, 0.95))
+        derived_features["lms_risk_at_dropout"] = dropout_risk
+        source_details["lms_risk_at_dropout"] = "OULAD-aligned short-session attrition risk from mastery, fatigue & boredom"
+
+    return build_state_snapshot(
+        telemetry=event_telemetry,
+        derived_features=derived_features,
+        source_details=source_details,
+    )
+
+
 def _apply_quiz_answer_to_student(
     class_id: str,
     student_id: str,
@@ -171,58 +250,7 @@ def _apply_quiz_answer_to_student(
     )
 
     if build_snapshot:
-        summary = store.get_class_summary(class_id)
-        mastery_values = [student["mastery"] for student in store.get_students(class_id)]
-        event_telemetry: Dict[str, Any] = {}
-        derived_features: Dict[str, Any] = {
-            "mean_mastery": summary["mean_mastery"],
-            "q25_mastery": summary["q25_mastery"],
-            "q75_mastery": summary["q75_mastery"],
-            "var_mastery": float(np.var(mastery_values)) if mastery_values else 0.0,
-            "rho_weak": float(np.mean(np.asarray(mastery_values) < 0.4)) if mastery_values else 0.0,
-            "hint_request_intensity": min(1.0, hints / 3.0),
-            "step_latency_norm": min(
-                1.0,
-                _safe_nonnegative_int(event.get("first_click_ms") if event.get("first_click_ms") is not None else response_ms) / 60000.0,
-            ),
-        }
-        source_details: Dict[str, str] = {
-            "mean_mastery": "observed learners' current mastery estimates in this class",
-            "q25_mastery": "25th percentile of observed learners' current mastery estimates",
-            "q75_mastery": "75th percentile of observed learners' current mastery estimates",
-            "var_mastery": "variance of observed learners' current mastery estimates",
-            "rho_weak": "share of observed learners with mastery below 0.40",
-            "hint_request_intensity": "hints_used / 3, clipped to [0, 1]",
-            "step_latency_norm": (
-                "event.first_click_ms / 60000, clipped to [0, 1]"
-                if event.get("first_click_ms") is not None
-                else "event.response_ms / 60000, clipped to [0, 1]; first-click unavailable, using response-time proxy"
-            ),
-        }
-        video_val = event.get("video_progress") if event.get("video_progress") is not None else event.get("video_ratio")
-        if video_val is not None:
-            event_telemetry["video_engagement_ratio"] = float(video_val)
-            source_details["video_engagement_ratio"] = "event.video_progress from client media tracker"
-        if event.get("focus_ratio") is not None:
-            event_telemetry["mean_attention"] = float(event["focus_ratio"])
-            source_details["mean_attention"] = "event.focus_ratio from window focus/visibility tracker"
-        fatigue_val = event.get("session_fatigue_estimate") if event.get("session_fatigue_estimate") is not None else event.get("fatigue")
-        if fatigue_val is not None:
-            event_telemetry["session_fatigue_rate"] = float(fatigue_val)
-            source_details["session_fatigue_rate"] = "event.session_fatigue_estimate from client session tracker"
-        for aff_key in ("prob_frustrated", "prob_confused", "prob_concentrating", "prob_bored"):
-            if event.get(aff_key) is not None:
-                derived_features[aff_key] = float(event[aff_key])
-                source_details[aff_key] = f"Baker-Ryan cursor/dwell heuristic ({aff_key})"
-        if event.get("step_error_rate") is not None:
-            derived_features["step_error_rate"] = float(event["step_error_rate"])
-            source_details["step_error_rate"] = "event.step_error_rate from LMS step/attempt tracker"
-
-        event["state_snapshot"] = build_state_snapshot(
-            telemetry=event_telemetry,
-            derived_features=derived_features,
-            source_details=source_details,
-        )
+        event["state_snapshot"] = _build_event_state_snapshot(class_id, event, new_m)
 
     return {
         "prev_mastery": prev_m,
@@ -268,6 +296,16 @@ def _sync_event_to_demo_env(class_id: str, student_id: str, event: Dict[str, Any
         ):
             if event.get(raw_key) is not None:
                 learner.affect_probs[aff_key] = float(np.clip(float(event[raw_key]), 0.01, 0.99))
+        if event.get("step_error_rate") is not None:
+            learner.step_error_rate = float(np.clip(float(event["step_error_rate"]), 0.0, 1.0))
+        if event.get("vle_clicks") is not None:
+            vle_rate = min(1.0, _safe_nonnegative_int(event.get("vle_clicks")) / 10.0)
+            env.oulad_priors["vle_click_intensity"] = float(0.7 * env.oulad_priors.get("vle_click_intensity", 0.372) + 0.3 * vle_rate)
+            total_q = _safe_nonnegative_int(event.get("total_questions"))
+            completed_q = _safe_nonnegative_int(event.get("completed_questions"))
+            if total_q > 0:
+                sub_reg = min(1.0, 0.55 * (completed_q / total_q) + 0.45 * learner.mastery)
+                env.oulad_priors["submission_regularity"] = float(0.7 * env.oulad_priors.get("submission_regularity", 0.842) + 0.3 * sub_reg)
         break
 
 
@@ -369,6 +407,9 @@ class StudentAnswerRequest(BaseModel):
     first_click_ms: Optional[int] = Field(default=None, ge=0)
     hints_used: int = Field(default=0, ge=0)
     attempts: int = Field(default=1, ge=1)
+    vle_clicks: Optional[int] = Field(default=None, ge=0)
+    completed_questions: Optional[int] = Field(default=None, ge=0)
+    total_questions: Optional[int] = Field(default=None, ge=0)
     video_progress: Optional[float] = Field(default=None, ge=0.0)
     focus_ratio: Optional[float] = Field(default=None, ge=0.0)
     cursor_jitter: Optional[float] = Field(default=None, ge=0.0)
@@ -379,6 +420,7 @@ class StudentAnswerRequest(BaseModel):
     prob_concentrating: Optional[float] = Field(default=None, ge=0.0)
     prob_bored: Optional[float] = Field(default=None, ge=0.0)
     step_error_rate: Optional[float] = Field(default=None, ge=0.0)
+    step_feedback: Optional[str] = Field(default=None, max_length=120)
 
 @app.get("/health")
 def health_check():
@@ -414,6 +456,10 @@ def ingest_events_batch(req: EventBatchRequest):
                 })
             else:
                 curr["last_ts"] = _safe_nonnegative_int(event["event_ts_ms"])
+                if event.get("event_type") in ("step_feedback", "video_interact"):
+                    event["state_snapshot"] = _build_event_state_snapshot(
+                        class_id, event, float(curr.get("mastery_estimate", 0.5))
+                    )
                 if class_id in demo_envs:
                     _sync_event_to_demo_env(
                         class_id,
@@ -482,12 +528,23 @@ def get_class_students(class_id: str):
             else round(float(telemetry.get("session_fatigue_estimate", 0.15)), 3)
         )
         in_use = any(ev.get("source") == "classtwin_lms" for ev in (student.get("recent_events") or []))
+        affect = (
+            {k: round(float(v), 3) for k, v in (getattr(env_student, "affect_probs", None) or {}).items()}
+            if env_student is not None
+            else {
+                "concentrating": round(float(telemetry.get("prob_concentrating", 0.58)), 3),
+                "confused": round(float(telemetry.get("prob_confused", 0.14)), 3),
+                "frustrated": round(float(telemetry.get("prob_frustrated", 0.12)), 3),
+                "bored": round(float(telemetry.get("prob_bored", 0.16)), 3),
+            }
+        )
         profile = profiles.get(student_id, {})
         students.append({
             **student,
             "display_name": profile.get("display_name", student_id),
             "attention": attention,
             "fatigue": fatigue,
+            "affect": affect,
             "in_use": in_use,
         })
     return {"class_id": class_id, "students": students}
@@ -545,6 +602,9 @@ def submit_student_answer(assignment_id: str, req: StudentAnswerRequest):
     }
     optional_fields = (
         "first_click_ms",
+        "vle_clicks",
+        "completed_questions",
+        "total_questions",
         "video_progress",
         "focus_ratio",
         "cursor_jitter",
@@ -555,6 +615,7 @@ def submit_student_answer(assignment_id: str, req: StudentAnswerRequest):
         "prob_concentrating",
         "prob_bored",
         "step_error_rate",
+        "step_feedback",
     )
     for field_name in optional_fields:
         val = getattr(req, field_name)
@@ -699,15 +760,34 @@ def _build_student_card_payload(
     last_event = events[-1] if events else None
     activity_status = None
     if last_event:
-        if last_event.get("event_type") == "question_open":
+        ev_type = last_event.get("event_type")
+        if ev_type == "question_open":
             activity_status = f"Đang làm {last_event.get('question_id', '')}"
-        elif last_event.get("event_type") == "quiz_answer":
+        elif ev_type == "step_feedback":
+            step_idx = _safe_nonnegative_int(last_event.get("step_index")) + 1
+            step_label = "Đã hiểu bước" if last_event.get("step_understood") else "Còn vướng bước"
+            activity_status = f"{step_label} {step_idx} ({last_event.get('question_id', '')})"
+        elif ev_type == "video_interact":
+            activity_status = f"Đang xem video vi mô ({last_event.get('question_id', '')})"
+        elif ev_type == "quiz_answer":
             activity_status = f"Đã trả lời {last_event.get('question_id', '')}"
     if events:
         recent_logs = [
             {
                 "q": ev.get("question_id") or ev.get("event_type"),
-                "ans": "Đang làm" if ev.get("event_type") == "question_open" else ("Correct" if ev.get("is_correct") else "Incorrect"),
+                "ans": (
+                    "Đang làm"
+                    if ev.get("event_type") == "question_open"
+                    else (
+                        ("Đã hiểu bước" if ev.get("step_understood") else "Còn vướng bước")
+                        if ev.get("event_type") == "step_feedback"
+                        else (
+                            f"Xem video ({round((ev.get('video_progress') or 0) * 100)}%)"
+                            if ev.get("event_type") == "video_interact"
+                            else ("Correct" if ev.get("is_correct") else "Incorrect")
+                        )
+                    )
+                ),
                 "elapsed": f"{round(ev['response_ms'] / 1000)}s" if ev.get("response_ms") else "—",
                 "firstClick": f"{ev['first_click_ms'] / 1000:.1f}s" if ev.get("first_click_ms") is not None else None,
             }
@@ -730,6 +810,8 @@ def _build_student_card_payload(
         "isWeak": learner.mastery < 0.40,
         "activityStatus": activity_status,
         "recentLogs": recent_logs,
+        "telemetry": dict((stored_student or {}).get("telemetry") or {}),
+        "affect": {k: round(float(v), 3) for k, v in (getattr(learner, "affect_probs", None) or {}).items()},
         "state_snapshot": (stored_student or {}).get("state_snapshot"),
         "dkt_active": bool((stored_student or {}).get("dkt_active", dkt_inst is not None)),
     }

@@ -1,36 +1,57 @@
 import React from 'react';
 
+const AFFECT_META = [
+  { key: 'concentrating', telKey: 'prob_concentrating', label: 'Tập trung (Flow)', color: '#059669' },
+  { key: 'confused', telKey: 'prob_confused', label: 'Bối rối (Confused)', color: '#d97706' },
+  { key: 'frustrated', telKey: 'prob_frustrated', label: 'Ức chế (Frustrated)', color: '#dc2626' },
+  { key: 'bored', telKey: 'prob_bored', label: 'Chán nản (Bored)', color: '#64748b' },
+];
+
 export default function StudentModal({ student, onClose }) {
   if (!student) return null;
 
+  const tel = student.telemetry || {};
+  const affect = student.affect || {};
+  const isStruggling = typeof tel.step_feedback === 'string' && tel.step_feedback.includes('Còn vướng');
+
   return (
     <div className="modal-overlay">
-      <div className="modal-card">
+      <div className="modal-card" style={{ maxHeight: "90vh", overflowY: "auto" }}>
         <div className="modal-header">
           <div className="modal-title">{student.display_name || `Sinh viên ${student.id}`}</div>
           <button className="modal-close-btn" onClick={onClose}>&times;</button>
         </div>
 
-        {student.activityStatus && <div style={{ marginBottom: "16px", padding: "10px 12px", borderRadius: "8px", color: "#047857", background: "#ecfdf5", border: "1px solid #a7f3d0", fontSize: "0.82rem" }}>
-          Hoạt động LMS gần nhất: <strong>{student.activityStatus}</strong>
-        </div>}
+        {student.activityStatus && (
+          <div style={{
+            marginBottom: "14px",
+            padding: "10px 12px",
+            borderRadius: "8px",
+            color: isStruggling ? "#b45309" : "#047857",
+            background: isStruggling ? "#fffbeb" : "#ecfdf5",
+            border: `1px solid ${isStruggling ? "#fde68a" : "#a7f3d0"}`,
+            fontSize: "0.82rem"
+          }}>
+            Hoạt động LMS gần nhất: <strong>{student.activityStatus}</strong>
+          </div>
+        )}
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "20px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "16px" }}>
           <div className="meta-item">
             <div className="label">Mức độ hiểu bài (Mastery)</div>
-            <div className="val" style={{ fontSize: "1.2rem", color: "var(--color-success)" }}>
+            <div className="val" style={{ fontSize: "1.15rem", color: "var(--color-success)" }}>
               {(student.mastery * 100).toFixed(1)}%
             </div>
           </div>
           <div className="meta-item">
             <div className="label">Độ tập trung (Attention)</div>
-            <div className="val" style={{ fontSize: "1.2rem", color: "var(--primary-glow)" }}>
+            <div className="val" style={{ fontSize: "1.15rem", color: "var(--primary-glow)" }}>
               {(student.attention * 100).toFixed(1)}%
             </div>
           </div>
           <div className="meta-item">
             <div className="label">Mức độ mệt mỏi (Fatigue)</div>
-            <div className="val" style={{ fontSize: "1.2rem", color: "var(--color-warning)" }}>
+            <div className="val" style={{ fontSize: "1.15rem", color: "var(--color-warning)" }}>
               {(student.fatigue * 100).toFixed(1)}%
             </div>
           </div>
@@ -40,7 +61,64 @@ export default function StudentModal({ student, onClose }) {
           </div>
         </div>
 
-        {student.state_snapshot && <details style={{ marginBottom: "18px", padding: "12px", border: "1px solid var(--border-subtle)", borderRadius: "10px", background: "#f8fafc" }}>
+        <div style={{ marginBottom: "16px", padding: "12px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #e2e8f0" }}>
+          <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "#0f172a", marginBottom: "10px" }}>
+            Hành Vi &amp; Bước Giải ITS (Nhóm 7 &amp; 8)
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px", fontSize: "0.74rem" }}>
+            <div>
+              <span style={{ color: "var(--text-dim)", display: "block" }}>Click đầu</span>
+              <strong>{Number.isFinite(tel.first_click_ms) ? `${(tel.first_click_ms / 1000).toFixed(1)}s` : "—"}</strong>
+            </div>
+            <div>
+              <span style={{ color: "var(--text-dim)", display: "block" }}>Lần chọn / thử</span>
+              <strong>{tel.attempts ?? "—"}</strong>
+            </div>
+            <div>
+              <span style={{ color: "var(--text-dim)", display: "block" }}>Gợi ý bước</span>
+              <strong>{tel.hints_used ?? 0}</strong>
+            </div>
+            <div>
+              <span style={{ color: "var(--text-dim)", display: "block" }}>Bước giải ITS</span>
+              <strong style={{ color: isStruggling ? "#d97706" : "#0f172a" }}>
+                {tel.step_feedback || (tel.step_error_rate !== undefined ? `Err ${(tel.step_error_rate * 100).toFixed(0)}%` : "—")}
+              </strong>
+            </div>
+            <div>
+              <span style={{ color: "var(--text-dim)", display: "block" }}>Cursor Jitter</span>
+              <strong>{tel.cursor_jitter !== undefined ? Number(tel.cursor_jitter).toFixed(2) : "—"}</strong>
+            </div>
+            <div>
+              <span style={{ color: "var(--text-dim)", display: "block" }}>OULAD VLE Clicks</span>
+              <strong>{tel.vle_clicks ?? "—"}</strong>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ marginBottom: "16px", padding: "12px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #e2e8f0" }}>
+          <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "#0f172a", marginBottom: "10px" }}>
+            Cảm Xúc Baker-Ryan (Nhóm 3 · Phi Camera)
+          </div>
+          <div style={{ display: "grid", gap: "7px" }}>
+            {AFFECT_META.map(item => {
+              const rawVal = tel[item.telKey] ?? affect[item.key] ?? 0;
+              const pct = Math.min(100, Math.max(0, Number(rawVal) * 100));
+              return (
+                <div key={item.key} style={{ display: "grid", gridTemplateColumns: "135px 1fr 42px", gap: "8px", alignItems: "center", fontSize: "0.73rem" }}>
+                  <span style={{ color: "#334155", fontWeight: 500 }}>{item.label}</span>
+                  <div style={{ height: "6px", borderRadius: "999px", background: "#e2e8f0", overflow: "hidden" }}>
+                    <div style={{ width: `${pct.toFixed(1)}%`, height: "100%", background: item.color, borderRadius: "999px" }} />
+                  </div>
+                  <strong style={{ textAlign: "right", fontFamily: "'JetBrains Mono', monospace", color: "#0f172a" }}>
+                    {pct.toFixed(0)}%
+                  </strong>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {student.state_snapshot && <details style={{ marginBottom: "16px", padding: "12px", border: "1px solid var(--border-subtle)", borderRadius: "10px", background: "#f8fafc" }}>
           <summary style={{ cursor: "pointer", color: "var(--primary-glow)", fontSize: "0.8rem", fontWeight: 600 }}>
             Vector trạng thái {student.state_snapshot.dimension} chiều · {Object.values(student.state_snapshot.provenance || {}).filter(source => source !== "prior").length} chiều từ dữ liệu hoặc suy ra
           </summary>
@@ -62,7 +140,7 @@ export default function StudentModal({ student, onClose }) {
             { q: "q10429 (Functions)", ans: student.mastery > 0.4 ? "Correct (a)" : "Incorrect (c)", elapsed: "35s" }
           ]).map((log, idx) => (
               <div key={idx}>
-                &gt; [{log.q}] • Kết quả: <span style={{ color: log.ans.includes('Correct') ? '#059669' : log.ans === 'Incorrect' ? '#dc2626' : '#d97706', fontWeight: 600 }}>{log.ans}</span> • tổng {log.elapsed}{log.firstClick ? ` • click đầu ${log.firstClick}` : ''}
+                &gt; [{log.q}] • Kết quả: <span style={{ color: log.ans.includes('Correct') || log.ans.includes('Đã hiểu') ? '#059669' : log.ans === 'Incorrect' ? '#dc2626' : '#d97706', fontWeight: 600 }}>{log.ans}</span> • tổng {log.elapsed}{log.firstClick ? ` • click đầu ${log.firstClick}` : ''}
             </div>
           ))}
         </div>

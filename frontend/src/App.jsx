@@ -465,15 +465,27 @@ function TeacherDashboard() {
           if (!live) return student;
           const events = live.recent_events || [];
           const lastEvent = events[events.length - 1];
-          const activityStatus = lastEvent?.event_type === 'question_open'
-            ? `Đang làm ${lastEvent.question_id}`
-            : lastEvent?.event_type === 'quiz_answer'
-              ? `Đã trả lời ${lastEvent.question_id}`
-              : student.activityStatus;
+          let activityStatus = student.activityStatus;
+          if (lastEvent?.event_type === 'question_open') {
+            activityStatus = `Đang làm ${lastEvent.question_id}`;
+          } else if (lastEvent?.event_type === 'step_feedback') {
+            const stepNum = (Number(lastEvent.step_index) || 0) + 1;
+            activityStatus = `${lastEvent.step_understood ? 'Đã hiểu bước' : 'Còn vướng bước'} ${stepNum} (${lastEvent.question_id || ''})`;
+          } else if (lastEvent?.event_type === 'video_interact') {
+            activityStatus = `Đang xem video vi mô (${lastEvent.question_id || ''})`;
+          } else if (lastEvent?.event_type === 'quiz_answer') {
+            activityStatus = `Đã trả lời ${lastEvent.question_id}`;
+          }
           const recentLogs = events.length > 0
             ? events.slice(-5).map(event => ({
                 q: event.question_id || event.event_type,
-                ans: event.event_type === 'question_open' ? 'Đang làm' : event.is_correct ? 'Correct' : 'Incorrect',
+                ans: event.event_type === 'question_open'
+                  ? 'Đang làm'
+                  : event.event_type === 'step_feedback'
+                    ? (event.step_understood ? 'Đã hiểu bước' : 'Còn vướng bước')
+                    : event.event_type === 'video_interact'
+                      ? `Xem video (${Math.round((event.video_progress || 0) * 100)}%)`
+                      : event.is_correct ? 'Correct' : 'Incorrect',
                 elapsed: event.response_ms ? `${Math.round(event.response_ms / 1000)}s` : '—',
                 firstClick: Number.isFinite(event.first_click_ms) ? `${(event.first_click_ms / 1000).toFixed(1)}s` : null,
               }))
@@ -487,7 +499,9 @@ function TeacherDashboard() {
             isWeak: live.mastery < 0.4,
             activityStatus,
             recentLogs,
-            state_snapshot: live.state_snapshot,
+            telemetry: live.telemetry || student.telemetry,
+            affect: live.affect || student.affect,
+            state_snapshot: live.state_snapshot || student.state_snapshot,
           };
         }));
         setTelemetry(current => ({
@@ -652,7 +666,7 @@ function TeacherDashboard() {
       </main>
 
       <StudentModal
-        student={selectedStudent}
+        student={selectedStudent ? (students.find(s => s.id === selectedStudent.id) || selectedStudent) : null}
         onClose={() => setSelectedStudent(null)}
       />
 
