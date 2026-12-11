@@ -8,10 +8,10 @@ export default function StudentCard({ student, isVisible, onSelect }) {
       className={`desk-card ${student.isWeak ? "is-weak" : ""}`}
       style={{ opacity: isVisible ? 1 : 0.2 }}
       onClick={() => onSelect(student)}
-      title={`Sinh viên ${student.id} • Mastery: ${(student.mastery * 100).toFixed(0)}%`}
+      title={`${student.display_name || student.id} • Mastery: ${(student.mastery * 100).toFixed(0)}%`}
     >
       <div className="desk-header">
-        <span className="student-id">{student.id}</span>
+        <span className="student-id">{student.display_name || student.id}</span>
         <span className={`mastery-indicator ${mClass}`}></span>
       </div>
       <div className="desk-meters">

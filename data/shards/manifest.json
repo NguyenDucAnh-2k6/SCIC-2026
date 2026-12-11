@@ -1,9 +1,0 @@
-{
-  "total_records": 95293926,
-  "shard_counts": {
-    "train": 1521,
-    "val": 194,
-    "test": 193
-  },
-  "shard_size_rows": 50000
-}

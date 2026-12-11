@@ -1,0 +1,49 @@
+{
+  "format_version": "classtwin-demo-class-v1",
+  "class_id": "class_scic_01",
+  "class_name": "Lớp demo SCIC",
+  "is_synthetic": true,
+  "description": "Dữ liệu tạo xác định để trình diễn; không đại diện cho học viên thật.",
+  "roster_file": "roster.json",
+  "roster_sha256": "632de998d2b1cb2488a3e88340b4cd6cbdda62f5f021d1f21a098e17d0234fbf",
+  "events_file": "events.jsonl",
+  "events_sha256": "3598c00ab4336d7d2bb30869df7fa0292f0f7f33739c078bdf51b123656a1632",
+  "assignment_id": "assignment-algebra-demo",
+  "question_ids": [
+    "demo-algebra-01",
+    "demo-algebra-02",
+    "demo-algebra-03"
+  ],
+  "student_count": 48,
+  "event_count": 144,
+  "event_rounds": 3,
+  "state_schema_version": "classtwin-state-32-v1",
+  "telemetry_fields": [
+    "first_click_ms",
+    "response_ms",
+    "hints_used",
+    "video_progress",
+    "focus_ratio",
+    "cursor_jitter",
+    "dwell_ms",
+    "click_count"
+  ],
+  "synthetic_feature_dimensions": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    25,
+    26,
+    27
+  ],
+  "generated_at": "2026-11-28"
+}

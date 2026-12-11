@@ -28,7 +28,10 @@ class ClassroomStateStore:
                 "hidden": np.zeros(d_hidden, dtype=np.float32),
                 "last_ts": 0,
                 "n_obs": 0,
-                "mastery_estimate": 0.5
+                "mastery_estimate": 0.5,
+                "recent_events": [],
+                "telemetry": {},
+                "state_snapshot": None,
             }
         return self._student_states[class_id][student_id]
 
@@ -45,6 +48,44 @@ class ClassroomStateStore:
         state["last_ts"] = ts_ms
         state["n_obs"] += 1
         state["mastery_estimate"] = mastery
+
+    def record_learning_event(self, class_id: str, student_id: str, event: Dict[str, Any]) -> None:
+        state = self.get_or_create_student_state(class_id, student_id)
+        state["recent_events"].append(event)
+        state["recent_events"] = state["recent_events"][-10:]
+        state["telemetry"] = {
+            key: event[key]
+            for key in ("response_ms", "first_click_ms", "video_progress", "hints_used", "event_type")
+            if key in event
+        }
+        if event.get("state_snapshot") is not None:
+            state["state_snapshot"] = event["state_snapshot"]
+
+    def get_student_state(self, class_id: str, student_id: str) -> Optional[Dict[str, Any]]:
+        state = self._student_states.get(class_id, {}).get(student_id)
+        if state is None:
+            return None
+        return {
+            "id": student_id,
+            "mastery": state["mastery_estimate"],
+            "n_obs": state["n_obs"],
+            "last_ts": state["last_ts"],
+            "state_snapshot": state.get("state_snapshot"),
+        }
+
+    def get_students(self, class_id: str) -> list[Dict[str, Any]]:
+        return [
+            {
+                "id": student_id,
+                "mastery": state["mastery_estimate"],
+                "n_obs": state["n_obs"],
+                "last_ts": state["last_ts"],
+                "recent_events": list(state.get("recent_events", [])),
+                "telemetry": dict(state.get("telemetry", {})),
+                "state_snapshot": state.get("state_snapshot"),
+            }
+            for student_id, state in self._student_states.get(class_id, {}).items()
+        ]
 
     def get_class_summary(self, class_id: str, default_enrolled: int = 60) -> Dict[str, Any]:
         students = self._student_states.get(class_id, {})

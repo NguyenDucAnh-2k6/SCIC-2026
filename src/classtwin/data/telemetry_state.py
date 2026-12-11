@@ -10,6 +10,8 @@ Implements the expanded 32-dimensional pedagogical state vector with:
 from typing import Dict, Any, Tuple, Optional, List
 import numpy as np
 
+STATE_SCHEMA_VERSION = "classtwin-state-32-v1"
+
 # Total dimensions
 STATE_DIM_EXTENDED = 32
 STATE_DIM_LEGACY = 12
@@ -170,6 +172,8 @@ def build_state_vector(
         (state_vector, feature_mask, feature_dict)
     """
     raw_input = telemetry or {}
+    if d_state < 1 or d_state > STATE_DIM_EXTENDED:
+        raise ValueError(f"d_state must be between 1 and {STATE_DIM_EXTENDED}; got {d_state}.")
     # Canonicalize input keys
     cleaned_input: Dict[str, float] = {}
     for k, v in raw_input.items():
@@ -195,11 +199,13 @@ def build_state_vector(
                 act_map = {"lecture": 0.0, "quiz": 1.0, "groupwork": 2.0, "discussion": 3.0, "break": 4.0}
                 cleaned_input[canon_key] = act_map.get(v.lower(), 0.0) / 4.0
 
-    state_arr = np.zeros(d_state, dtype=np.float32)
-    mask_arr = np.zeros(d_state, dtype=np.float32)
+    # Build the canonical 32D representation first so legacy slices can select
+    # dimensions beyond index 11 (time, environment, etc.) correctly.
+    state_arr = np.zeros(STATE_DIM_EXTENDED, dtype=np.float32)
+    mask_arr = np.zeros(STATE_DIM_EXTENDED, dtype=np.float32)
     feat_dict: Dict[str, float] = {}
 
-    target_names = FEATURE_NAMES_32[:d_state]
+    target_names = FEATURE_NAMES_32
 
     for idx, name in enumerate(target_names):
         if name in cleaned_input:
@@ -209,7 +215,13 @@ def build_state_vector(
             val = DEFAULT_IMPUTED_VALUES.get(name, 0.5)
             is_observed = 0.0
 
-        state_arr[idx] = float(val)
+        # The model contract is finite normalized values. Treat invalid values
+        # as missing and use the configured prior rather than leaking NaN/Inf.
+        if not np.isfinite(val):
+            val = DEFAULT_IMPUTED_VALUES.get(name, 0.5)
+            is_observed = 0.0
+        val = float(np.clip(val, 0.0, 1.0))
+        state_arr[idx] = val
         mask_arr[idx] = is_observed
         feat_dict[name] = float(val)
 
@@ -224,5 +236,71 @@ def build_state_vector(
             legacy_mask[i] = mask_arr[src_idx] if src_idx < len(mask_arr) else 0.0
         return (legacy_state, legacy_mask if return_mask else None, feat_dict)
 
+    state_arr = state_arr[:d_state]
+    mask_arr = mask_arr[:d_state]
+
     return (state_arr, mask_arr if return_mask else None, feat_dict)
+
+
+def build_state_snapshot(
+    telemetry: Optional[Dict[str, Any]] = None,
+    derived_features: Optional[Dict[str, Any]] = None,
+    source_details: Optional[Dict[str, str]] = None,
+) -> Dict[str, Any]:
+    """Create an explainable 32D snapshot with an origin for every feature."""
+    values = dict(telemetry or {})
+    derived = dict(derived_features or {})
+    values.update(derived)
+    vector, mask, features = build_state_vector(values, return_mask=True)
+
+    # Canonicalize names for provenance using the same aliases as the builder.
+    observed_names = {
+        SYNONYM_MAP.get(str(key).lower(), str(key).lower())
+        for key, value in (telemetry or {}).items()
+        if value is not None
+    }
+    derived_names = {
+        SYNONYM_MAP.get(str(key).lower(), str(key).lower())
+        for key, value in derived.items()
+        if value is not None
+    }
+    provenance = {}
+    provenance_details = {}
+    for name in FEATURE_NAMES_32:
+        if name in derived_names:
+            source = (source_details or {}).get(name, "derived_features")
+            kind = "simulated" if source.startswith("synthetic:") else "derived"
+            provenance[name] = kind
+            provenance_details[name] = {
+                "kind": kind,
+                "source": source.removeprefix("synthetic: "),
+            }
+        elif name in observed_names:
+            provenance[name] = "observed"
+            raw_name = next(
+                (str(key) for key, value in (telemetry or {}).items()
+                 if value is not None and SYNONYM_MAP.get(str(key).lower(), str(key).lower()) == name),
+                name,
+            )
+            provenance_details[name] = {
+                "kind": "observed",
+                "source": (source_details or {}).get(name, f"telemetry.{raw_name}"),
+            }
+        else:
+            provenance[name] = "prior"
+            provenance_details[name] = {
+                "kind": "prior",
+                "source": "DEFAULT_IMPUTED_VALUES",
+            }
+
+    return {
+        "schema_version": STATE_SCHEMA_VERSION,
+        "dimension": STATE_DIM_EXTENDED,
+        "feature_names": list(FEATURE_NAMES_32),
+        "values": vector.tolist(),
+        "mask": mask.astype(int).tolist(),
+        "features": features,
+        "provenance": provenance,
+        "provenance_details": provenance_details,
+    }
 

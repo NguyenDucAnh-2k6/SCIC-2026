@@ -1,0 +1,290 @@
+[
+  {
+    "id": "demo_learner_001",
+    "display_name": "Học viên 01",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_002",
+    "display_name": "Học viên 02",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_003",
+    "display_name": "Học viên 03",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_004",
+    "display_name": "Học viên 04",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_005",
+    "display_name": "Học viên 05",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_006",
+    "display_name": "Học viên 06",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_007",
+    "display_name": "Học viên 07",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_008",
+    "display_name": "Học viên 08",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_009",
+    "display_name": "Học viên 09",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_010",
+    "display_name": "Học viên 10",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_011",
+    "display_name": "Học viên 11",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_012",
+    "display_name": "Học viên 12",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_013",
+    "display_name": "Học viên 13",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_014",
+    "display_name": "Học viên 14",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_015",
+    "display_name": "Học viên 15",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_016",
+    "display_name": "Học viên 16",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_017",
+    "display_name": "Học viên 17",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_018",
+    "display_name": "Học viên 18",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_019",
+    "display_name": "Học viên 19",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_020",
+    "display_name": "Học viên 20",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_021",
+    "display_name": "Học viên 21",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_022",
+    "display_name": "Học viên 22",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_023",
+    "display_name": "Học viên 23",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_024",
+    "display_name": "Học viên 24",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_025",
+    "display_name": "Học viên 25",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_026",
+    "display_name": "Học viên 26",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_027",
+    "display_name": "Học viên 27",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_028",
+    "display_name": "Học viên 28",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_029",
+    "display_name": "Học viên 29",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_030",
+    "display_name": "Học viên 30",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_031",
+    "display_name": "Học viên 31",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_032",
+    "display_name": "Học viên 32",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_033",
+    "display_name": "Học viên 33",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_034",
+    "display_name": "Học viên 34",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_035",
+    "display_name": "Học viên 35",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_036",
+    "display_name": "Học viên 36",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_037",
+    "display_name": "Học viên 37",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_038",
+    "display_name": "Học viên 38",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_039",
+    "display_name": "Học viên 39",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_040",
+    "display_name": "Học viên 40",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_041",
+    "display_name": "Học viên 41",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_042",
+    "display_name": "Học viên 42",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_043",
+    "display_name": "Học viên 43",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_044",
+    "display_name": "Học viên 44",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_045",
+    "display_name": "Học viên 45",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_046",
+    "display_name": "Học viên 46",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_047",
+    "display_name": "Học viên 47",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  },
+  {
+    "id": "demo_learner_048",
+    "display_name": "Học viên 48",
+    "class_id": "class_scic_01",
+    "is_synthetic": true
+  }
+]

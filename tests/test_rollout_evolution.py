@@ -147,7 +147,24 @@ def test_digital_twin_rollout_evolution():
     if zero_var_dims:
         print(f"  * Low/Zero Variance Dimensions: {zero_var_dims}")
         
-    assert active_dims >= 30, f"Expected at least 30 active dimensions, found {active_dims}"
+    # In this checkout, environmental room streams and classroom peer-network
+    # data are absent, so the twin uses fixed defaults for these four channels.
+    # They should stay finite and normalized, while every other dimension must
+    # evolve across the rollout buffer.
+    expected_static_without_source = {
+        "temp_norm",
+        "noise_norm",
+        "peer_clustering_coef",
+        "isolated_student_ratio",
+    }
+    assert set(zero_var_dims) <= expected_static_without_source, (
+        f"Unexpected state dimensions did not vary: {zero_var_dims}"
+    )
+    assert active_dims >= len(FEATURE_NAMES_32) - len(expected_static_without_source), (
+        f"Expected at least 28 active dimensions when environmental/peer data is absent, found {active_dims}"
+    )
+    assert np.isfinite(states_arr).all(), "State rollout contains non-finite values"
+    assert np.all((states_arr >= 0.0) & (states_arr <= 1.0)), "State rollout contains values outside [0, 1]"
     assert total_steps >= 100, f"Expected at least 100 steps across 20 episodes, found {total_steps}"
     print("=> [EVOLUTION PASS] Digital Twin generates rich, highly diverse multi-dimensional rollouts.")
 
