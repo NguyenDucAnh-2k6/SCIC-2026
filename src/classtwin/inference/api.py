@@ -827,25 +827,41 @@ def demo_init_classroom(req: DemoInitRequest):
 def demo_step_classroom(req: DemoStepRequest):
     env = demo_envs.get(req.class_id)
     if not env:
-        init_res = demo_init_classroom(DemoInitRequest(class_id=req.class_id))
+        demo_init_classroom(DemoInitRequest(class_id=req.class_id))
         env = demo_envs[req.class_id]
+
+    stored_by_id = {row["id"]: row for row in store.get_students(req.class_id)}
+    tester_snapshots: Dict[str, Dict[str, float]] = {}
+    for learner in env.students:
+        stored_entry = stored_by_id.get(learner.student_id) or {}
+        if any(ev.get("source") == "classtwin_lms" for ev in (stored_entry.get("recent_events") or [])):
+            tester_snapshots[learner.student_id] = {
+                "mastery": float(stored_entry.get("mastery", learner.mastery)),
+                "attention": float(learner.attention),
+                "fatigue": float(learner.fatigue),
+            }
 
     _, reward, done, info = env.step(action=req.action, duration_minutes=req.duration_minutes)
 
     students_payload = []
     display_names = {row.get("id"): row.get("display_name") for row in get_demo_roster(req.class_id)}
-    stored_by_id = {row["id"]: row for row in store.get_students(req.class_id)}
     for idx, s in enumerate(env.students):
-        hidden_vec = s.hidden_state[-1, 0].cpu().numpy() if s.hidden_state is not None else np.zeros(128, dtype=np.float32)
-        store.update_student_state(
-            class_id=req.class_id,
-            student_id=s.student_id,
-            hidden=hidden_vec,
-            ts_ms=int(env.time_elapsed_minutes * 60 * 1000),
-            mastery=float(s.mastery),
-            uncertainty=float(s.uncertainty),
-            dkt_active=(dkt_inst is not None),
-        )
+        if s.student_id in tester_snapshots:
+            snap = tester_snapshots[s.student_id]
+            s.mastery = snap["mastery"]
+            s.attention = snap["attention"]
+            s.fatigue = snap["fatigue"]
+        else:
+            hidden_vec = s.hidden_state[-1, 0].cpu().numpy() if s.hidden_state is not None else np.zeros(128, dtype=np.float32)
+            store.update_student_state(
+                class_id=req.class_id,
+                student_id=s.student_id,
+                hidden=hidden_vec,
+                ts_ms=int(env.time_elapsed_minutes * 60 * 1000),
+                mastery=float(s.mastery),
+                uncertainty=float(s.uncertainty),
+                dkt_active=(dkt_inst is not None),
+            )
         students_payload.append(
             _build_student_card_payload(idx, s, display_names, stored_by_id.get(s.student_id))
         )

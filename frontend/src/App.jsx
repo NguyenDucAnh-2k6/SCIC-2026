@@ -31,7 +31,6 @@ const EDNET_FALLBACK_IDS = [
 function TeacherDashboard() {
   const [classId] = useState("class_scic_01");
   const [students, setStudents] = useState([]);
-  const [isAutoPlay, setIsAutoPlay] = useState(false);
   const [sessionDuration, setSessionDuration] = useState(180);
   const [policyMode, setPolicyMode] = useState("cql_explicit");
   const [activeDecision, setActiveDecision] = useState(null);
@@ -80,6 +79,7 @@ function TeacherDashboard() {
   const isSteppingRef = useRef(false);
   const currentActionRef = useRef(telemetry.currentAction);
   const telemetryRef = useRef(telemetry);
+  const studentsRef = useRef(students);
   const lastObservedSignatureRef = useRef("");
   const hasMountedRef = useRef(false);
 
@@ -87,6 +87,10 @@ function TeacherDashboard() {
     currentActionRef.current = telemetry.currentAction;
     telemetryRef.current = telemetry;
   }, [telemetry]);
+
+  useEffect(() => {
+    studentsRef.current = students;
+  }, [students]);
 
   const appendInferenceLog = useCallback((lines) => {
     const items = Array.isArray(lines) ? lines : [lines];
@@ -248,23 +252,28 @@ function TeacherDashboard() {
     if (notify) addToast(`Đã nạp thành công 48 sinh viên! Buổi học: ${duration} phút.`, "success");
   }, [addToast, appendInferenceLog, classId, fetchRecommendation, generateLocalCohort, policyMode, runWhatIf, sessionDuration]);
 
-  const stepClassroom = useCallback(async (action, dtMinutes = 5.0, fromDecision = false) => {
+  const stepClassroom = useCallback(async (action, dtMinutes = 5.0, fromDecision = false, silent = false) => {
     stepCountRef.current += 1;
     const currentStepCount = stepCountRef.current;
     currentActionRef.current = action;
     setIsTelemetryUpdating(true);
-    appendInferenceLog(`[Twin-M2] Đang mô phỏng bước [${action.toUpperCase()}] (+${dtMinutes}') trên 48 sinh viên...`);
+    appendInferenceLog(`[Twin-M2] Đang tiến triển [${action.toUpperCase()}] (+${dtMinutes}') cho các slot nền...`);
+
+    const minBlurPromise = new Promise(resolve => setTimeout(resolve, 260));
 
     try {
-      const res = await fetch("/v1/demo/step-classroom", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          class_id: classId,
-          action: action,
-          duration_minutes: dtMinutes
-        })
-      });
+      const [res] = await Promise.all([
+        fetch("/v1/demo/step-classroom", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            class_id: classId,
+            action: action,
+            duration_minutes: dtMinutes
+          })
+        }),
+        minBlurPromise
+      ]);
       if (res.ok) {
         const data = await res.json();
         setStudents(data.students || []);
@@ -292,23 +301,25 @@ function TeacherDashboard() {
             activeDecisionRef.current = updatedDecision;
           }
         } else if (!fromDecision) {
-          addToast(`Đang thực thi [${action.toUpperCase()}] (+${dtMinutes} phút)...`, "info");
+          if (!silent) addToast(`Đang thực thi [${action.toUpperCase()}] (+${dtMinutes} phút)...`, "info");
           fetchRecommendation(data.telemetry?.timeRemainingMinutes, data.telemetry?.workload, policyMode)
             .catch(err => console.warn("Background rec error:", err));
         }
 
-        if (!isAutoPlay || currentStepCount % 3 === 0) {
+        if (!silent || currentStepCount % 3 === 0) {
           runWhatIf(true).catch(err => console.warn("Background what-if error:", err));
         }
         return;
       }
     } catch (e) {
       console.warn("Backend step-classroom failed, using local simulation:", e);
+      await minBlurPromise;
     }
 
     // Local simulation fallback
     const dtFactor = dtMinutes / 5.0;
-    const updated = students.map(s => {
+    const updated = studentsRef.current.map(s => {
+      if (s.activityStatus) return s;
       let m = s.mastery;
       let a = s.attention;
       let f = s.fatigue;
@@ -388,12 +399,12 @@ function TeacherDashboard() {
         activeDecisionRef.current = updatedDecision;
       }
     } else if (!fromDecision) {
-      addToast(`Đang thực thi [${action.toUpperCase()}] (+${dtMinutes} phút)...`, "info");
+      if (!silent) addToast(`Đang thực thi [${action.toUpperCase()}] (+${dtMinutes} phút)...`, "info");
       fetchRecommendation(telemetryRef.current.timeRemainingMinutes, telemetryRef.current.workload, policyMode);
     }
 
     runWhatIf(true);
-  }, [addToast, appendInferenceLog, classId, computeStats, fetchRecommendation, isAutoPlay, policyMode, runWhatIf, sessionDuration, students]);
+  }, [addToast, appendInferenceLog, classId, computeStats, fetchRecommendation, policyMode, runWhatIf, sessionDuration]);
 
   // Khởi tạo ban đầu
   useEffect(() => {
@@ -402,31 +413,26 @@ function TeacherDashboard() {
     initClassroom(false, 180);
   }, [initClassroom]);
 
-  // Auto-tick timer: khi bật AutoPlay, sau mỗi 5 giây tự động tiến triển 5 phút lớp học
+  // Lớp học tự động tiến triển liên tục mỗi 5 giây (các slot không phải tester diễn biến theo dữ liệu)
   useEffect(() => {
-    let timer = null;
-    if (isAutoPlay) {
-      timer = setInterval(async () => {
-        if (isSteppingRef.current) return;
+    const timer = setInterval(async () => {
+      if (isSteppingRef.current) return;
+      isSteppingRef.current = true;
+      try {
         if (telemetryRef.current.timeRemainingMinutes <= 0.0) {
-          setIsAutoPlay(false);
-          addToast(`Buổi học (${sessionDuration} phút) đã hoàn tất! Các mô hình đã ghi nhận toàn bộ tiến trình học tập.`, "success");
-          return;
+          addToast(`Hoàn tất phiên học (${sessionDuration} phút), tự động bắt đầu chu kỳ tiếp theo!`, "info");
+          await initClassroom(false, sessionDuration);
+        } else {
+          await stepClassroom(currentActionRef.current || "lecture", 5.0, false, true);
         }
-        isSteppingRef.current = true;
-        try {
-          await stepClassroom(currentActionRef.current || "lecture", 5.0);
-        } catch (e) {
-          console.warn("Auto-step error:", e);
-        } finally {
-          isSteppingRef.current = false;
-        }
-      }, 5000);
-    }
-    return () => {
-      if (timer) clearInterval(timer);
-    };
-  }, [addToast, isAutoPlay, sessionDuration, stepClassroom]);
+      } catch (e) {
+        console.warn("Continuous step error:", e);
+      } finally {
+        isSteppingRef.current = false;
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [addToast, initClassroom, sessionDuration, stepClassroom]);
 
   // Polling LMS learner events mỗi 2.5s và kích hoạt tái suy luận khi có bài nộp mới từ /learn
   useEffect(() => {
@@ -597,8 +603,6 @@ function TeacherDashboard() {
       <a className="role-switch role-switch-secondary" href="/teacher">Soạn & giao bài ↗</a>
       <a className="role-switch" href="/learn">Mở LMS học viên ↗</a>
       <Header
-        isAutoPlay={isAutoPlay}
-        setIsAutoPlay={setIsAutoPlay}
         policyMode={policyMode}
         setPolicyMode={handlePolicyModeChange}
         sessionDuration={sessionDuration}

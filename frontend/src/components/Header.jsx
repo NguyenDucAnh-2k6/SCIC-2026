@@ -1,8 +1,6 @@
 import React from 'react';
 
 export default function Header({
-  isAutoPlay,
-  setIsAutoPlay,
   policyMode,
   setPolicyMode,
   sessionDuration,
@@ -29,7 +27,7 @@ export default function Header({
         {/* Status Badge */}
         <div className="status-badge">
           <span className="status-dot"></span>
-          <span>{isInferring ? "Đang suy luận..." : "Digital Twin Online"}</span>
+          <span>{isInferring ? "Đang suy luận..." : "Live Auto-Twin"}</span>
         </div>
 
         {/* Session Duration Selector: 45m | 90m | 180m */}
@@ -156,25 +154,6 @@ export default function Header({
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
           Nạp Lớp ({studentCount} SV)
-        </button>
-
-        {/* Auto-Play Toggle Button */}
-        <button
-          className={`btn ${isAutoPlay ? 'btn-danger' : 'btn-glass'}`}
-          style={isAutoPlay ? { backgroundColor: '#ef4444', color: '#fff', border: 'none' } : {}}
-          onClick={() => {
-            setIsAutoPlay(!isAutoPlay);
-            addToast(isAutoPlay ? "Đã dừng Auto-Play thời gian!" : "Đã bật Auto-Play: Lớp học tự động tiến triển 5 phút / 5 giây!", "info");
-          }}
-        >
-          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            {isAutoPlay ? (
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            ) : (
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-            )}
-          </svg>
-          {isAutoPlay ? "Tạm Dừng Giả Lập" : "Tự Động Tiến Triển"}
         </button>
 
         {/* Step +5 min Button */}
