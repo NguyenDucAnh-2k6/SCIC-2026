@@ -43,16 +43,16 @@ export default function WhatIfPanel({ whatIfSims, isSimulating = false }) {
               <div className="whatif-bar-header">
                 <span>{actionLabels[act] || act}</span>
                 <span style={{ fontFamily: "'JetBrains Mono', monospace", color: "var(--text-muted)", fontSize: "0.75rem" }}>
-                  Reward: <strong style={{ color: isNegative ? "#f87171" : "#fff" }}>{rewStr}</strong>
+                  Reward: <strong style={{ color: isNegative ? "#dc2626" : "#0f172a" }}>{rewStr}</strong>
                   {sim.p10_reward !== undefined && (
                     <span style={{ fontSize: "0.68rem", color: "var(--text-dim)", marginLeft: "4px" }}>
                       [{sim.p10_reward.toFixed(2)}~{sim.p90_reward.toFixed(2)}]
                     </span>
                   )}
-                  {" | "}ΔMastery: <span style={{ color: deltaMVal >= 0 ? "var(--color-success)" : "#f87171" }}>{deltaMStr}</span>
+                  {" | "}ΔMastery: <span style={{ color: deltaMVal >= 0 ? "var(--color-success)" : "#dc2626" }}>{deltaMStr}</span>
                 </span>
               </div>
-              <div className="whatif-bar-track" style={{ background: isNegative ? "rgba(239,68,68,0.15)" : "rgba(255,255,255,0.05)" }}>
+              <div className="whatif-bar-track" style={{ background: isNegative ? "#fee2e2" : "#e2e8f0" }}>
                 <div className="whatif-bar-fill" style={{ width: `${widthPct}%`, background: barColor }}></div>
               </div>
             </div>

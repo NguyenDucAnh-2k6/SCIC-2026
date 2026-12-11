@@ -200,15 +200,40 @@ export default function LearnerApp() {
         prob_bored: snap.prob_bored,
         step_error_rate: snap.step_error_rate,
       };
-      const response = await fetch(`/v1/assignments/${assignment.id}/answers`, {
+      const response = await fetch(`/v1/assignments/${encodeURIComponent(assignment.id)}/answers`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      if (!response.ok) throw new Error('API từ chối sự kiện học tập.');
+      if (!response.ok) {
+        let serverDetail = '';
+        try {
+          const errBody = await response.json();
+          serverDetail = typeof errBody?.detail === 'string'
+            ? errBody.detail
+            : errBody?.detail
+              ? JSON.stringify(errBody.detail)
+              : '';
+        } catch {
+          serverDetail = '';
+        }
+        if (response.status === 404) {
+          const refreshRes = await fetch(`/v1/classes/${CLASS_ID}/assignments/active`);
+          if (refreshRes.ok) {
+            setAssignment(await refreshRes.json());
+            setQuestionIndex(0);
+            setChoice(null);
+            setHints(0);
+            setAttempts(0);
+            setStepChecked(null);
+            throw new Error('Bài tập vừa được cập nhật hoặc máy chủ vừa khởi động lại. Hệ thống đã tải lại đề mới, hãy chọn đáp án và nộp lại.');
+          }
+        }
+        throw new Error(serverDetail || `API trả về mã lỗi ${response.status}.`);
+      }
       setResult(await response.json());
     } catch (submitError) {
-      setError(`${submitError.message} Hãy kiểm tra API đang chạy tại cổng 8000.`);
+      setError(submitError.message || 'Không gửi được câu trả lời lên máy chủ.');
     } finally {
       setBusy(false);
     }

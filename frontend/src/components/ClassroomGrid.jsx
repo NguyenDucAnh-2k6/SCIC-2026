@@ -23,7 +23,7 @@ export default function ClassroomGrid({
           <button className={`filter-pill ${activeFilter === "all" ? "active" : ""}`} onClick={() => setActiveFilter("all")}>
             Tất cả ({students.length})
           </button>
-          <button className={`filter-pill ${activeFilter === "weak" ? "active" : ""}`} onClick={() => setActiveFilter("weak")} style={{ color: "#fca5a5" }}>
+          <button className={`filter-pill ${activeFilter === "weak" ? "active" : ""}`} onClick={() => setActiveFilter("weak")} style={{ color: "#dc2626" }}>
             Nhóm Yếu Q25
           </button>
           <button className={`filter-pill ${activeFilter === "low-att" ? "active" : ""}`} onClick={() => setActiveFilter("low-att")}>

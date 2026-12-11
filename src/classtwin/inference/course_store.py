@@ -201,7 +201,7 @@ class CourseStore:
                 "SELECT q.* FROM questions q "
                 "JOIN assignment_questions aq ON q.id = aq.question_id "
                 "JOIN assignments a ON aq.assignment_id = a.id "
-                "WHERE a.id = ? AND a.class_id = ? AND a.status = 'active' AND q.id = ?",
+                "WHERE a.id = ? AND a.class_id = ? AND q.id = ?",
                 (assignment_id, class_id, question_id),
             ).fetchone()
             return self._question(row) if row else None

@@ -26,7 +26,7 @@ export default function ModifyActionModal({
           <select
             value={modifyAction}
             onChange={e => setModifyAction(e.target.value)}
-            style={{ width: "100%", padding: "10px", borderRadius: "8px", background: "rgba(15, 23, 42, 0.9)", border: "1px solid var(--border-subtle)", color: "#fff", fontFamily: "inherit" }}
+            style={{ width: "100%", padding: "10px", borderRadius: "8px", background: "#f8fafc", border: "1px solid #cbd5e1", color: "#0f172a", fontFamily: "inherit" }}
           >
             <option value="groupwork">Groupwork (Thảo luận nhóm - 10 phút)</option>
             <option value="quiz">Quiz (Kiểm tra nhanh - 3 phút)</option>
@@ -45,7 +45,7 @@ export default function ModifyActionModal({
             value={modifyReason}
             onChange={e => setModifyReason(e.target.value)}
             placeholder="Ví dụ: Sinh viên cần giải lao vì không khí ngột ngạt..."
-            style={{ width: "100%", padding: "10px", borderRadius: "8px", background: "rgba(15, 23, 42, 0.9)", border: "1px solid var(--border-subtle)", color: "#fff", fontFamily: "inherit" }}
+            style={{ width: "100%", padding: "10px", borderRadius: "8px", background: "#f8fafc", border: "1px solid #cbd5e1", color: "#0f172a", fontFamily: "inherit" }}
           />
         </div>
 

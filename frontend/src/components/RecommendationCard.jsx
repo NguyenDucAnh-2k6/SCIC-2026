@@ -23,10 +23,10 @@ export default function RecommendationCard({
 
   const getPolicyBadge = () => {
     if (rec.evidence_level === "heuristic_fallback") {
-      return { text: "Safe Fallback Rule", color: "#f59e0b" };
+      return { text: "Safe Fallback Rule", color: "#d97706" };
     }
     if (rec.evidence_level === "inverse_rl_policy") {
-      return { text: "Inverse RL (MaxEnt Expert)", color: "#a855f7" };
+      return { text: "Inverse RL (MaxEnt Expert)", color: "#7c3aed" };
     }
     return { text: "CQL Offline Policy", color: "var(--primary-glow)" };
   };
@@ -40,22 +40,22 @@ export default function RecommendationCard({
   // Khi buổi học đã hoàn tất
   if (rec.is_completed || rec.evidence_level === "session_completed") {
     return (
-      <div className="glass-box ai-card" style={{ borderColor: "rgba(168, 85, 247, 0.5)" }}>
-        <div className="ai-card-badge" style={{ background: "rgba(168, 85, 247, 0.2)", color: "#c084fc" }}>
+      <div className="glass-box ai-card" style={{ borderColor: "#c4b5fd" }}>
+        <div className="ai-card-badge" style={{ background: "#f3e8ff", borderColor: "#ddd6fe", color: "#6d28d9" }}>
           <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
           </svg>
           Buổi Học Đã Hoàn Tất
         </div>
         <div className="ai-action-hero">
-          <div className="ai-action-name" style={{ color: "#c084fc", fontSize: "1.4rem" }}>
+          <div className="ai-action-name" style={{ color: "#6d28d9", fontSize: "1.4rem" }}>
             KẾT THÚC PHIÊN HỌC
           </div>
-          <div className="ai-action-duration">
+          <div className="ai-action-duration" style={{ background: "#f3e8ff", borderColor: "#ddd6fe", color: "#6d28d9" }}>
             Hoàn tất
           </div>
         </div>
-        <div className="ai-explanation" style={{ borderLeft: "3px solid #a855f7", background: "rgba(168, 85, 247, 0.06)" }}>
+        <div className="ai-explanation" style={{ borderLeft: "3px solid #7c3aed", background: "#faf5ff" }}>
           {rec.explanation || "Buổi học đã hoàn tất trọn vẹn! Mô hình số đã lưu lại toàn bộ diễn biến năng lực và độ mệt mỏi của học sinh."}
         </div>
       </div>
@@ -66,9 +66,9 @@ export default function RecommendationCard({
   if (activeDecision && activeDecision.isExecuting) {
     const isAccepted = activeDecision.status === "ACCEPTED";
     return (
-      <div className="glass-box ai-card" style={{ borderColor: isAccepted ? "rgba(16, 185, 129, 0.5)" : "rgba(59, 130, 246, 0.5)" }}>
+      <div className="glass-box ai-card" style={{ borderColor: isAccepted ? "#6ee7b7" : "#93c5fd" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", flexWrap: "wrap", marginBottom: "8px" }}>
-          <div className="ai-card-badge" style={{ marginBottom: 0, background: isAccepted ? "rgba(16, 185, 129, 0.2)" : "rgba(59, 130, 246, 0.2)", color: isAccepted ? "#34d399" : "#60a5fa" }}>
+          <div className="ai-card-badge" style={{ marginBottom: 0, background: isAccepted ? "#ecfdf5" : "#eff6ff", borderColor: isAccepted ? "#a7f3d0" : "#bfdbfe", color: isAccepted ? "#047857" : "#1d4ed8" }}>
             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
             </svg>
@@ -83,7 +83,7 @@ export default function RecommendationCard({
         </div>
 
         <div className={`ai-action-hero ${contentBlurClass}`}>
-          <div className="ai-action-name" style={{ color: isAccepted ? "#34d399" : "#60a5fa" }}>
+          <div className="ai-action-name" style={{ color: isAccepted ? "#047857" : "#1d4ed8" }}>
             {activeDecision.action.toUpperCase()}
           </div>
           <div className="ai-action-duration">
@@ -91,7 +91,7 @@ export default function RecommendationCard({
           </div>
         </div>
 
-        <div className={`ai-explanation ${contentBlurClass}`} style={{ borderLeft: `3px solid ${isAccepted ? '#10b981' : '#3b82f6'}`, background: isAccepted ? 'rgba(16, 185, 129, 0.06)' : 'rgba(59, 130, 246, 0.06)' }}>
+        <div className={`ai-explanation ${contentBlurClass}`} style={{ borderLeft: `3px solid ${isAccepted ? '#059669' : '#2563eb'}`, background: isAccepted ? '#ecfdf5' : '#eff6ff' }}>
           Lớp học đang thực thi hoạt động <strong>{activeDecision.action.toUpperCase()}</strong> ({activeDecision.duration} phút) theo quyết định của giáo viên. Các mô hình mạng nơ-ron đang theo dõi phản ứng năng lực của sinh viên.
         </div>
 

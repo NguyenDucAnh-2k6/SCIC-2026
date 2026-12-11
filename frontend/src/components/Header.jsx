@@ -36,15 +36,15 @@ export default function Header({
           style={{
             display: 'flex',
             alignItems: 'center',
-            background: 'rgba(15, 23, 42, 0.65)',
-            border: '1px solid rgba(255, 255, 255, 0.12)',
+            background: '#f1f5f9',
+            border: '1px solid #cbd5e1',
             borderRadius: '10px',
             padding: '3px',
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.25)'
+            boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)'
           }}
           title="Chọn thời lượng buổi học"
         >
-          <span style={{ fontSize: '0.75rem', color: '#94a3b8', padding: '0 6px', fontWeight: 600 }}>⏱️</span>
+          <span style={{ fontSize: '0.75rem', color: '#475569', padding: '0 6px', fontWeight: 600 }}>⏱️</span>
           {[
             { value: 45, label: "45'" },
             { value: 90, label: "90'" },
@@ -58,16 +58,16 @@ export default function Header({
               style={{
                 padding: '5px 9px',
                 fontSize: '0.78rem',
-                fontWeight: sessionDuration === opt.value ? '700' : '500',
+                fontWeight: sessionDuration === opt.value ? '700' : '600',
                 borderRadius: '7px',
                 border: 'none',
                 cursor: 'pointer',
                 transition: 'all 0.2s ease',
-                color: sessionDuration === opt.value ? '#fff' : '#94a3b8',
+                color: sessionDuration === opt.value ? '#ffffff' : '#475569',
                 background: sessionDuration === opt.value
-                  ? 'linear-gradient(135deg, #0ea5e9, #0284c7)'
+                  ? 'linear-gradient(135deg, #007a87, #0284c7)'
                   : 'transparent',
-                boxShadow: sessionDuration === opt.value ? '0 2px 8px rgba(14, 165, 233, 0.4)' : 'none'
+                boxShadow: sessionDuration === opt.value ? '0 2px 6px rgba(2, 132, 199, 0.25)' : 'none'
               }}
             >
               {opt.label}
@@ -81,11 +81,11 @@ export default function Header({
           style={{
             display: 'flex',
             alignItems: 'center',
-            background: 'rgba(15, 23, 42, 0.65)',
-            border: '1px solid rgba(255, 255, 255, 0.12)',
+            background: '#f1f5f9',
+            border: '1px solid #cbd5e1',
             borderRadius: '10px',
             padding: '3px',
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.25)'
+            boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)'
           }}
           title="Chọn giải thuật sinh khuyến nghị sư phạm"
         >
@@ -99,16 +99,16 @@ export default function Header({
             style={{
               padding: '6px 12px',
               fontSize: '0.8rem',
-              fontWeight: policyMode === 'cql_explicit' ? '700' : '500',
+              fontWeight: policyMode === 'cql_explicit' ? '700' : '600',
               borderRadius: '7px',
               border: 'none',
               cursor: 'pointer',
               transition: 'all 0.2s ease',
-              color: policyMode === 'cql_explicit' ? '#fff' : '#94a3b8',
+              color: policyMode === 'cql_explicit' ? '#ffffff' : '#475569',
               background: policyMode === 'cql_explicit'
-                ? 'linear-gradient(135deg, #3b82f6, #1d4ed8)'
+                ? 'linear-gradient(135deg, #0284c7, #1d4ed8)'
                 : 'transparent',
-              boxShadow: policyMode === 'cql_explicit' ? '0 2px 8px rgba(59, 130, 246, 0.4)' : 'none',
+              boxShadow: policyMode === 'cql_explicit' ? '0 2px 6px rgba(37, 99, 235, 0.28)' : 'none',
               display: 'flex',
               alignItems: 'center',
               gap: '6px'
@@ -128,16 +128,16 @@ export default function Header({
             style={{
               padding: '6px 12px',
               fontSize: '0.8rem',
-              fontWeight: policyMode === 'cql_irl' ? '700' : '500',
+              fontWeight: policyMode === 'cql_irl' ? '700' : '600',
               borderRadius: '7px',
               border: 'none',
               cursor: 'pointer',
               transition: 'all 0.2s ease',
-              color: policyMode === 'cql_irl' ? '#fff' : '#94a3b8',
+              color: policyMode === 'cql_irl' ? '#ffffff' : '#475569',
               background: policyMode === 'cql_irl'
-                ? 'linear-gradient(135deg, #8b5cf6, #6d28d9)'
+                ? 'linear-gradient(135deg, #7c3aed, #6d28d9)'
                 : 'transparent',
-              boxShadow: policyMode === 'cql_irl' ? '0 2px 8px rgba(139, 92, 246, 0.4)' : 'none',
+              boxShadow: policyMode === 'cql_irl' ? '0 2px 6px rgba(124, 58, 237, 0.28)' : 'none',
               display: 'flex',
               alignItems: 'center',
               gap: '6px'

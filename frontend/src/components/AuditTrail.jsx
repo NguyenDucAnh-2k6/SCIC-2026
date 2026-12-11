@@ -16,7 +16,7 @@ export default function AuditTrail({ auditTrail }) {
             const statusColor = isAcc ? "var(--color-success)" : (isMod ? "var(--primary-glow)" : "var(--color-danger)");
 
             return (
-              <div key={idx} style={{ background: "rgba(255,255,255,0.03)", padding: "8px 10px", borderRadius: "8px", borderLeft: `3px solid ${statusColor}` }}>
+              <div key={idx} style={{ background: "#f8fafc", border: "1px solid #e2e8f0", padding: "8px 10px", borderRadius: "8px", borderLeft: `3px solid ${statusColor}` }}>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "2px" }}>
                   <strong style={{ color: statusColor }}>{item.status}: {item.action.toUpperCase()}</strong>
                   <span style={{ color: "var(--text-dim)" }}>{item.time}</span>
