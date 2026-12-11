@@ -476,6 +476,8 @@ function TeacherDashboard() {
             ...student,
             display_name: live.display_name || student.display_name,
             mastery: live.mastery,
+            attention: typeof live.attention === 'number' ? live.attention : student.attention,
+            fatigue: typeof live.fatigue === 'number' ? live.fatigue : student.fatigue,
             isWeak: live.mastery < 0.4,
             activityStatus,
             recentLogs,
@@ -486,7 +488,10 @@ function TeacherDashboard() {
           ...current,
           meanMastery: summary.mean_mastery,
           q25Mastery: summary.q25_mastery,
-          q75Mastery: summary.q75_mastery
+          q75Mastery: summary.q75_mastery,
+          meanAttention: typeof summary.meanAttention === 'number' ? summary.meanAttention : current.meanAttention,
+          meanFatigue: typeof summary.meanFatigue === 'number' ? summary.meanFatigue : current.meanFatigue,
+          workload: typeof summary.workload === 'number' ? summary.workload : current.workload,
         }));
 
         if (hasNewLmsEvent) {
@@ -494,6 +499,8 @@ function TeacherDashboard() {
           setIsTelemetryUpdating(false);
           fetchRecommendation(telemetryRef.current.timeRemainingMinutes, telemetryRef.current.workload, policyMode)
             .catch(err => console.warn("LMS refresh recommendation error:", err));
+          runWhatIf(true)
+            .catch(err => console.warn("LMS refresh what-if error:", err));
         }
       } catch (error) {
         console.warn('Could not refresh learner events:', error);
@@ -501,7 +508,7 @@ function TeacherDashboard() {
     };
     const timer = setInterval(refreshLearnerData, 2500);
     return () => clearInterval(timer);
-  }, [appendInferenceLog, classId, fetchRecommendation, policyMode]);
+  }, [appendInferenceLog, classId, fetchRecommendation, policyMode, runWhatIf]);
 
   const handlePolicyModeChange = (nextMode) => {
     setPolicyMode(nextMode);

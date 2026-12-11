@@ -439,6 +439,11 @@ def ingest_events_batch(req: EventBatchRequest):
 @app.get("/v1/classes/{class_id}/state")
 def get_class_state(class_id: str):
     summary = store.get_class_summary(class_id)
+    env = demo_envs.get(class_id)
+    if env is not None and env.students:
+        summary["meanAttention"] = round(float(np.mean([s.attention for s in env.students])), 3)
+        summary["meanFatigue"] = round(float(np.mean([s.fatigue for s in env.students])), 3)
+        summary["workload"] = round(float(env.cumulative_workload), 1)
     return summary
 
 @app.get("/v1/classes/{class_id}/students")
@@ -446,6 +451,8 @@ def get_class_students(class_id: str):
     roster = get_demo_roster(class_id)
     profiles = {student.get("id"): student for student in roster}
     stored = {student["id"]: student for student in store.get_students(class_id)}
+    env = demo_envs.get(class_id)
+    env_by_id = {s.student_id: s for s in env.students} if env is not None else {}
     students = []
     # The bundled roster is authoritative; old simulator IDs must not inflate it.
     selected_ids = [row.get("id") for row in roster if row.get("id")] if roster else list(stored)
@@ -462,8 +469,27 @@ def get_class_students(class_id: str):
                 "telemetry": dict(state.get("telemetry", {})),
                 "state_snapshot": state.get("state_snapshot"),
             }
+        env_student = env_by_id.get(student_id)
+        telemetry = student.get("telemetry") or {}
+        attention = (
+            round(float(env_student.attention), 3)
+            if env_student is not None
+            else round(float(telemetry.get("focus_ratio", 0.80)), 3)
+        )
+        fatigue = (
+            round(float(env_student.fatigue), 3)
+            if env_student is not None
+            else round(float(telemetry.get("session_fatigue_estimate", 0.15)), 3)
+        )
+        in_use = any(ev.get("source") == "classtwin_lms" for ev in (student.get("recent_events") or []))
         profile = profiles.get(student_id, {})
-        students.append({**student, "display_name": profile.get("display_name", student_id)})
+        students.append({
+            **student,
+            "display_name": profile.get("display_name", student_id),
+            "attention": attention,
+            "fatigue": fatigue,
+            "in_use": in_use,
+        })
     return {"class_id": class_id, "students": students}
 
 @app.get("/v1/teacher/questions")

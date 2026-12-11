@@ -62,7 +62,21 @@ export default function LearnerApp() {
         if (!cancelled) {
           const cohort = data.students || [];
           setLearners(cohort);
-          setStudentId(cohort[0]?.id || 'demo_learner_01');
+          const params = new URLSearchParams(window.location.search);
+          const requestedId = params.get('student');
+          const savedId = window.sessionStorage.getItem('classtwin_learner_slot');
+          const validIds = new Set(cohort.map(item => item.id));
+          let assignedId = '';
+          if (requestedId && validIds.has(requestedId)) {
+            assignedId = requestedId;
+          } else if (savedId && validIds.has(savedId)) {
+            assignedId = savedId;
+          } else {
+            const firstFree = cohort.find(item => !item.in_use);
+            assignedId = firstFree?.id || cohort[0]?.id || 'demo_learner_01';
+          }
+          window.sessionStorage.setItem('classtwin_learner_slot', assignedId);
+          setStudentId(assignedId);
           const assignmentResponse = await fetch(`/v1/classes/${CLASS_ID}/assignments/active`);
           if (assignmentResponse.ok) setAssignment(await assignmentResponse.json());
           else setError('Lớp chưa được giáo viên giao bài. Hãy mở trang giáo viên để tạo và giao bài.');
@@ -227,9 +241,22 @@ export default function LearnerApp() {
           <div className="learner-eyebrow">LỚP HỌC SỐ · TOÁN ỨNG DỤNG</div>
           <h1>Học theo nhịp độ<br /><em>của bạn.</em></h1>
           <p>Hoàn thành video vi mô, các bước gợi ý và câu hỏi. ClassTwin ghi nhận telemetry phi camera để cập nhật GRU-DKT.</p>
-          <label className="learner-select-label" htmlFor="learner-select">Học viên demo</label>
-          <select id="learner-select" value={studentId} onChange={event => setStudentId(event.target.value)}>
-            {learners.map((learner, index) => <option value={learner.id} key={learner.id}>{learner.display_name || `Học viên ${String(index + 1).padStart(2, '0')}`}</option>)}
+          <label className="learner-select-label" htmlFor="learner-select">Học viên demo (tự gán slot trống)</label>
+          <select
+            id="learner-select"
+            value={studentId}
+            onChange={event => {
+              const nextId = event.target.value;
+              window.sessionStorage.setItem('classtwin_learner_slot', nextId);
+              setStudentId(nextId);
+            }}
+          >
+            {learners.map((learner, index) => (
+              <option value={learner.id} key={learner.id}>
+                {learner.display_name || `Học viên ${String(index + 1).padStart(2, '0')}`}
+                {learner.in_use && learner.id !== studentId ? ' (đang có người thử)' : ''}
+              </option>
+            ))}
             {!learners.length && <option value="demo_learner_01">Học viên demo</option>}
           </select>
           <div className={`learner-progress ${busy ? 'inferring-blur' : ''}`}>
