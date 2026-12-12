@@ -363,6 +363,10 @@ def _apply_quiz_answer_to_student(
     if build_snapshot:
         event["state_snapshot"] = _build_event_state_snapshot(class_id, event, new_m)
 
+    if semantic_used:
+        event["semantic_active"] = True
+        event["embed_provider"] = semantic_embedder.last_provider
+
     return {
         "prev_mastery": prev_m,
         "new_mastery": new_m,
@@ -370,6 +374,7 @@ def _apply_quiz_answer_to_student(
         "uncertainty": round(float(probe_unc), 4),
         "dkt_active": dkt_used,
         "semantic_active": semantic_used,
+        "embed_provider": semantic_embedder.last_provider if semantic_used else None,
     }
 
 
@@ -629,7 +634,9 @@ def ingest_events_batch(req: EventBatchRequest):
         "status": "success",
         "accepted_count": len(accepted_ids),
         "accepted_ids": accepted_ids,
-        "dkt_active": dkt_inst is not None,
+        "dkt_active": dkt_inst is not None or semantic_dkt_inst is not None,
+        "semantic_dkt_loaded": semantic_dkt_inst is not None,
+        "embed_provider": semantic_embedder.last_provider,
         "updates": inference_updates,
     }
 
@@ -697,6 +704,8 @@ def get_class_students(class_id: str):
             "fatigue": fatigue,
             "affect": affect,
             "in_use": in_use,
+            "semantic_active": bool(student.get("semantic_active", False) or telemetry.get("semantic_active", False)),
+            "embed_provider": telemetry.get("embed_provider"),
         })
     return {"class_id": class_id, "students": students}
 
@@ -849,6 +858,31 @@ def get_recommendation(req: RecommendationRequest):
         policy_mode=req.policy_mode,
         custom_telemetry=req.telemetry
     )
+    embed_info = semantic_embedder.status()
+    semantic_students = [s for s in store.get_students(req.class_id) if s.get("semantic_active")]
+    model_info = rec.setdefault("model_info", {})
+    model_info["semantic_dkt_loaded"] = semantic_dkt_inst is not None
+    model_info["semantic_dkt_active"] = bool(semantic_dkt_inst is not None and len(semantic_students) > 0)
+    model_info["semantic_students_count"] = len(semantic_students)
+    model_info["embed_mode"] = embed_info.get("mode")
+    model_info["embed_provider"] = embed_info.get("last_provider")
+
+    steps = rec.setdefault("inference_steps", [])
+    if semantic_dkt_inst is not None:
+        provider_label = embed_info.get("last_provider") or embed_info.get("mode")
+        if semantic_students:
+            sem_line = (
+                f"[Semantic-GRU-DKT] ĐÃ CHẠY qua Semantic-GRU 384D cho {len(semantic_students)} học viên LMS "
+                f"(Embedder: {provider_label})."
+            )
+        else:
+            sem_line = (
+                f"[Semantic-GRU-DKT] Sẵn sàng (384D · 2 lớp · Embedder={embed_info.get('mode')}/{provider_label}); "
+                "chưa có bài nộp Toán từ /learn nên lớp đang dùng GRU-DKT 128D."
+            )
+    else:
+        sem_line = "[Semantic-GRU-DKT] Chưa nạp checkpoint semantic_gru_dkt.pt."
+    steps.insert(min(2, len(steps)), sem_line)
     return rec
 
 @app.post("/v1/teacher-decisions")
@@ -983,6 +1017,8 @@ def _build_student_card_payload(
         "affect": {k: round(float(v), 3) for k, v in (getattr(learner, "affect_probs", None) or {}).items()},
         "state_snapshot": (stored_student or {}).get("state_snapshot"),
         "dkt_active": bool((stored_student or {}).get("dkt_active", dkt_inst is not None)),
+        "semantic_active": bool((stored_student or {}).get("semantic_active", False)),
+        "embed_provider": ((stored_student or {}).get("telemetry") or {}).get("embed_provider"),
     }
 
 

@@ -57,7 +57,10 @@ export default function TeacherPortal() {
       setQuestions(current => [...current, question]);
       setSelected(current => [...new Set([...current, question.id])]);
       setDraft(emptyDraft);
-      setMessage('Đã lưu câu hỏi vào ngân hàng.');
+      const embedDesc = question.embed_provider === 'remote_embed_service' || question.embed_provider === 'hf_inference_api'
+        ? `Embedding thật (${question.embed_provider})`
+        : 'Vector fallback cục bộ (chưa kết nối remote embed)';
+      setMessage(`Đã lưu câu hỏi vào ngân hàng · ${embedDesc}.`);
     } catch (reason) {
       setError(reason.message);
     } finally {
@@ -121,7 +124,7 @@ export default function TeacherPortal() {
             <div className="question-bank">
               {questions.map(question => <label className={`bank-question ${selected.includes(question.id) ? 'checked' : ''}`} key={question.id}>
                 <input type="checkbox" checked={selected.includes(question.id)} onChange={event => setSelected(current => event.target.checked ? [...current, question.id] : current.filter(id => id !== question.id))} />
-                <span><small>{question.topic}{question.skills?.length ? ` · ${question.skills.join(', ')}` : ''}</small><b>{question.prompt}</b><em>{question.options.length} lựa chọn</em></span>
+                <span><small>{question.topic}{question.skills?.length ? ` · ${question.skills.join(', ')}` : ''}</small><b>{question.prompt}</b><em>{question.options.length} lựa chọn · {question.has_embedding ? '✓ Semantic 384D' : 'Hash fallback'}</em></span>
               </label>)}
               {!questions.length && <p className="bank-empty">Chưa có câu hỏi. Hãy tạo câu hỏi đầu tiên.</p>}
             </div>

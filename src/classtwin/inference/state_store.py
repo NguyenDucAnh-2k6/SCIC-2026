@@ -91,6 +91,8 @@ class ClassroomStateStore:
             "prob_bored",
             "step_error_rate",
             "step_feedback",
+            "semantic_active",
+            "embed_provider",
             "event_type",
         )
         state["telemetry"] = {key: event[key] for key in telemetry_keys if key in event}

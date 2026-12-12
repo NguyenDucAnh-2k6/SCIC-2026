@@ -195,9 +195,13 @@ export default function RecommendationCard({
           </div>
         </div>
         <div className="meta-item">
-          <div className="label">GRU-DKT Estimator</div>
-          <div className="val" style={{ color: rec.model_info?.dkt_active ? "var(--color-success)" : "var(--color-warning)" }}>
-            {rec.model_info?.dkt_active ? "Neural Active (128D)" : "Fallback"}
+          <div className="label">DKT State Estimator</div>
+          <div className="val" style={{ color: (rec.model_info?.semantic_dkt_active || rec.model_info?.dkt_active) ? "var(--color-success)" : "var(--color-warning)" }}>
+            {rec.model_info?.semantic_dkt_active
+              ? `Semantic-GRU (${rec.model_info.semantic_students_count || 1} SV) + GRU`
+              : (rec.model_info?.semantic_dkt_loaded
+                  ? `GRU 128D · Semantic Sẵn sàng (${rec.model_info.embed_provider || rec.model_info.embed_mode || '384D'})`
+                  : (rec.model_info?.dkt_active ? "GRU-DKT (128D)" : "Fallback"))}
           </div>
         </div>
         <div className="meta-item">

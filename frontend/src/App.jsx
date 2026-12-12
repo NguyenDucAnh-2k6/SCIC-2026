@@ -457,7 +457,15 @@ function TeacherDashboard() {
 
         if (hasNewLmsEvent) {
           setIsTelemetryUpdating(true);
-          appendInferenceLog("[LMS → GRU-DKT] Nhận sự kiện làm bài mới từ /learn -> đang cập nhật & suy luận...");
+          const semLearners = observed.filter(s => s.semantic_active);
+          if (semLearners.length > 0) {
+            const latestSem = semLearners[semLearners.length - 1];
+            appendInferenceLog(
+              `[LMS → Semantic-GRU-DKT] ${latestSem.display_name || latestSem.id} đã cập nhật qua Semantic-GRU 384D (${latestSem.embed_provider || 'cached'}) -> đang tái suy luận...`
+            );
+          } else {
+            appendInferenceLog("[LMS → GRU-DKT] Nhận sự kiện làm bài mới từ /learn -> đang cập nhật & suy luận...");
+          }
         }
 
         setStudents(current => current.map(student => {
@@ -502,6 +510,9 @@ function TeacherDashboard() {
             telemetry: live.telemetry || student.telemetry,
             affect: live.affect || student.affect,
             state_snapshot: live.state_snapshot || student.state_snapshot,
+            dkt_active: Boolean(live.dkt_active ?? student.dkt_active),
+            semantic_active: Boolean(live.semantic_active ?? student.semantic_active),
+            embed_provider: live.embed_provider || student.embed_provider,
           };
         }));
         setTelemetry(current => ({

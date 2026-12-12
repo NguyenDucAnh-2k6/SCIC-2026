@@ -420,19 +420,36 @@ export default function LearnerApp() {
                 <span className="infer-dot" />
                 <div>
                   <strong>Đang suy luận trên Digital Engine…</strong>
-                  <small>Gửi telemetry UC1–UC4 → chạy GRU-DKT (h ∈ ℝ¹²⁸) &amp; cập nhật vector 32 chiều…</small>
+                  <small>Gửi telemetry UC1–UC4 → chạy Semantic-GRU-DKT (384D) / GRU-DKT &amp; cập nhật vector 32 chiều…</small>
                 </div>
               </div>
             )}
 
-            {result && <div className={`answer-feedback ${result.is_correct ? 'positive' : 'try-again'} reveal-value`}><b>{result.is_correct ? 'Chính xác!' : 'Mình cùng xem lại nhé.'}</b><span>{result.explanation}</span>
+            {result && <div className={`answer-feedback ${result.is_correct ? 'positive' : 'try-again'} reveal-value`}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <b>{result.is_correct ? 'Chính xác!' : 'Mình cùng xem lại nhé.'}</b>
+                <span style={{
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  padding: '3px 9px',
+                  borderRadius: '999px',
+                  background: result.semantic_active ? '#ecfdf5' : '#eff6ff',
+                  color: result.semantic_active ? '#047857' : '#1d4ed8',
+                  border: `1px solid ${result.semantic_active ? '#a7f3d0' : '#bfdbfe'}`
+                }}>
+                  {result.semantic_active
+                    ? `Semantic-GRU-DKT · ${result.embed_provider || '384D'}`
+                    : (result.dkt_active ? 'GRU-DKT (128D)' : 'Heuristic Fallback')}
+                </span>
+              </div>
+              <span>{result.explanation}</span>
               {result.inference_log && (
                 <div className="inference-trace-box">
                   {result.inference_log.map((line, idx) => <div key={idx}>▸ {line}</div>)}
                 </div>
               )}
               {result.state_snapshot && <details className="state-snapshot">
-                <summary>Vector trạng thái: {result.state_snapshot.dimension} chiều · {nonPriorCount} chiều từ dữ liệu hoặc suy ra ({result.dkt_active ? 'GRU-DKT Active' : 'Heuristic'})</summary>
+                <summary>Vector trạng thái: {result.state_snapshot.dimension} chiều · {nonPriorCount} chiều từ dữ liệu hoặc suy ra ({result.semantic_active ? `Semantic-GRU Active · ${result.embed_provider || '384D'}` : (result.dkt_active ? 'GRU-DKT Active' : 'Heuristic')})</summary>
                 <div className="state-snapshot-list">
                   {result.state_snapshot.feature_names.map((name, index) => <div key={name}>
                     <span>{name}</span><strong>{Number(result.state_snapshot.values[index]).toFixed(3)}</strong>

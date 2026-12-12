@@ -36,6 +36,26 @@ export default function StudentModal({ student, onClose }) {
           </div>
         )}
 
+        <div style={{
+          marginBottom: "14px",
+          padding: "8px 12px",
+          borderRadius: "8px",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          fontSize: "0.76rem",
+          background: student.semantic_active ? "#ecfdf5" : "#f8fafc",
+          border: `1px solid ${student.semantic_active ? "#a7f3d0" : "#e2e8f0"}`,
+          color: "#0f172a"
+        }}>
+          <span>Mô hình theo dõi tri thức (DKT):</span>
+          <strong style={{ color: student.semantic_active ? "#047857" : (student.dkt_active ? "#1d4ed8" : "#64748b") }}>
+            {student.semantic_active
+              ? `Semantic-GRU-DKT (384D · ${student.embed_provider || tel.embed_provider || 'cached'})`
+              : (student.dkt_active ? "GRU-DKT (128D)" : "Baseline Prior")}
+          </strong>
+        </div>
+
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "16px" }}>
           <div className="meta-item">
             <div className="label">Mức độ hiểu bài (Mastery)</div>
