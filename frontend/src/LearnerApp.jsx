@@ -391,6 +391,11 @@ export default function LearnerApp() {
             {question ? <>
               <div className="lesson-heading"><div><small>{assignment.title.toUpperCase()}</small><h2>Câu {questionIndex + 1}</h2></div><span className="lesson-tag">● Đang học</span></div>
               <p className="question-prompt">{question.prompt}</p>
+              {question.image_url && (
+                <div className="question-figure">
+                  <img src={question.image_url} alt="Hình minh họa cho câu hỏi" />
+                </div>
+              )}
               {revealedHints.length > 0 && (
                 <div className="step-hints-box">
                   <div className="step-hints-title">Giàn giáo từng bước (UC4 · Bridge to Algebra)</div>

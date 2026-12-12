@@ -534,6 +534,7 @@ class QuestionCreateRequest(BaseModel):
     explanation: str = Field(default="", max_length=1000)
     hints: List[str] = Field(default_factory=list)
     skills: List[str] = Field(default_factory=list)
+    image_url: Optional[str] = None
 
 class AssignmentPublishRequest(BaseModel):
     class_id: str = "class_scic_01"
@@ -580,18 +581,21 @@ def _background_warm_course_embeddings() -> None:
             # Light ping so Modal container warms asynchronously without blocking Render port binding
             semantic_embedder.embed_one("Phương trình bậc nhất", prefix="passage: ", allow_remote=True)
             return
-        texts = [
-            build_question_semantic_text(
-                topic=str(q.get("topic") or ""),
-                prompt=str(q.get("prompt") or ""),
-                options=q.get("options"),
-                skills=q.get("skills"),
-            )
-            for q in missing
-        ]
-        vecs, provider = semantic_embedder.embed_texts(texts, prefix="passage: ", allow_remote=True)
-        if provider != "hash_fallback":
-            for q, vec in zip(missing, vecs):
+        for start in range(0, len(missing), 64):
+            batch = missing[start : start + 64]
+            texts = [
+                build_question_semantic_text(
+                    topic=str(q.get("topic") or ""),
+                    prompt=str(q.get("prompt") or ""),
+                    options=q.get("options"),
+                    skills=q.get("skills"),
+                )
+                for q in batch
+            ]
+            vecs, provider = semantic_embedder.embed_texts(texts, prefix="passage: ", allow_remote=True)
+            if provider == "hash_fallback":
+                break
+            for q, vec in zip(batch, vecs):
                 course_store.update_question_embedding(str(q["id"]), vec.tolist())
     except Exception:
         return
@@ -1245,6 +1249,10 @@ def demo_step_classroom(req: DemoStepRequest):
 repo_root = Path(__file__).resolve().parent.parent.parent.parent
 react_dist = repo_root / "frontend" / "dist"
 legacy_web_dir = Path(__file__).resolve().parent.parent / "web"
+
+media_dir = (react_dist / "media") if (react_dist / "media").exists() else (repo_root / "frontend" / "public" / "media")
+if media_dir.exists():
+    app.mount("/media", StaticFiles(directory=str(media_dir)), name="media")
 
 if react_dist.exists() and (react_dist / "index.html").exists():
     if (react_dist / "assets").exists():

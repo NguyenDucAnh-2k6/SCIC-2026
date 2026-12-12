@@ -40,6 +40,7 @@ class CourseStore:
                     hints_json TEXT NOT NULL DEFAULT '[]',
                     skills_json TEXT NOT NULL DEFAULT '[]',
                     embedding_json TEXT,
+                    image_url TEXT,
                     created_at TEXT NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS assignments (
@@ -67,9 +68,12 @@ class CourseStore:
                 db.execute("ALTER TABLE questions ADD COLUMN skills_json TEXT NOT NULL DEFAULT '[]'")
             if "embedding_json" not in cols:
                 db.execute("ALTER TABLE questions ADD COLUMN embedding_json TEXT")
+            if "image_url" not in cols:
+                db.execute("ALTER TABLE questions ADD COLUMN image_url TEXT")
             has_questions = db.execute("SELECT 1 FROM questions LIMIT 1").fetchone()
             if not has_questions:
                 self._seed_demo(db)
+            self._sync_seed_bank(db)
 
     @staticmethod
     def _seed_demo(db):
@@ -141,6 +145,42 @@ class CourseStore:
         )
 
     @staticmethod
+    def _sync_seed_bank(db):
+        seed_path = Path(__file__).resolve().parent.parent.parent.parent / "data" / "demo_class" / "question_bank_seed.json"
+        if not seed_path.exists():
+            return
+        try:
+            items = json.loads(seed_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return
+        if not isinstance(items, list):
+            return
+        now = datetime.now(timezone.utc).isoformat()
+        for idx, item in enumerate(items):
+            qid = str(item.get("id") or f"seed-{idx:04d}")
+            db.execute(
+                "INSERT OR IGNORE INTO questions (id, topic, prompt, options_json, correct_index, explanation, hints_json, skills_json, image_url, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    qid,
+                    str(item.get("topic") or "Đại số"),
+                    str(item.get("prompt") or ""),
+                    json.dumps(item.get("options") or [], ensure_ascii=False),
+                    int(item.get("correct_index", 0)),
+                    str(item.get("explanation") or ""),
+                    json.dumps(item.get("hints") or [], ensure_ascii=False),
+                    json.dumps(item.get("skills") or [], ensure_ascii=False),
+                    item.get("image_url"),
+                    f"{now}-{idx:04d}",
+                ),
+            )
+            if item.get("image_url"):
+                db.execute(
+                    "UPDATE questions SET image_url = ? WHERE id = ? AND (image_url IS NULL OR image_url = '')",
+                    (item.get("image_url"), qid),
+                )
+
+    @staticmethod
     def _question(row: sqlite3.Row, include_embedding: bool = False) -> dict[str, Any]:
         keys = row.keys()
         raw_hints = row["hints_json"] if "hints_json" in keys else "[]"
@@ -153,6 +193,7 @@ class CourseStore:
         raw_skills = row["skills_json"] if "skills_json" in keys else "[]"
         skills = json.loads(raw_skills or "[]")
         raw_emb = row["embedding_json"] if "embedding_json" in keys else None
+        image_url = row["image_url"] if "image_url" in keys else None
         payload: dict[str, Any] = {
             "id": row["id"],
             "topic": row["topic"],
@@ -162,6 +203,7 @@ class CourseStore:
             "explanation": row["explanation"],
             "hints": hints,
             "skills": skills,
+            "image_url": image_url,
             "has_embedding": bool(raw_emb),
             "created_at": row["created_at"],
         }
@@ -194,7 +236,7 @@ class CourseStore:
         emb_json = json.dumps([round(float(x), 6) for x in emb_raw]) if emb_raw else None
         with self._connect() as db:
             db.execute(
-                "INSERT INTO questions (id, topic, prompt, options_json, correct_index, explanation, hints_json, skills_json, embedding_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO questions (id, topic, prompt, options_json, correct_index, explanation, hints_json, skills_json, embedding_json, image_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     question_id,
                     payload["topic"],
@@ -205,6 +247,7 @@ class CourseStore:
                     json.dumps(hints, ensure_ascii=False),
                     json.dumps(skills, ensure_ascii=False),
                     emb_json,
+                    payload.get("image_url"),
                     now,
                 ),
             )

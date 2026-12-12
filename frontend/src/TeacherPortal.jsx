@@ -59,7 +59,8 @@ const SUPPORTED_SKILL_GROUPS = [
     topic: 'Xác suất',
     skills: [
       { id: 'prob', label: 'Xác suất biến cố đơn / kép', tags: ['Xác suất', 'Probability of a Single Event', 'Probability of Two Distinct Events'] },
-      { id: 'venn', label: 'Biểu đồ Venn', tags: ['Biểu đồ Venn', 'Venn Diagram'] },
+      { id: 'stats', label: 'Thống kê (TB / Trung vị / Mốt)', tags: ['Thống kê', 'Statistics'] },
+      { id: 'venn', label: 'Biểu đồ Venn & Tập hợp', tags: ['Biểu đồ Venn', 'Tập hợp', 'Venn Diagram', 'Sets'] },
     ],
   },
 ];
@@ -76,6 +77,8 @@ export default function TeacherPortal() {
   const [questions, setQuestions] = useState([]);
   const [selected, setSelected] = useState([]);
   const [activeSkillGroupId, setActiveSkillGroupId] = useState('algebra');
+  const [bankGroupFilter, setBankGroupFilter] = useState('all');
+  const [bankSearch, setBankSearch] = useState('');
   const [draft, setDraft] = useState(emptyDraft);
   const [title, setTitle] = useState('Bài tập mới');
   const [message, setMessage] = useState('');
@@ -186,6 +189,32 @@ export default function TeacherPortal() {
 
   const updateOption = (index, value) => setDraft(current => ({ ...current, options: current.options.map((option, optionIndex) => optionIndex === index ? value : option) }));
 
+  const matchGroup = (question, group) => {
+    const topicLower = (question.topic || '').toLowerCase();
+    if (topicLower === group.topic.toLowerCase()) return true;
+    const tagSet = new Set(group.skills.flatMap(s => s.tags.map(t => t.toLowerCase())));
+    return (question.skills || []).some(sk => tagSet.has(String(sk).toLowerCase()));
+  };
+
+  const searchLower = bankSearch.trim().toLowerCase();
+  const groupCounts = Object.fromEntries(
+    SUPPORTED_SKILL_GROUPS.map(g => [g.id, questions.filter(q => matchGroup(q, g)).length])
+  );
+  const filteredQuestions = questions.filter(q => {
+    if (bankGroupFilter !== 'all') {
+      const grp = SUPPORTED_SKILL_GROUPS.find(g => g.id === bankGroupFilter);
+      if (grp && !matchGroup(q, grp)) return false;
+    }
+    if (!searchLower) return true;
+    const hay = `${q.topic || ''} ${q.prompt || ''} ${(q.skills || []).join(' ')}`.toLowerCase();
+    return hay.includes(searchLower);
+  });
+
+  const selectQuickBatch = count => {
+    const picks = filteredQuestions.slice(0, count).map(q => q.id);
+    setSelected(current => [...new Set([...current, ...picks])]);
+  };
+
   return (
     <div className="teacher-page">
       <header className="teacher-header">
@@ -254,13 +283,55 @@ export default function TeacherPortal() {
           <section className="teacher-panel assignment-builder">
             <div className="teacher-panel-title"><span className="step-number">02</span><div><h2>Chọn câu hỏi & giao bài</h2><p>Học sinh sẽ nhận bài đang hoạt động trong LMS.</p></div></div>
             <label>Tên bài tập<input value={title} onChange={event => setTitle(event.target.value)} /></label>
-            <div className="bank-heading"><span>NGÂN HÀNG CÂU HỎI</span><span>{selected.length} ĐÃ CHỌN</span></div>
+            <div className="bank-heading"><span>NGÂN HÀNG CÂU HỎI ({filteredQuestions.length}/{questions.length})</span><span>{selected.length} ĐÃ CHỌN</span></div>
+            <div className="bank-filter-bar">
+              <div className="skill-group-tabs" role="tablist" aria-label="Lọc câu hỏi theo nhóm kỹ năng">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={bankGroupFilter === 'all'}
+                  className={`skill-group-tab ${bankGroupFilter === 'all' ? 'active' : ''}`}
+                  onClick={() => setBankGroupFilter('all')}
+                >
+                  Tất cả <b>{questions.length}</b>
+                </button>
+                {SUPPORTED_SKILL_GROUPS.map(group => (
+                  <button
+                    key={group.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={bankGroupFilter === group.id}
+                    className={`skill-group-tab ${bankGroupFilter === group.id ? 'active' : ''}`}
+                    onClick={() => setBankGroupFilter(group.id)}
+                  >
+                    {group.label} <b>{groupCounts[group.id] || 0}</b>
+                  </button>
+                ))}
+              </div>
+              <div className="bank-tools-row">
+                <input
+                  type="search"
+                  className="bank-search-input"
+                  value={bankSearch}
+                  onChange={event => setBankSearch(event.target.value)}
+                  placeholder="Tìm theo từ khóa hoặc kỹ năng..."
+                />
+                <button type="button" className="bank-quick-btn" onClick={() => selectQuickBatch(5)} disabled={!filteredQuestions.length}>
+                  +5 câu nhóm này
+                </button>
+                {selected.length > 0 && (
+                  <button type="button" className="bank-quick-btn subtle" onClick={() => setSelected([])}>
+                    Bỏ chọn
+                  </button>
+                )}
+              </div>
+            </div>
             <div className="question-bank">
-              {questions.map(question => <label className={`bank-question ${selected.includes(question.id) ? 'checked' : ''}`} key={question.id}>
+              {filteredQuestions.map(question => <label className={`bank-question ${selected.includes(question.id) ? 'checked' : ''}`} key={question.id}>
                 <input type="checkbox" checked={selected.includes(question.id)} onChange={event => setSelected(current => event.target.checked ? [...current, question.id] : current.filter(id => id !== question.id))} />
-                <span><small>{question.topic}{question.skills?.length ? ` · ${question.skills.join(', ')}` : ''}</small><b>{question.prompt}</b><em>{question.options.length} lựa chọn · {question.has_embedding ? '✓ Semantic 384D' : 'Hash fallback'}</em></span>
+                <span><small>{question.topic}{question.skills?.length ? ` · ${question.skills.join(', ')}` : ''}</small><b>{question.prompt}</b><em>{question.options.length} lựa chọn · {question.has_embedding ? '✓ Semantic 384D' : 'Hash fallback'}{question.image_url ? ' · 🖼️ Có hình' : ''}</em></span>
               </label>)}
-              {!questions.length && <p className="bank-empty">Chưa có câu hỏi. Hãy tạo câu hỏi đầu tiên.</p>}
+              {!filteredQuestions.length && <p className="bank-empty">Không có câu hỏi nào khớp bộ lọc hiện tại.</p>}
             </div>
             {error && <div className="teacher-alert error">{error}</div>}
             {message && <div className="teacher-alert success">{message} <a href="/learn">Mở LMS →</a></div>}

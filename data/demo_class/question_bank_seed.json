@@ -1,0 +1,7037 @@
+[
+  {
+    "id": "ds7-b01-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Cộng, trừ số nguyên",
+    "topic": "Số học",
+    "skills": [
+      "Số nguyên",
+      "Addition and Subtraction Integers"
+    ],
+    "prompt": "[Cơ bản] Tính −8 + 5",
+    "options": [
+      "13",
+      "3",
+      "−3",
+      "−13"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. −3 (Chủ đề: Cộng, trừ số nguyên).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Cộng, trừ số nguyên (Số nguyên).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b01-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Cộng, trừ số nguyên",
+    "topic": "Số học",
+    "skills": [
+      "Số nguyên",
+      "Addition and Subtraction Integers"
+    ],
+    "prompt": "[Cơ bản] Tính 5 + (−12)",
+    "options": [
+      "7",
+      "−17",
+      "17",
+      "−7"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. −7 (Chủ đề: Cộng, trừ số nguyên).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Cộng, trừ số nguyên (Số nguyên).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b01-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Cộng, trừ số nguyên",
+    "topic": "Số học",
+    "skills": [
+      "Số nguyên",
+      "Addition and Subtraction Integers"
+    ],
+    "prompt": "[Cơ bản] Tính −4 − 6",
+    "options": [
+      "−2",
+      "−10",
+      "10",
+      "2"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. −10 (Chủ đề: Cộng, trừ số nguyên).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Cộng, trừ số nguyên (Số nguyên).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b01-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Cộng, trừ số nguyên",
+    "topic": "Số học",
+    "skills": [
+      "Số nguyên",
+      "Addition and Subtraction Integers"
+    ],
+    "prompt": "[Cơ bản] Số đối của −9 là",
+    "options": [
+      "0",
+      "1/9",
+      "9",
+      "−9"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 9 (Chủ đề: Cộng, trừ số nguyên).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Cộng, trừ số nguyên (Số nguyên).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b01-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Cộng, trừ số nguyên",
+    "topic": "Số học",
+    "skills": [
+      "Số nguyên",
+      "Addition and Subtraction Integers"
+    ],
+    "prompt": "[Trung bình] Tính 7 − (−9) + (−4)",
+    "options": [
+      "20",
+      "12",
+      "−6",
+      "−2"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 12 (Chủ đề: Cộng, trừ số nguyên).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Cộng, trừ số nguyên (Số nguyên).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b01-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Cộng, trừ số nguyên",
+    "topic": "Số học",
+    "skills": [
+      "Số nguyên",
+      "Addition and Subtraction Integers"
+    ],
+    "prompt": "[Trung bình] Tính −15 + 8 − (−7)",
+    "options": [
+      "14",
+      "−30",
+      "0",
+      "−14"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 0 (Chủ đề: Cộng, trừ số nguyên).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Cộng, trừ số nguyên (Số nguyên).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b01-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Cộng, trừ số nguyên",
+    "topic": "Số học",
+    "skills": [
+      "Số nguyên",
+      "Addition and Subtraction Integers"
+    ],
+    "prompt": "[Trung bình] Nhiệt độ −3°C, tăng 8°C rồi giảm 10°C còn",
+    "options": [
+      "5°C",
+      "−1°C",
+      "−15°C",
+      "−5°C"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. −5°C (Chủ đề: Cộng, trừ số nguyên).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Cộng, trừ số nguyên (Số nguyên).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b01-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Cộng, trừ số nguyên",
+    "topic": "Số học",
+    "skills": [
+      "Số nguyên",
+      "Addition and Subtraction Integers"
+    ],
+    "prompt": "[Nâng cao] Tính tổng 1 − 2 + 3 − 4 + … + 99 − 100",
+    "options": [
+      "0",
+      "−50",
+      "−100",
+      "50"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. −50 (Chủ đề: Cộng, trừ số nguyên).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Cộng, trừ số nguyên (Số nguyên).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b01-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Cộng, trừ số nguyên",
+    "topic": "Số học",
+    "skills": [
+      "Số nguyên",
+      "Addition and Subtraction Integers"
+    ],
+    "prompt": "[Nâng cao] Tìm x: x − (−5) = −2",
+    "options": [
+      "3",
+      "7",
+      "−7",
+      "−3"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. −7 (Chủ đề: Cộng, trừ số nguyên).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Cộng, trừ số nguyên (Số nguyên).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b01-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Cộng, trừ số nguyên",
+    "topic": "Số học",
+    "skills": [
+      "Số nguyên",
+      "Addition and Subtraction Integers"
+    ],
+    "prompt": "[Nâng cao] Tổng các số nguyên x với −5 < x ≤ 5 là",
+    "options": [
+      "0",
+      "10",
+      "−5",
+      "5"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 5 (Chủ đề: Cộng, trừ số nguyên).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Cộng, trừ số nguyên (Số nguyên).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b02-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Nhân, chia số nguyên và giá trị tuyệt đối",
+    "topic": "Số học",
+    "skills": [
+      "Số nguyên",
+      "Multiplication and Division Integers"
+    ],
+    "prompt": "[Cơ bản] Tính (−6)·(−7)",
+    "options": [
+      "−13",
+      "42",
+      "−42",
+      "13"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 42 (Chủ đề: Nhân, chia số nguyên và giá trị tuyệt đối).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Nhân, chia số nguyên và giá trị tuyệt đối (Số nguyên).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b02-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Nhân, chia số nguyên và giá trị tuyệt đối",
+    "topic": "Số học",
+    "skills": [
+      "Số nguyên",
+      "Multiplication and Division Integers"
+    ],
+    "prompt": "[Cơ bản] Tính (−4)·5",
+    "options": [
+      "−9",
+      "20",
+      "1",
+      "−20"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. −20 (Chủ đề: Nhân, chia số nguyên và giá trị tuyệt đối).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Nhân, chia số nguyên và giá trị tuyệt đối (Số nguyên).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b02-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Nhân, chia số nguyên và giá trị tuyệt đối",
+    "topic": "Số học",
+    "skills": [
+      "Số nguyên",
+      "Multiplication and Division Integers"
+    ],
+    "prompt": "[Cơ bản] Tính (−36) : (−9)",
+    "options": [
+      "−27",
+      "27",
+      "4",
+      "−4"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 4 (Chủ đề: Nhân, chia số nguyên và giá trị tuyệt đối).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Nhân, chia số nguyên và giá trị tuyệt đối (Số nguyên).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b02-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Nhân, chia số nguyên và giá trị tuyệt đối",
+    "topic": "Số học",
+    "skills": [
+      "Giá trị tuyệt đối",
+      "Absolute Value",
+      "Multiplication and Division Integers"
+    ],
+    "prompt": "[Cơ bản] |−7| bằng",
+    "options": [
+      "−7",
+      "1/7",
+      "7",
+      "0"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 7 (Chủ đề: Nhân, chia số nguyên và giá trị tuyệt đối).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Nhân, chia số nguyên và giá trị tuyệt đối (Giá trị tuyệt đối).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b02-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Nhân, chia số nguyên và giá trị tuyệt đối",
+    "topic": "Số học",
+    "skills": [
+      "Giá trị tuyệt đối",
+      "Absolute Value",
+      "Multiplication and Division Integers"
+    ],
+    "prompt": "[Trung bình] Tính |−12| : (−3) + |5 − 9|",
+    "options": [
+      "8",
+      "−1",
+      "−8",
+      "0"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 0 (Chủ đề: Nhân, chia số nguyên và giá trị tuyệt đối).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Nhân, chia số nguyên và giá trị tuyệt đối (Giá trị tuyệt đối).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b02-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Nhân, chia số nguyên và giá trị tuyệt đối",
+    "topic": "Số học",
+    "skills": [
+      "Số nguyên",
+      "Multiplication and Division Integers"
+    ],
+    "prompt": "[Trung bình] Tính (−2)³ + (−3)²",
+    "options": [
+      "1",
+      "−17",
+      "17",
+      "−1"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 1 (Chủ đề: Nhân, chia số nguyên và giá trị tuyệt đối).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Nhân, chia số nguyên và giá trị tuyệt đối (Số nguyên).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b02-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Nhân, chia số nguyên và giá trị tuyệt đối",
+    "topic": "Số học",
+    "skills": [
+      "Giá trị tuyệt đối",
+      "Absolute Value",
+      "Multiplication and Division Integers"
+    ],
+    "prompt": "[Trung bình] Tính |3 − 10| · (−2)",
+    "options": [
+      "−14",
+      "−26",
+      "14",
+      "26"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. −14 (Chủ đề: Nhân, chia số nguyên và giá trị tuyệt đối).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Nhân, chia số nguyên và giá trị tuyệt đối (Giá trị tuyệt đối).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b02-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Nhân, chia số nguyên và giá trị tuyệt đối",
+    "topic": "Số học",
+    "skills": [
+      "Giá trị tuyệt đối",
+      "Absolute Value",
+      "Multiplication and Division Integers"
+    ],
+    "prompt": "[Nâng cao] Tổng các số nguyên x thỏa |x − 2| = 5 là",
+    "options": [
+      "−3",
+      "4",
+      "10",
+      "7"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 4 (Chủ đề: Nhân, chia số nguyên và giá trị tuyệt đối).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Nhân, chia số nguyên và giá trị tuyệt đối (Giá trị tuyệt đối).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b02-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Nhân, chia số nguyên và giá trị tuyệt đối",
+    "topic": "Số học",
+    "skills": [
+      "Giá trị tuyệt đối",
+      "Absolute Value",
+      "Multiplication and Division Integers"
+    ],
+    "prompt": "[Nâng cao] Số giá trị nguyên của x thỏa |x| < 4 là",
+    "options": [
+      "4",
+      "7",
+      "3",
+      "8"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 7 (Chủ đề: Nhân, chia số nguyên và giá trị tuyệt đối).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Nhân, chia số nguyên và giá trị tuyệt đối (Giá trị tuyệt đối).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b02-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Nhân, chia số nguyên và giá trị tuyệt đối",
+    "topic": "Số học",
+    "skills": [
+      "Giá trị tuyệt đối",
+      "Absolute Value",
+      "Multiplication and Division Integers"
+    ],
+    "prompt": "[Nâng cao] Giá trị nhỏ nhất của |x − 3| + 5 là",
+    "options": [
+      "0",
+      "3",
+      "8",
+      "5"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 5 (Chủ đề: Nhân, chia số nguyên và giá trị tuyệt đối).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Nhân, chia số nguyên và giá trị tuyệt đối (Giá trị tuyệt đối).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b03-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Chia hết, ƯCLN và BCNN",
+    "topic": "Số học",
+    "skills": [
+      "Ước chung lớn nhất",
+      "GCF",
+      "DIVIDING-MULTIPLE-WHOLES"
+    ],
+    "prompt": "[Cơ bản] ƯCLN(24, 36) bằng",
+    "options": [
+      "12",
+      "72",
+      "6",
+      "4"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 12 (Chủ đề: Chia hết, ƯCLN và BCNN).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Chia hết, ƯCLN và BCNN (Ước chung lớn nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b03-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Chia hết, ƯCLN và BCNN",
+    "topic": "Số học",
+    "skills": [
+      "Ước chung lớn nhất",
+      "GCF",
+      "DIVIDING-MULTIPLE-WHOLES"
+    ],
+    "prompt": "[Cơ bản] Số nào chia hết cho 3?",
+    "options": [
+      "124",
+      "123",
+      "301",
+      "205"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 123 (Chủ đề: Chia hết, ƯCLN và BCNN).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Chia hết, ƯCLN và BCNN (Ước chung lớn nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b03-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Chia hết, ƯCLN và BCNN",
+    "topic": "Số học",
+    "skills": [
+      "Ước chung lớn nhất",
+      "GCF",
+      "DIVIDING-MULTIPLE-WHOLES"
+    ],
+    "prompt": "[Cơ bản] Số nào là số nguyên tố?",
+    "options": [
+      "33",
+      "21",
+      "27",
+      "29"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 29 (Chủ đề: Chia hết, ƯCLN và BCNN).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Chia hết, ƯCLN và BCNN (Ước chung lớn nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b03-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Chia hết, ƯCLN và BCNN",
+    "topic": "Số học",
+    "skills": [
+      "Ước chung lớn nhất",
+      "GCF",
+      "DIVIDING-MULTIPLE-WHOLES"
+    ],
+    "prompt": "[Cơ bản] ƯCLN(15, 25) bằng",
+    "options": [
+      "75",
+      "5",
+      "15",
+      "3"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 5 (Chủ đề: Chia hết, ƯCLN và BCNN).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Chia hết, ƯCLN và BCNN (Ước chung lớn nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b03-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Chia hết, ƯCLN và BCNN",
+    "topic": "Số học",
+    "skills": [
+      "Bội chung nhỏ nhất",
+      "LCM",
+      "DIVIDING-MULTIPLE-WHOLES"
+    ],
+    "prompt": "[Trung bình] BCNN(12, 18) bằng",
+    "options": [
+      "72",
+      "36",
+      "6",
+      "216"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 36 (Chủ đề: Chia hết, ƯCLN và BCNN).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Chia hết, ƯCLN và BCNN (Bội chung nhỏ nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b03-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Chia hết, ƯCLN và BCNN",
+    "topic": "Số học",
+    "skills": [
+      "Bội chung nhỏ nhất",
+      "LCM",
+      "DIVIDING-MULTIPLE-WHOLES"
+    ],
+    "prompt": "[Trung bình] BCNN(4, 10) bằng",
+    "options": [
+      "14",
+      "40",
+      "2",
+      "20"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 20 (Chủ đề: Chia hết, ƯCLN và BCNN).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Chia hết, ƯCLN và BCNN (Bội chung nhỏ nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b03-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Chia hết, ƯCLN và BCNN",
+    "topic": "Số học",
+    "skills": [
+      "Ước chung lớn nhất",
+      "GCF",
+      "DIVIDING-MULTIPLE-WHOLES"
+    ],
+    "prompt": "[Trung bình] Số 60 phân tích thành thừa số nguyên tố là",
+    "options": [
+      "2²·3·5",
+      "2·3·10",
+      "2·3²·5",
+      "4·3·5"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 2²·3·5 (Chủ đề: Chia hết, ƯCLN và BCNN).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Chia hết, ƯCLN và BCNN (Ước chung lớn nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b03-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Chia hết, ƯCLN và BCNN",
+    "topic": "Số học",
+    "skills": [
+      "Bội chung nhỏ nhất",
+      "LCM",
+      "DIVIDING-MULTIPLE-WHOLES"
+    ],
+    "prompt": "[Nâng cao] Ba đèn nháy sau mỗi 6, 8, 15 giây, vừa cùng nháy. Sau bao lâu chúng lại cùng nháy?",
+    "options": [
+      "120 giây",
+      "60 giây",
+      "240 giây",
+      "29 giây"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 120 giây (Chủ đề: Chia hết, ƯCLN và BCNN).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Chia hết, ƯCLN và BCNN (Bội chung nhỏ nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b03-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Chia hết, ƯCLN và BCNN",
+    "topic": "Số học",
+    "skills": [
+      "Bội chung nhỏ nhất",
+      "LCM",
+      "DIVIDING-MULTIPLE-WHOLES"
+    ],
+    "prompt": "[Nâng cao] Số tự nhiên nhỏ nhất chia 4, 5, 6 đều dư 1 (lớn hơn 1) là",
+    "options": [
+      "121",
+      "60",
+      "31",
+      "61"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 61 (Chủ đề: Chia hết, ƯCLN và BCNN).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Chia hết, ƯCLN và BCNN (Bội chung nhỏ nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b03-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Chia hết, ƯCLN và BCNN",
+    "topic": "Số học",
+    "skills": [
+      "Ước chung lớn nhất",
+      "GCF",
+      "DIVIDING-MULTIPLE-WHOLES"
+    ],
+    "prompt": "[Nâng cao] Số 72 có bao nhiêu ước dương?",
+    "options": [
+      "6",
+      "12",
+      "10",
+      "8"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 12 (Chủ đề: Chia hết, ƯCLN và BCNN).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Chia hết, ƯCLN và BCNN (Ước chung lớn nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b04-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phân số bằng nhau, hỗn số, so sánh",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "EQUIVALENT-FRACTIONS"
+    ],
+    "prompt": "[Cơ bản] Phân số nào bằng 3/4?",
+    "options": [
+      "12/15",
+      "6/9",
+      "4/3",
+      "9/12"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 9/12 (Chủ đề: Phân số bằng nhau, hỗn số, so sánh).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân số bằng nhau, hỗn số, so sánh (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b04-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phân số bằng nhau, hỗn số, so sánh",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "EQUIVALENT-FRACTIONS"
+    ],
+    "prompt": "[Cơ bản] Rút gọn 12/18",
+    "options": [
+      "2/3",
+      "4/6",
+      "3/4",
+      "1/2"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 2/3 (Chủ đề: Phân số bằng nhau, hỗn số, so sánh).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân số bằng nhau, hỗn số, so sánh (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b04-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phân số bằng nhau, hỗn số, so sánh",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "MIXED-IMPROPER-FRACTIONS"
+    ],
+    "prompt": "[Cơ bản] Đổi 2 và 1/3 ra phân số",
+    "options": [
+      "6/3",
+      "5/3",
+      "7/3",
+      "3/7"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 7/3 (Chủ đề: Phân số bằng nhau, hỗn số, so sánh).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân số bằng nhau, hỗn số, so sánh (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b04-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phân số bằng nhau, hỗn số, so sánh",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "Ordering Fractions"
+    ],
+    "prompt": "[Cơ bản] Phân số lớn nhất là",
+    "options": [
+      "3/4",
+      "7/12",
+      "5/6",
+      "2/3"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 5/6 (Chủ đề: Phân số bằng nhau, hỗn số, so sánh).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân số bằng nhau, hỗn số, so sánh (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b04-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Phân số bằng nhau, hỗn số, so sánh",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "MIXED-IMPROPER-FRACTIONS"
+    ],
+    "prompt": "[Trung bình] Đổi 17/5 ra hỗn số",
+    "options": [
+      "2 và 3/5",
+      "3 và 1/5",
+      "3 và 2/5",
+      "5 và 2/3"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 3 và 2/5 (Chủ đề: Phân số bằng nhau, hỗn số, so sánh).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân số bằng nhau, hỗn số, so sánh (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b04-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Phân số bằng nhau, hỗn số, so sánh",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "EQUIVALENT-FRACTIONS"
+    ],
+    "prompt": "[Trung bình] Tìm x: x/20 = 3/5",
+    "options": [
+      "15",
+      "18",
+      "12",
+      "4"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 12 (Chủ đề: Phân số bằng nhau, hỗn số, so sánh).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân số bằng nhau, hỗn số, so sánh (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b04-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Phân số bằng nhau, hỗn số, so sánh",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "MIXED-IMPROPER-FRACTIONS"
+    ],
+    "prompt": "[Trung bình] Đổi −23/4 ra hỗn số",
+    "options": [
+      "−(5 và 3/4)",
+      "−(5 và 1/4)",
+      "−(4 và 3/4)",
+      "−(6 và 1/4)"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. −(5 và 3/4) (Chủ đề: Phân số bằng nhau, hỗn số, so sánh).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân số bằng nhau, hỗn số, so sánh (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b04-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Phân số bằng nhau, hỗn số, so sánh",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "Ordering Fractions"
+    ],
+    "prompt": "[Nâng cao] Sắp xếp tăng dần: −2/3; −3/4; 5/8",
+    "options": [
+      "5/8; −2/3; −3/4",
+      "−2/3; −3/4; 5/8",
+      "−3/4; 5/8; −2/3",
+      "−3/4; −2/3; 5/8"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. −3/4; −2/3; 5/8 (Chủ đề: Phân số bằng nhau, hỗn số, so sánh).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân số bằng nhau, hỗn số, so sánh (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b04-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Phân số bằng nhau, hỗn số, so sánh",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "Ordering Fractions"
+    ],
+    "prompt": "[Nâng cao] Phân số nằm giữa 1/3 và 1/2 là",
+    "options": [
+      "5/12",
+      "1/4",
+      "7/12",
+      "2/3"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 5/12 (Chủ đề: Phân số bằng nhau, hỗn số, so sánh).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân số bằng nhau, hỗn số, so sánh (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b04-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Phân số bằng nhau, hỗn số, so sánh",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "Ordering Fractions"
+    ],
+    "prompt": "[Nâng cao] Có bao nhiêu phân số mẫu 12 lớn hơn 1/4 và nhỏ hơn 2/3?",
+    "options": [
+      "4",
+      "5",
+      "6",
+      "3"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 4 (Chủ đề: Phân số bằng nhau, hỗn số, so sánh).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân số bằng nhau, hỗn số, so sánh (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b05-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phép tính phân số và số thập phân",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "Addition and Subtraction Fractions"
+    ],
+    "prompt": "[Cơ bản] Tính 1/3 + 1/6",
+    "options": [
+      "1/2",
+      "1/9",
+      "2/9",
+      "2/3"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 1/2 (Chủ đề: Phép tính phân số và số thập phân).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phép tính phân số và số thập phân (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b05-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phép tính phân số và số thập phân",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "Addition and Subtraction Fractions"
+    ],
+    "prompt": "[Cơ bản] Tính 2/7 + 3/7",
+    "options": [
+      "1/7",
+      "6/7",
+      "5/7",
+      "5/14"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 5/7 (Chủ đề: Phép tính phân số và số thập phân).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phép tính phân số và số thập phân (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b05-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phép tính phân số và số thập phân",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "Addition and Subtraction Fractions"
+    ],
+    "prompt": "[Cơ bản] Tính 0,5 + 0,25",
+    "options": [
+      "1",
+      "0,55",
+      "0,75",
+      "0,3"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 0,75 (Chủ đề: Phép tính phân số và số thập phân).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phép tính phân số và số thập phân (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b05-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phép tính phân số và số thập phân",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "Addition and Subtraction Fractions"
+    ],
+    "prompt": "[Cơ bản] Tính 2/3 · 9/4",
+    "options": [
+      "8/27",
+      "2/3",
+      "3/2",
+      "11/7"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 3/2 (Chủ đề: Phép tính phân số và số thập phân).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phép tính phân số và số thập phân (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b05-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Phép tính phân số và số thập phân",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "Addition and Subtraction Fractions"
+    ],
+    "prompt": "[Trung bình] Tính 3/4 − 5/6",
+    "options": [
+      "−1/12",
+      "−2/2",
+      "−1/6",
+      "1/12"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. −1/12 (Chủ đề: Phép tính phân số và số thập phân).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phép tính phân số và số thập phân (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b05-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Phép tính phân số và số thập phân",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "Addition and Subtraction Fractions"
+    ],
+    "prompt": "[Trung bình] Tính 5/6 : 10/3",
+    "options": [
+      "25/9",
+      "4",
+      "1/2",
+      "1/4"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 1/4 (Chủ đề: Phép tính phân số và số thập phân).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phép tính phân số và số thập phân (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b05-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Phép tính phân số và số thập phân",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "Addition and Subtraction Fractions"
+    ],
+    "prompt": "[Trung bình] Tính 1,2 − 3/4",
+    "options": [
+      "0,45",
+      "0,9",
+      "0,55",
+      "−1,8"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 0,45 (Chủ đề: Phép tính phân số và số thập phân).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phép tính phân số và số thập phân (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b05-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Phép tính phân số và số thập phân",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "Addition and Subtraction Fractions"
+    ],
+    "prompt": "[Nâng cao] Tính (2/5 + 0,6) : (−1/4)",
+    "options": [
+      "−0,25",
+      "−4",
+      "4",
+      "−1/4"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. −4 (Chủ đề: Phép tính phân số và số thập phân).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phép tính phân số và số thập phân (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b05-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Phép tính phân số và số thập phân",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "Addition and Subtraction Fractions"
+    ],
+    "prompt": "[Nâng cao] Tính 7/9 · 5/11 + 7/9 · 6/11",
+    "options": [
+      "7/9",
+      "9/7",
+      "35/99",
+      "1"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 7/9 (Chủ đề: Phép tính phân số và số thập phân).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phép tính phân số và số thập phân (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b05-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Phép tính phân số và số thập phân",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "Addition and Subtraction Fractions"
+    ],
+    "prompt": "[Nâng cao] Tính 1/(1·2) + 1/(2·3) + … + 1/(9·10)",
+    "options": [
+      "9/10",
+      "1",
+      "1/10",
+      "10/9"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 9/10 (Chủ đề: Phép tính phân số và số thập phân).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phép tính phân số và số thập phân (Phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b06-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Đổi phân số, số thập phân, phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Quy đổi phân số",
+      "Conversion of Fraction Decimals Percents"
+    ],
+    "prompt": "[Cơ bản] 3/5 bằng bao nhiêu phần trăm?",
+    "options": [
+      "53%",
+      "0,6%",
+      "35%",
+      "60%"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 60% (Chủ đề: Đổi phân số, số thập phân, phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Đổi phân số, số thập phân, phần trăm (Quy đổi phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b06-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Đổi phân số, số thập phân, phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Quy đổi phân số",
+      "Conversion of Fraction Decimals Percents"
+    ],
+    "prompt": "[Cơ bản] 0,75 bằng",
+    "options": [
+      "7/5",
+      "4/3",
+      "75/10",
+      "3/4"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 3/4 (Chủ đề: Đổi phân số, số thập phân, phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Đổi phân số, số thập phân, phần trăm (Quy đổi phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b06-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Đổi phân số, số thập phân, phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Quy đổi phân số",
+      "Conversion of Fraction Decimals Percents"
+    ],
+    "prompt": "[Cơ bản] 1/4 bằng",
+    "options": [
+      "40%",
+      "25%",
+      "14%",
+      "4%"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 25% (Chủ đề: Đổi phân số, số thập phân, phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Đổi phân số, số thập phân, phần trăm (Quy đổi phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b06-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Đổi phân số, số thập phân, phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Quy đổi phân số",
+      "Conversion of Fraction Decimals Percents"
+    ],
+    "prompt": "[Cơ bản] 45% viết dạng số thập phân là",
+    "options": [
+      "0,045",
+      "45,0",
+      "4,5",
+      "0,45"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 0,45 (Chủ đề: Đổi phân số, số thập phân, phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Đổi phân số, số thập phân, phần trăm (Quy đổi phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b06-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Đổi phân số, số thập phân, phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Quy đổi phân số",
+      "Conversion of Fraction Decimals Percents"
+    ],
+    "prompt": "[Trung bình] 12,5% viết dưới dạng phân số tối giản là",
+    "options": [
+      "1/4",
+      "5/4",
+      "2/25",
+      "1/8"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 1/8 (Chủ đề: Đổi phân số, số thập phân, phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Đổi phân số, số thập phân, phần trăm (Quy đổi phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b06-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Đổi phân số, số thập phân, phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Quy đổi phân số",
+      "Conversion of Fraction Decimals Percents"
+    ],
+    "prompt": "[Trung bình] 7/20 bằng",
+    "options": [
+      "20%",
+      "72%",
+      "7%",
+      "35%"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 35% (Chủ đề: Đổi phân số, số thập phân, phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Đổi phân số, số thập phân, phần trăm (Quy đổi phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b06-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Đổi phân số, số thập phân, phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Quy đổi phân số",
+      "Conversion of Fraction Decimals Percents"
+    ],
+    "prompt": "[Trung bình] 2,4 viết dạng phân số tối giản là",
+    "options": [
+      "6/25",
+      "24/5",
+      "5/12",
+      "12/5"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 12/5 (Chủ đề: Đổi phân số, số thập phân, phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Đổi phân số, số thập phân, phần trăm (Quy đổi phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b06-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Đổi phân số, số thập phân, phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Quy đổi phân số",
+      "Conversion of Fraction Decimals Percents"
+    ],
+    "prompt": "[Nâng cao] Viết 0,(3) + 0,(6) dưới dạng số",
+    "options": [
+      "1",
+      "9/10",
+      "0,99",
+      "0,9"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 1 (Chủ đề: Đổi phân số, số thập phân, phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Đổi phân số, số thập phân, phần trăm (Quy đổi phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b06-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Đổi phân số, số thập phân, phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Quy đổi phân số",
+      "Conversion of Fraction Decimals Percents"
+    ],
+    "prompt": "[Nâng cao] 0,(12) bằng phân số",
+    "options": [
+      "4/33",
+      "3/25",
+      "1/8",
+      "12/100"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 4/33 (Chủ đề: Đổi phân số, số thập phân, phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Đổi phân số, số thập phân, phần trăm (Quy đổi phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b06-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Đổi phân số, số thập phân, phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Quy đổi phân số",
+      "Conversion of Fraction Decimals Percents"
+    ],
+    "prompt": "[Nâng cao] Số lớn nhất là",
+    "options": [
+      "66%",
+      "0,665",
+      "0,(6)",
+      "33/50"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 0,(6) (Chủ đề: Đổi phân số, số thập phân, phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Đổi phân số, số thập phân, phần trăm (Quy đổi phân số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b07-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Tính phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỷ lệ phần trăm",
+      "Percent Of",
+      "Calculations with Percents"
+    ],
+    "prompt": "[Cơ bản] 25% của 80 là",
+    "options": [
+      "20",
+      "55",
+      "25",
+      "32"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 20 (Chủ đề: Tính phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tính phần trăm (Tỷ lệ phần trăm).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b07-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Tính phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỷ lệ phần trăm",
+      "Percent Of",
+      "Calculations with Percents"
+    ],
+    "prompt": "[Cơ bản] 10% của 250 là",
+    "options": [
+      "10",
+      "25",
+      "2,5",
+      "240"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 25 (Chủ đề: Tính phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tính phần trăm (Tỷ lệ phần trăm).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b07-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Tính phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỷ lệ phần trăm",
+      "Percent Of",
+      "Calculations with Percents"
+    ],
+    "prompt": "[Cơ bản] 50% của 64 là",
+    "options": [
+      "14",
+      "128",
+      "32",
+      "50"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 32 (Chủ đề: Tính phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tính phần trăm (Tỷ lệ phần trăm).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b07-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Tính phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỷ lệ phần trăm",
+      "Finding Percents",
+      "Percent Of"
+    ],
+    "prompt": "[Cơ bản] 9 là bao nhiêu phần trăm của 36?",
+    "options": [
+      "40%",
+      "25%",
+      "4%",
+      "27%"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 25% (Chủ đề: Tính phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tính phần trăm (Tỷ lệ phần trăm).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b07-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Tính phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỷ lệ phần trăm",
+      "Finding Percents",
+      "Percent Of"
+    ],
+    "prompt": "[Trung bình] 18 là 30% của số nào?",
+    "options": [
+      "48",
+      "5,4",
+      "54",
+      "60"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 60 (Chủ đề: Tính phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tính phần trăm (Tỷ lệ phần trăm).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b07-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Tính phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỷ lệ phần trăm",
+      "Percent Of",
+      "Calculations with Percents"
+    ],
+    "prompt": "[Trung bình] Áo giá 200 000đ giảm 15% còn",
+    "options": [
+      "230 000đ",
+      "170 000đ",
+      "30 000đ",
+      "185 000đ"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 170 000đ (Chủ đề: Tính phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tính phần trăm (Tỷ lệ phần trăm).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b07-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Tính phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỷ lệ phần trăm",
+      "Finding Percents",
+      "Percent Of"
+    ],
+    "prompt": "[Trung bình] Lớp 40 bạn có 60% là nữ. Số nam là",
+    "options": [
+      "24",
+      "16",
+      "60",
+      "20"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 16 (Chủ đề: Tính phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tính phần trăm (Tỷ lệ phần trăm).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b07-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Tính phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỷ lệ phần trăm",
+      "Percent Of",
+      "Calculations with Percents"
+    ],
+    "prompt": "[Nâng cao] Giá áo tăng 20% rồi giảm 20%. So với ban đầu, giá",
+    "options": [
+      "giảm 4%",
+      "không đổi",
+      "giảm 2%",
+      "tăng 4%"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. giảm 4% (Chủ đề: Tính phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tính phần trăm (Tỷ lệ phần trăm).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b07-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Tính phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỷ lệ phần trăm",
+      "Percent Of",
+      "Calculations with Percents"
+    ],
+    "prompt": "[Nâng cao] Sau khi tăng 25%, giá là 500 000đ. Giá ban đầu là",
+    "options": [
+      "475 000đ",
+      "400 000đ",
+      "625 000đ",
+      "375 000đ"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 400 000đ (Chủ đề: Tính phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tính phần trăm (Tỷ lệ phần trăm).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b07-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Tính phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỷ lệ phần trăm",
+      "Percent Of",
+      "Calculations with Percents"
+    ],
+    "prompt": "[Nâng cao] Gửi 10 triệu, lãi 6%/năm, lãi nhập gốc. Sau 2 năm có",
+    "options": [
+      "11,2 triệu",
+      "11,236 triệu",
+      "10,36 triệu",
+      "11,6 triệu"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 11,236 triệu (Chủ đề: Tính phần trăm).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tính phần trăm (Tỷ lệ phần trăm).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b08-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Tỉ lệ thức",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỉ lệ thức",
+      "Proportion"
+    ],
+    "prompt": "[Cơ bản] x/6 = 2/3. Tìm x",
+    "options": [
+      "3",
+      "2",
+      "4",
+      "9"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 4 (Chủ đề: Tỉ lệ thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tỉ lệ thức (Tỉ lệ thức).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b08-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Tỉ lệ thức",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỉ lệ thức",
+      "Proportion"
+    ],
+    "prompt": "[Cơ bản] x/4 = 5/2. Tìm x",
+    "options": [
+      "20",
+      "2,5",
+      "10",
+      "8"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 10 (Chủ đề: Tỉ lệ thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tỉ lệ thức (Tỉ lệ thức).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b08-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Tỉ lệ thức",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỉ lệ thức",
+      "Proportion"
+    ],
+    "prompt": "[Cơ bản] Tỉ số của 15 và 20 là",
+    "options": [
+      "4/3",
+      "3/4",
+      "3/5",
+      "1/5"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 3/4 (Chủ đề: Tỉ lệ thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tỉ lệ thức (Tỉ lệ thức).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b08-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Tỉ lệ thức",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỉ lệ thức",
+      "Proportion"
+    ],
+    "prompt": "[Cơ bản] 3 quyển vở giá 24 000đ. 5 quyển giá",
+    "options": [
+      "120 000đ",
+      "45 000đ",
+      "30 000đ",
+      "40 000đ"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 40 000đ (Chủ đề: Tỉ lệ thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tỉ lệ thức (Tỉ lệ thức).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b08-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Tỉ lệ thức",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỉ lệ thức",
+      "Proportion"
+    ],
+    "prompt": "[Trung bình] x/3 = y/5 và x + y = 40. Tìm x",
+    "options": [
+      "8",
+      "25",
+      "15",
+      "24"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 15 (Chủ đề: Tỉ lệ thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tỉ lệ thức (Tỉ lệ thức).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b08-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Tỉ lệ thức",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỉ lệ thức",
+      "Proportion"
+    ],
+    "prompt": "[Trung bình] x/2 = y/7 và y − x = 15. Tìm y",
+    "options": [
+      "21",
+      "6",
+      "14",
+      "35"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 21 (Chủ đề: Tỉ lệ thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tỉ lệ thức (Tỉ lệ thức).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b08-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Tỉ lệ thức",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỉ lệ thức",
+      "Proportion"
+    ],
+    "prompt": "[Trung bình] 4 người làm xong trong 6 ngày. 8 người (cùng năng suất) làm trong",
+    "options": [
+      "12 ngày",
+      "2 ngày",
+      "3 ngày",
+      "4 ngày"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 3 ngày (Chủ đề: Tỉ lệ thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tỉ lệ thức (Tỉ lệ thức).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b08-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Tỉ lệ thức",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỉ lệ thức",
+      "Proportion"
+    ],
+    "prompt": "[Nâng cao] a : b : c = 2 : 3 : 4 và a + 2b − c = 20. Tìm c",
+    "options": [
+      "15",
+      "10",
+      "40",
+      "20"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 20 (Chủ đề: Tỉ lệ thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tỉ lệ thức (Tỉ lệ thức).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b08-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Tỉ lệ thức",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỉ lệ thức",
+      "Proportion"
+    ],
+    "prompt": "[Nâng cao] x, y dương, x/3 = y/4 và xy = 48. Tìm x",
+    "options": [
+      "12",
+      "6",
+      "4",
+      "8"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 6 (Chủ đề: Tỉ lệ thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tỉ lệ thức (Tỉ lệ thức).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b08-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Tỉ lệ thức",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỉ lệ thức",
+      "Proportion"
+    ],
+    "prompt": "[Nâng cao] 3x = 4y và x + y = 21. Tìm x",
+    "options": [
+      "9",
+      "12",
+      "7",
+      "16"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 12 (Chủ đề: Tỉ lệ thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tỉ lệ thức (Tỉ lệ thức).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b09-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Viết biểu thức",
+    "topic": "Đại số",
+    "skills": [
+      "Biểu thức đại số",
+      "Write expression"
+    ],
+    "prompt": "[Cơ bản] “Ba lần x rồi thêm 5” là",
+    "options": [
+      "3x + 5",
+      "3(x + 5)",
+      "x + 15",
+      "5x + 3"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 3x + 5 (Chủ đề: Viết biểu thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Viết biểu thức (Biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b09-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Viết biểu thức",
+    "topic": "Đại số",
+    "skills": [
+      "Biểu thức đại số",
+      "Write expression"
+    ],
+    "prompt": "[Cơ bản] “Tổng của a và 7” là",
+    "options": [
+      "7a",
+      "a/7",
+      "a − 7",
+      "a + 7"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. a + 7 (Chủ đề: Viết biểu thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Viết biểu thức (Biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b09-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Viết biểu thức",
+    "topic": "Đại số",
+    "skills": [
+      "Biểu thức đại số",
+      "Write expression"
+    ],
+    "prompt": "[Cơ bản] “Một nửa của y” là",
+    "options": [
+      "2y",
+      "y/2",
+      "y − 2",
+      "y²"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. y/2 (Chủ đề: Viết biểu thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Viết biểu thức (Biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b09-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Viết biểu thức",
+    "topic": "Đại số",
+    "skills": [
+      "Biểu thức đại số",
+      "Write expression"
+    ],
+    "prompt": "[Cơ bản] Mua n bút giá 5 000đ, số tiền là",
+    "options": [
+      "n/5000",
+      "5000 + n",
+      "5000n",
+      "5000 − n"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 5000n (Chủ đề: Viết biểu thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Viết biểu thức (Biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b09-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Viết biểu thức",
+    "topic": "Đại số",
+    "skills": [
+      "Biểu thức đại số",
+      "Write expression"
+    ],
+    "prompt": "[Trung bình] Chu vi hình chữ nhật rộng x, dài hơn rộng 4 là",
+    "options": [
+      "4x + 4",
+      "2x + 4",
+      "4x + 8",
+      "x(x + 4)"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 4x + 8 (Chủ đề: Viết biểu thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Viết biểu thức (Biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b09-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Viết biểu thức",
+    "topic": "Đại số",
+    "skills": [
+      "Biểu thức đại số",
+      "Write expression"
+    ],
+    "prompt": "[Trung bình] Bình phương của tổng a và b là",
+    "options": [
+      "2(a + b)",
+      "(a + b)²",
+      "a² + b²",
+      "a + b²"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. (a + b)² (Chủ đề: Viết biểu thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Viết biểu thức (Biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b09-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Viết biểu thức",
+    "topic": "Đại số",
+    "skills": [
+      "Biểu thức đại số",
+      "Write expression"
+    ],
+    "prompt": "[Trung bình] Đi với vận tốc v km/h trong 30 phút được",
+    "options": [
+      "2v km",
+      "v + 30 km",
+      "v/2 km",
+      "30v km"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. v/2 km (Chủ đề: Viết biểu thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Viết biểu thức (Biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b09-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Viết biểu thức",
+    "topic": "Đại số",
+    "skills": [
+      "Biểu thức đại số",
+      "Write expression"
+    ],
+    "prompt": "[Nâng cao] Số tự nhiên có hai chữ số, chục là a, đơn vị là b. Hiệu của nó và số viết ngược là",
+    "options": [
+      "11(a − b)",
+      "a − b",
+      "9(a + b)",
+      "9(a − b)"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 9(a − b) (Chủ đề: Viết biểu thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Viết biểu thức (Biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b09-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Viết biểu thức",
+    "topic": "Đại số",
+    "skills": [
+      "Biểu thức đại số",
+      "Write expression"
+    ],
+    "prompt": "[Nâng cao] Ba số nguyên liên tiếp, số giữa là n, có tổng",
+    "options": [
+      "3n",
+      "3n − 1",
+      "n + 3",
+      "3n + 3"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 3n (Chủ đề: Viết biểu thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Viết biểu thức (Biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b09-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Viết biểu thức",
+    "topic": "Đại số",
+    "skills": [
+      "Biểu thức đại số",
+      "Write expression"
+    ],
+    "prompt": "[Nâng cao] Giá p tăng 10% rồi tăng tiếp 10% là",
+    "options": [
+      "1,2p",
+      "1,1p",
+      "1,21p",
+      "p + 20"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 1,21p (Chủ đề: Viết biểu thức).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Viết biểu thức (Biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b10-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phân phối và gom hạng tử đồng dạng",
+    "topic": "Đại số",
+    "skills": [
+      "Thu gọn biểu thức đại số",
+      "Combining Like Terms"
+    ],
+    "prompt": "[Cơ bản] Rút gọn 5x + 2x − 3x",
+    "options": [
+      "10x",
+      "7x",
+      "4x³",
+      "4x"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 4x (Chủ đề: Phân phối và gom hạng tử đồng dạng).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân phối và gom hạng tử đồng dạng (Thu gọn biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b10-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phân phối và gom hạng tử đồng dạng",
+    "topic": "Đại số",
+    "skills": [
+      "Thu gọn biểu thức đại số",
+      "Combining Like Terms"
+    ],
+    "prompt": "[Cơ bản] Rút gọn 7a − 2a",
+    "options": [
+      "5",
+      "5a",
+      "14a",
+      "9a"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 5a (Chủ đề: Phân phối và gom hạng tử đồng dạng).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân phối và gom hạng tử đồng dạng (Thu gọn biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b10-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phân phối và gom hạng tử đồng dạng",
+    "topic": "Đại số",
+    "skills": [
+      "Thu gọn biểu thức đại số",
+      "Distributive Property",
+      "Combining Like Terms"
+    ],
+    "prompt": "[Cơ bản] Khai triển 2(x + 3)",
+    "options": [
+      "x + 6",
+      "2x + 5",
+      "2x + 6",
+      "2x + 3"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 2x + 6 (Chủ đề: Phân phối và gom hạng tử đồng dạng).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân phối và gom hạng tử đồng dạng (Thu gọn biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b10-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phân phối và gom hạng tử đồng dạng",
+    "topic": "Đại số",
+    "skills": [
+      "Thu gọn biểu thức đại số",
+      "Distributive Property",
+      "Combining Like Terms"
+    ],
+    "prompt": "[Cơ bản] Khai triển −(x − 4)",
+    "options": [
+      "x + 4",
+      "−x + 4",
+      "x − 4",
+      "−x − 4"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. −x + 4 (Chủ đề: Phân phối và gom hạng tử đồng dạng).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân phối và gom hạng tử đồng dạng (Thu gọn biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b10-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Phân phối và gom hạng tử đồng dạng",
+    "topic": "Đại số",
+    "skills": [
+      "Thu gọn biểu thức đại số",
+      "Distributive Property",
+      "Combining Like Terms"
+    ],
+    "prompt": "[Trung bình] Rút gọn 3(2x − 4) − 2x",
+    "options": [
+      "4x − 12",
+      "4x + 12",
+      "4x − 4",
+      "8x − 12"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 4x − 12 (Chủ đề: Phân phối và gom hạng tử đồng dạng).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân phối và gom hạng tử đồng dạng (Thu gọn biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b10-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Phân phối và gom hạng tử đồng dạng",
+    "topic": "Đại số",
+    "skills": [
+      "Thu gọn biểu thức đại số",
+      "Combining Like Terms"
+    ],
+    "prompt": "[Trung bình] Rút gọn 4x + 3y − x + 2y",
+    "options": [
+      "8xy",
+      "3x + y",
+      "3x + 5y",
+      "5x + 5y"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 3x + 5y (Chủ đề: Phân phối và gom hạng tử đồng dạng).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân phối và gom hạng tử đồng dạng (Thu gọn biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b10-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Phân phối và gom hạng tử đồng dạng",
+    "topic": "Đại số",
+    "skills": [
+      "Thu gọn biểu thức đại số",
+      "Combining Like Terms"
+    ],
+    "prompt": "[Trung bình] Giá trị của 3x² − 2x tại x = −2",
+    "options": [
+      "16",
+      "8",
+      "−16",
+      "−8"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 16 (Chủ đề: Phân phối và gom hạng tử đồng dạng).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân phối và gom hạng tử đồng dạng (Thu gọn biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b10-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Phân phối và gom hạng tử đồng dạng",
+    "topic": "Đại số",
+    "skills": [
+      "Thu gọn biểu thức đại số",
+      "Distributive Property",
+      "Combining Like Terms"
+    ],
+    "prompt": "[Nâng cao] Rút gọn 2(x² − 3x) − x(x − 5)",
+    "options": [
+      "x² + x",
+      "x² − x",
+      "3x² − x",
+      "x² − 11x"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. x² − x (Chủ đề: Phân phối và gom hạng tử đồng dạng).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân phối và gom hạng tử đồng dạng (Thu gọn biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b10-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Phân phối và gom hạng tử đồng dạng",
+    "topic": "Đại số",
+    "skills": [
+      "Thu gọn biểu thức đại số",
+      "Distributive Property",
+      "Combining Like Terms"
+    ],
+    "prompt": "[Nâng cao] Rút gọn x(x + 2) − (x² − 3x)",
+    "options": [
+      "2x² − x",
+      "2x² + 5x",
+      "−x",
+      "5x"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 5x (Chủ đề: Phân phối và gom hạng tử đồng dạng).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân phối và gom hạng tử đồng dạng (Thu gọn biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b10-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Phân phối và gom hạng tử đồng dạng",
+    "topic": "Đại số",
+    "skills": [
+      "Thu gọn biểu thức đại số",
+      "Distributive Property",
+      "Combining Like Terms"
+    ],
+    "prompt": "[Nâng cao] Biết a + b = 5. Giá trị 3(a − 2) + 3b là",
+    "options": [
+      "15",
+      "13",
+      "3",
+      "9"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 9 (Chủ đề: Phân phối và gom hạng tử đồng dạng).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phân phối và gom hạng tử đồng dạng (Thu gọn biểu thức đại số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b11-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phương trình một, hai bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình bậc nhất",
+      "Equation Solving Two or Fewer Steps"
+    ],
+    "prompt": "[Cơ bản] Giải x + 7 = 12",
+    "options": [
+      "x = −5",
+      "x = 5",
+      "x = 84",
+      "x = 19"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. x = 5 (Chủ đề: Phương trình một, hai bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình một, hai bước (Phương trình bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b11-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phương trình một, hai bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình bậc nhất",
+      "Equation Solving Two or Fewer Steps"
+    ],
+    "prompt": "[Cơ bản] Giải x − 5 = 9",
+    "options": [
+      "45",
+      "−4",
+      "4",
+      "14"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 14 (Chủ đề: Phương trình một, hai bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình một, hai bước (Phương trình bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b11-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phương trình một, hai bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình bậc nhất",
+      "Equation Solving Two or Fewer Steps"
+    ],
+    "prompt": "[Cơ bản] Giải 6x = 42",
+    "options": [
+      "36",
+      "252",
+      "48",
+      "7"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 7 (Chủ đề: Phương trình một, hai bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình một, hai bước (Phương trình bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b11-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phương trình một, hai bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình bậc nhất",
+      "Equation Solving Two or Fewer Steps"
+    ],
+    "prompt": "[Cơ bản] Giải x/3 = −4",
+    "options": [
+      "−1",
+      "−7",
+      "−12",
+      "12"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. −12 (Chủ đề: Phương trình một, hai bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình một, hai bước (Phương trình bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b11-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Phương trình một, hai bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình bậc nhất",
+      "Equation Solving Two or Fewer Steps"
+    ],
+    "prompt": "[Trung bình] Giải 3x − 4 = 11",
+    "options": [
+      "x = 45",
+      "x = 7/3",
+      "x = 4",
+      "x = 5"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. x = 5 (Chủ đề: Phương trình một, hai bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình một, hai bước (Phương trình bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b11-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Phương trình một, hai bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình bậc nhất",
+      "Equation Solving Two or Fewer Steps"
+    ],
+    "prompt": "[Trung bình] Giải 2x + 9 = 1",
+    "options": [
+      "4",
+      "5",
+      "−5",
+      "−4"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. −4 (Chủ đề: Phương trình một, hai bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình một, hai bước (Phương trình bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b11-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Phương trình một, hai bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình bậc nhất",
+      "Equation Solving Two or Fewer Steps"
+    ],
+    "prompt": "[Trung bình] Giải 7 − 3x = 19",
+    "options": [
+      "4",
+      "−4",
+      "−26/3",
+      "26/3"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. −4 (Chủ đề: Phương trình một, hai bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình một, hai bước (Phương trình bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b11-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Phương trình một, hai bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình bậc nhất",
+      "Equation Solving Two or Fewer Steps"
+    ],
+    "prompt": "[Nâng cao] Giải x/4 + 2/3 = 5/3",
+    "options": [
+      "x = 4",
+      "x = 1",
+      "x = 1/4",
+      "x = 28/3"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. x = 4 (Chủ đề: Phương trình một, hai bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình một, hai bước (Phương trình bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b11-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Phương trình một, hai bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình bậc nhất",
+      "Equation Solving Two or Fewer Steps"
+    ],
+    "prompt": "[Nâng cao] Giải (2/3)x − 1/2 = 5/6",
+    "options": [
+      "2",
+      "4",
+      "1/2",
+      "8/9"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 2 (Chủ đề: Phương trình một, hai bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình một, hai bước (Phương trình bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b11-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Phương trình một, hai bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình bậc nhất",
+      "Equation Solving Two or Fewer Steps"
+    ],
+    "prompt": "[Nâng cao] Giải |2x − 1| = 7",
+    "options": [
+      "x = −4 hoặc x = 3",
+      "x = 4 hoặc x = −3",
+      "x = 3 hoặc x = −3",
+      "x = 4"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. x = 4 hoặc x = −3 (Chủ đề: Phương trình một, hai bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình một, hai bước (Phương trình bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b12-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phương trình nhiều bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình nhiều bước",
+      "Equation Solving More Than Two Steps"
+    ],
+    "prompt": "[Cơ bản] Giải 5x = 2x + 9",
+    "options": [
+      "x = −3",
+      "x = 9/7",
+      "x = 3",
+      "x = 9"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. x = 3 (Chủ đề: Phương trình nhiều bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình nhiều bước (Phương trình nhiều bước).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b12-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phương trình nhiều bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình nhiều bước",
+      "Equation Solving More Than Two Steps"
+    ],
+    "prompt": "[Cơ bản] Giải 3x = x + 8",
+    "options": [
+      "8",
+      "4",
+      "2",
+      "−4"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 4 (Chủ đề: Phương trình nhiều bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình nhiều bước (Phương trình nhiều bước).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b12-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phương trình nhiều bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình nhiều bước",
+      "Equation Solving More Than Two Steps"
+    ],
+    "prompt": "[Cơ bản] Giải 2(x + 3) = 14",
+    "options": [
+      "10",
+      "4",
+      "7",
+      "5,5"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 4 (Chủ đề: Phương trình nhiều bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình nhiều bước (Phương trình nhiều bước).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b12-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Phương trình nhiều bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình nhiều bước",
+      "Equation Solving More Than Two Steps"
+    ],
+    "prompt": "[Cơ bản] Giải 4x − 3 = 2x + 7",
+    "options": [
+      "5",
+      "−5",
+      "10/6",
+      "2"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 5 (Chủ đề: Phương trình nhiều bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình nhiều bước (Phương trình nhiều bước).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b12-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Phương trình nhiều bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình nhiều bước",
+      "Equation Solving More Than Two Steps"
+    ],
+    "prompt": "[Trung bình] Giải 4(x − 1) = 2x + 10",
+    "options": [
+      "x = 3",
+      "x = 11/2",
+      "x = 6",
+      "x = 7"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. x = 7 (Chủ đề: Phương trình nhiều bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình nhiều bước (Phương trình nhiều bước).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b12-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Phương trình nhiều bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình nhiều bước",
+      "Equation Solving More Than Two Steps"
+    ],
+    "prompt": "[Trung bình] Giải 5 − 2(x − 1) = 3x − 8",
+    "options": [
+      "−3",
+      "3",
+      "5",
+      "1"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 3 (Chủ đề: Phương trình nhiều bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình nhiều bước (Phương trình nhiều bước).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b12-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Phương trình nhiều bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình nhiều bước",
+      "Equation Solving More Than Two Steps"
+    ],
+    "prompt": "[Trung bình] Giải x/2 + x/3 = 10",
+    "options": [
+      "6",
+      "25",
+      "12",
+      "60"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 12 (Chủ đề: Phương trình nhiều bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình nhiều bước (Phương trình nhiều bước).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b12-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Phương trình nhiều bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình nhiều bước",
+      "Equation Solving More Than Two Steps"
+    ],
+    "prompt": "[Nâng cao] Giải (x + 1)/2 − (x − 2)/3 = 2",
+    "options": [
+      "x = 7",
+      "x = 5",
+      "x = 11",
+      "x = 13"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. x = 5 (Chủ đề: Phương trình nhiều bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình nhiều bước (Phương trình nhiều bước).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b12-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Phương trình nhiều bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình nhiều bước",
+      "Equation Solving More Than Two Steps"
+    ],
+    "prompt": "[Nâng cao] Giải 3(x − 2) − 2(2x + 1) = −5",
+    "options": [
+      "13",
+      "−13",
+      "−3",
+      "3"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. −3 (Chủ đề: Phương trình nhiều bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình nhiều bước (Phương trình nhiều bước).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b12-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Phương trình nhiều bước",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình nhiều bước",
+      "Equation Solving More Than Two Steps"
+    ],
+    "prompt": "[Nâng cao] Tổng ba số chẵn liên tiếp là 78. Số lớn nhất là",
+    "options": [
+      "28",
+      "24",
+      "26",
+      "30"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 28 (Chủ đề: Phương trình nhiều bước).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Phương trình nhiều bước (Phương trình nhiều bước).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b13-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Quy luật dãy số",
+    "topic": "Đại số",
+    "skills": [
+      "Quy luật dãy số",
+      "PATTERNS-ONE-STEP",
+      "PATTERN-MATCHING-SOLVING"
+    ],
+    "prompt": "[Cơ bản] Số tiếp theo: 3, 7, 11, 15, …",
+    "options": [
+      "19",
+      "20",
+      "21",
+      "18"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 19 (Chủ đề: Quy luật dãy số).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Quy luật dãy số (Quy luật dãy số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b13-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Quy luật dãy số",
+    "topic": "Đại số",
+    "skills": [
+      "Quy luật dãy số",
+      "PATTERNS-ONE-STEP",
+      "PATTERN-MATCHING-SOLVING"
+    ],
+    "prompt": "[Cơ bản] Số tiếp theo: 2, 4, 6, 8",
+    "options": [
+      "16",
+      "9",
+      "12",
+      "10"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 10 (Chủ đề: Quy luật dãy số).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Quy luật dãy số (Quy luật dãy số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b13-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Quy luật dãy số",
+    "topic": "Đại số",
+    "skills": [
+      "Quy luật dãy số",
+      "PATTERNS-ONE-STEP",
+      "PATTERN-MATCHING-SOLVING"
+    ],
+    "prompt": "[Cơ bản] Số tiếp theo: 20, 17, 14, 11",
+    "options": [
+      "10",
+      "7",
+      "9",
+      "8"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 8 (Chủ đề: Quy luật dãy số).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Quy luật dãy số (Quy luật dãy số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b13-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Quy luật dãy số",
+    "topic": "Đại số",
+    "skills": [
+      "Quy luật dãy số",
+      "PATTERNS-ONE-STEP",
+      "PATTERN-MATCHING-SOLVING"
+    ],
+    "prompt": "[Cơ bản] Số tiếp theo: 1, 3, 9, 27",
+    "options": [
+      "30",
+      "81",
+      "54",
+      "36"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 81 (Chủ đề: Quy luật dãy số).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Quy luật dãy số (Quy luật dãy số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b13-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Quy luật dãy số",
+    "topic": "Đại số",
+    "skills": [
+      "Quy luật dãy số",
+      "PATTERNS-ONE-STEP",
+      "PATTERN-MATCHING-SOLVING"
+    ],
+    "prompt": "[Trung bình] Số tiếp theo: 2, 5, 10, 17, …",
+    "options": [
+      "26",
+      "25",
+      "24",
+      "27"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 26 (Chủ đề: Quy luật dãy số).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Quy luật dãy số (Quy luật dãy số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b13-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Quy luật dãy số",
+    "topic": "Đại số",
+    "skills": [
+      "Quy luật dãy số",
+      "PATTERNS-ONE-STEP",
+      "PATTERN-MATCHING-SOLVING"
+    ],
+    "prompt": "[Trung bình] Số tiếp theo: 1, 4, 9, 16",
+    "options": [
+      "20",
+      "23",
+      "32",
+      "25"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 25 (Chủ đề: Quy luật dãy số).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Quy luật dãy số (Quy luật dãy số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b13-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Quy luật dãy số",
+    "topic": "Đại số",
+    "skills": [
+      "Quy luật dãy số",
+      "PATTERNS-ONE-STEP",
+      "PATTERN-MATCHING-SOLVING"
+    ],
+    "prompt": "[Trung bình] Số tiếp theo: 1, 1, 2, 3, 5, 8",
+    "options": [
+      "10",
+      "11",
+      "16",
+      "13"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 13 (Chủ đề: Quy luật dãy số).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Quy luật dãy số (Quy luật dãy số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b13-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Quy luật dãy số",
+    "topic": "Đại số",
+    "skills": [
+      "Quy luật dãy số",
+      "PATTERNS-ONE-STEP",
+      "PATTERN-MATCHING-SOLVING"
+    ],
+    "prompt": "[Nâng cao] Dãy 5, 8, 11, 14, … Số hạng thứ 50 là",
+    "options": [
+      "155",
+      "149",
+      "152",
+      "150"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 152 (Chủ đề: Quy luật dãy số).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Quy luật dãy số (Quy luật dãy số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b13-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Quy luật dãy số",
+    "topic": "Đại số",
+    "skills": [
+      "Quy luật dãy số",
+      "PATTERNS-ONE-STEP",
+      "PATTERN-MATCHING-SOLVING"
+    ],
+    "prompt": "[Nâng cao] Số hạng thứ n của 4, 7, 10, 13 là",
+    "options": [
+      "3n + 4",
+      "n + 3",
+      "3n + 1",
+      "4n"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 3n + 1 (Chủ đề: Quy luật dãy số).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Quy luật dãy số (Quy luật dãy số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b13-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Quy luật dãy số",
+    "topic": "Đại số",
+    "skills": [
+      "Quy luật dãy số",
+      "PATTERNS-ONE-STEP",
+      "PATTERN-MATCHING-SOLVING"
+    ],
+    "prompt": "[Nâng cao] Tổng 20 số lẻ đầu tiên là",
+    "options": [
+      "441",
+      "400",
+      "210",
+      "200"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 400 (Chủ đề: Quy luật dãy số).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Quy luật dãy số (Quy luật dãy số).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b14-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Góc và cặp góc",
+    "topic": "Hình học",
+    "skills": [
+      "Góc hình học",
+      "Angles",
+      "ANGLES-ANGLEPAIRS"
+    ],
+    "prompt": "[Cơ bản] Hai góc kề bù, một góc 70°. Góc còn lại là",
+    "options": [
+      "110°",
+      "20°",
+      "70°",
+      "290°"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 110° (Chủ đề: Góc và cặp góc).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Góc và cặp góc (Góc hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b14-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Góc và cặp góc",
+    "topic": "Hình học",
+    "skills": [
+      "Góc hình học",
+      "Angles",
+      "ANGLES-ANGLEPAIRS"
+    ],
+    "prompt": "[Cơ bản] Góc bẹt có số đo",
+    "options": [
+      "360°",
+      "0°",
+      "90°",
+      "180°"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 180° (Chủ đề: Góc và cặp góc).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Góc và cặp góc (Góc hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b14-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Góc và cặp góc",
+    "topic": "Hình học",
+    "skills": [
+      "Góc hình học",
+      "Angles",
+      "ANGLES-ANGLEPAIRS"
+    ],
+    "prompt": "[Cơ bản] Hai góc phụ nhau, một góc 25°. Góc kia là",
+    "options": [
+      "25°",
+      "65°",
+      "75°",
+      "155°"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 65° (Chủ đề: Góc và cặp góc).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Góc và cặp góc (Góc hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b14-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Góc và cặp góc",
+    "topic": "Hình học",
+    "skills": [
+      "Góc hình học",
+      "Angles",
+      "ANGLES-ANGLEPAIRS"
+    ],
+    "prompt": "[Cơ bản] Tia phân giác chia góc 80° thành hai góc, mỗi góc",
+    "options": [
+      "80°",
+      "20°",
+      "40°",
+      "160°"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 40° (Chủ đề: Góc và cặp góc).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Góc và cặp góc (Góc hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b14-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Góc và cặp góc",
+    "topic": "Hình học",
+    "skills": [
+      "Góc hình học",
+      "Angles",
+      "ANGLES-ANGLEPAIRS"
+    ],
+    "prompt": "[Trung bình] Hai đường thẳng cắt nhau tạo góc 35°. Góc đối đỉnh với nó là",
+    "options": [
+      "145°",
+      "70°",
+      "35°",
+      "55°"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 35° (Chủ đề: Góc và cặp góc).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Góc và cặp góc (Góc hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b14-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Góc và cặp góc",
+    "topic": "Hình học",
+    "skills": [
+      "Góc hình học",
+      "Angles",
+      "ANGLES-ANGLEPAIRS"
+    ],
+    "prompt": "[Trung bình] Ba góc của tam giác có hai góc 50° và 60°. Góc thứ ba là",
+    "options": [
+      "110°",
+      "250°",
+      "80°",
+      "70°"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 70° (Chủ đề: Góc và cặp góc).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Góc và cặp góc (Góc hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b14-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Góc và cặp góc",
+    "topic": "Hình học",
+    "skills": [
+      "Góc hình học",
+      "Angles",
+      "ANGLES-ANGLEPAIRS"
+    ],
+    "prompt": "[Trung bình] Hai đường thẳng song song bị cắt bởi một cát tuyến, một góc 120°. Góc so le trong với nó là",
+    "options": [
+      "30°",
+      "60°",
+      "120°",
+      "240°"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 120° (Chủ đề: Góc và cặp góc).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Góc và cặp góc (Góc hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b14-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Góc và cặp góc",
+    "topic": "Hình học",
+    "skills": [
+      "Góc hình học",
+      "Angles",
+      "ANGLES-ANGLEPAIRS"
+    ],
+    "prompt": "[Nâng cao] Hai góc kề bù có số đo tỉ lệ 2 : 7. Góc lớn là",
+    "options": [
+      "70°",
+      "140°",
+      "40°",
+      "126°"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 140° (Chủ đề: Góc và cặp góc).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Góc và cặp góc (Góc hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b14-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Góc và cặp góc",
+    "topic": "Hình học",
+    "skills": [
+      "Góc hình học",
+      "Angles",
+      "ANGLES-ANGLEPAIRS"
+    ],
+    "prompt": "[Nâng cao] Hai góc kề bù, góc này hơn góc kia 40°. Góc nhỏ là",
+    "options": [
+      "110°",
+      "140°",
+      "50°",
+      "70°"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 70° (Chủ đề: Góc và cặp góc).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Góc và cặp góc (Góc hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b14-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Góc và cặp góc",
+    "topic": "Hình học",
+    "skills": [
+      "Góc hình học",
+      "Angles",
+      "ANGLES-ANGLEPAIRS"
+    ],
+    "prompt": "[Nâng cao] Góc giữa kim giờ và kim phút lúc 3 giờ 30 phút là",
+    "options": [
+      "60°",
+      "90°",
+      "105°",
+      "75°"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 75° (Chủ đề: Góc và cặp góc).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Góc và cặp góc (Góc hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b15-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Diện tích",
+    "topic": "Hình học",
+    "skills": [
+      "Diện tích hình học",
+      "Area Triangle"
+    ],
+    "prompt": "[Cơ bản] Tam giác đáy 10 cm, cao 6 cm có diện tích",
+    "options": [
+      "60 cm²",
+      "16 cm²",
+      "36 cm²",
+      "30 cm²"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 30 cm² (Chủ đề: Diện tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Diện tích (Diện tích hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b15-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Diện tích",
+    "topic": "Hình học",
+    "skills": [
+      "Diện tích hình học",
+      "Area Rectangle"
+    ],
+    "prompt": "[Cơ bản] Hình chữ nhật 7 × 4 có diện tích",
+    "options": [
+      "28",
+      "22",
+      "14",
+      "11"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 28 (Chủ đề: Diện tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Diện tích (Diện tích hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b15-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Diện tích",
+    "topic": "Hình học",
+    "skills": [
+      "Diện tích hình học",
+      "Area Rectangle"
+    ],
+    "prompt": "[Cơ bản] Hình vuông cạnh 9 có diện tích",
+    "options": [
+      "81",
+      "18",
+      "72",
+      "36"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 81 (Chủ đề: Diện tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Diện tích (Diện tích hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b15-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Diện tích",
+    "topic": "Hình học",
+    "skills": [
+      "Diện tích hình học",
+      "Area Triangle"
+    ],
+    "prompt": "[Cơ bản] Tam giác vuông có hai cạnh góc vuông 3 và 8 có diện tích",
+    "options": [
+      "12",
+      "11",
+      "5,5",
+      "24"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 12 (Chủ đề: Diện tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Diện tích (Diện tích hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b15-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Diện tích",
+    "topic": "Hình học",
+    "skills": [
+      "Diện tích hình học",
+      "Area Trapezoid"
+    ],
+    "prompt": "[Trung bình] Hình thang đáy 8 và 12, cao 5 có diện tích",
+    "options": [
+      "480",
+      "25",
+      "100",
+      "50"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 50 (Chủ đề: Diện tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Diện tích (Diện tích hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b15-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Diện tích",
+    "topic": "Hình học",
+    "skills": [
+      "Diện tích hình học",
+      "Area Triangle"
+    ],
+    "prompt": "[Trung bình] Tam giác diện tích 24, đáy 8. Chiều cao là",
+    "options": [
+      "3",
+      "16",
+      "12",
+      "6"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 6 (Chủ đề: Diện tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Diện tích (Diện tích hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b15-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Diện tích",
+    "topic": "Hình học",
+    "skills": [
+      "Diện tích hình học",
+      "Area Trapezoid"
+    ],
+    "prompt": "[Trung bình] Hình thang diện tích 40, hai đáy 6 và 10. Chiều cao là",
+    "options": [
+      "4",
+      "2,5",
+      "5",
+      "10"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 5 (Chủ đề: Diện tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Diện tích (Diện tích hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b15-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Diện tích",
+    "topic": "Hình học",
+    "skills": [
+      "Diện tích hình học",
+      "Area Rectangle"
+    ],
+    "prompt": "[Nâng cao] Hình chữ nhật chu vi 36, dài gấp đôi rộng. Diện tích là",
+    "options": [
+      "162",
+      "36",
+      "144",
+      "72"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 72 (Chủ đề: Diện tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Diện tích (Diện tích hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b15-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Diện tích",
+    "topic": "Hình học",
+    "skills": [
+      "Diện tích hình học",
+      "Area Rectangle"
+    ],
+    "prompt": "[Nâng cao] Cạnh hình vuông tăng 10% thì diện tích tăng",
+    "options": [
+      "21%",
+      "10%",
+      "20%",
+      "100%"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 21% (Chủ đề: Diện tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Diện tích (Diện tích hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b15-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Diện tích",
+    "topic": "Hình học",
+    "skills": [
+      "Diện tích hình học",
+      "Area Rectangle"
+    ],
+    "prompt": "[Nâng cao] Sân 10 m × 8 m có lối đi rộng 1 m bao quanh phía ngoài. Diện tích lối đi là",
+    "options": [
+      "36 m²",
+      "40 m²",
+      "120 m²",
+      "19 m²"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 40 m² (Chủ đề: Diện tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Diện tích (Diện tích hình học).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b16-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Thể tích",
+    "topic": "Hình học",
+    "skills": [
+      "Thể tích",
+      "Volume Rectangular Prism"
+    ],
+    "prompt": "[Cơ bản] Hộp chữ nhật 3 × 4 × 5 có thể tích",
+    "options": [
+      "47",
+      "60",
+      "94",
+      "12"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 60 (Chủ đề: Thể tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thể tích (Thể tích).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b16-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Thể tích",
+    "topic": "Hình học",
+    "skills": [
+      "Thể tích",
+      "Volume Rectangular Prism"
+    ],
+    "prompt": "[Cơ bản] Hình lập phương cạnh 3 có thể tích",
+    "options": [
+      "27",
+      "54",
+      "18",
+      "9"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 27 (Chủ đề: Thể tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thể tích (Thể tích).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b16-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Thể tích",
+    "topic": "Hình học",
+    "skills": [
+      "Thể tích",
+      "Volume Rectangular Prism"
+    ],
+    "prompt": "[Cơ bản] Hộp chữ nhật đáy 20 cm², cao 6 cm có thể tích",
+    "options": [
+      "26 cm³",
+      "40 cm³",
+      "240 cm³",
+      "120 cm³"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 120 cm³ (Chủ đề: Thể tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thể tích (Thể tích).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b16-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Thể tích",
+    "topic": "Hình học",
+    "skills": [
+      "Thể tích",
+      "Volume Rectangular Prism"
+    ],
+    "prompt": "[Cơ bản] 1 lít bằng",
+    "options": [
+      "10000 cm³",
+      "100 cm³",
+      "10 cm³",
+      "1000 cm³"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 1000 cm³ (Chủ đề: Thể tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thể tích (Thể tích).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b16-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Thể tích",
+    "topic": "Hình học",
+    "skills": [
+      "Thể tích",
+      "Volume Cylinder"
+    ],
+    "prompt": "[Trung bình] Hình trụ bán kính 3, cao 10 (π ≈ 3,14) có thể tích",
+    "options": [
+      "94,2",
+      "188,4",
+      "282,6",
+      "942"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 282,6 (Chủ đề: Thể tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thể tích (Thể tích).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b16-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Thể tích",
+    "topic": "Hình học",
+    "skills": [
+      "Thể tích",
+      "Volume Rectangular Prism"
+    ],
+    "prompt": "[Trung bình] Hộp chữ nhật thể tích 72, dài 6, rộng 3. Chiều cao là",
+    "options": [
+      "63",
+      "8",
+      "12",
+      "4"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 4 (Chủ đề: Thể tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thể tích (Thể tích).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b16-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Thể tích",
+    "topic": "Hình học",
+    "skills": [
+      "Thể tích",
+      "Volume Cylinder"
+    ],
+    "prompt": "[Trung bình] Hình trụ diện tích đáy 50, cao 4 có thể tích",
+    "options": [
+      "54",
+      "200",
+      "400",
+      "100"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 200 (Chủ đề: Thể tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thể tích (Thể tích).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b16-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Thể tích",
+    "topic": "Hình học",
+    "skills": [
+      "Thể tích",
+      "Volume Cylinder"
+    ],
+    "prompt": "[Nâng cao] Tăng bán kính hình trụ gấp đôi, giữ chiều cao, thể tích tăng",
+    "options": [
+      "6 lần",
+      "2 lần",
+      "4 lần",
+      "8 lần"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 4 lần (Chủ đề: Thể tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thể tích (Thể tích).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b16-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Thể tích",
+    "topic": "Hình học",
+    "skills": [
+      "Thể tích",
+      "Volume Rectangular Prism"
+    ],
+    "prompt": "[Nâng cao] Bể 2 m × 1,5 m × 1 m chứa nước đến 80% chiều cao. Lượng nước là",
+    "options": [
+      "240 lít",
+      "3600 lít",
+      "2400 lít",
+      "3000 lít"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 2400 lít (Chủ đề: Thể tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thể tích (Thể tích).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b16-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Thể tích",
+    "topic": "Hình học",
+    "skills": [
+      "Thể tích",
+      "Volume Rectangular Prism"
+    ],
+    "prompt": "[Nâng cao] Cạnh hình lập phương gấp 3 thì thể tích gấp",
+    "options": [
+      "9 lần",
+      "3 lần",
+      "27 lần",
+      "6 lần"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 27 lần (Chủ đề: Thể tích).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thể tích (Thể tích).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b17-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Mặt phẳng tọa độ",
+    "topic": "Hàm số",
+    "skills": [
+      "Đồ thị tọa độ",
+      "FIRST-QUAD-GRAPHING"
+    ],
+    "prompt": "[Cơ bản] Điểm A(2; 5) có hoành độ là",
+    "options": [
+      "2",
+      "−2",
+      "5",
+      "7"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 2 (Chủ đề: Mặt phẳng tọa độ).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Mặt phẳng tọa độ (Đồ thị tọa độ).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b17-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Mặt phẳng tọa độ",
+    "topic": "Hàm số",
+    "skills": [
+      "Đồ thị tọa độ",
+      "FIRST-QUAD-GRAPHING"
+    ],
+    "prompt": "[Cơ bản] Gốc tọa độ là điểm",
+    "options": [
+      "(1; 0)",
+      "(0; 1)",
+      "(0; 0)",
+      "(1; 1)"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. (0; 0) (Chủ đề: Mặt phẳng tọa độ).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Mặt phẳng tọa độ (Đồ thị tọa độ).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b17-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Mặt phẳng tọa độ",
+    "topic": "Hàm số",
+    "skills": [
+      "Đồ thị tọa độ",
+      "FIRST-QUAD-GRAPHING"
+    ],
+    "prompt": "[Cơ bản] Điểm B(−3; 4) thuộc góc phần tư thứ",
+    "options": [
+      "III",
+      "II",
+      "IV",
+      "I"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. II (Chủ đề: Mặt phẳng tọa độ).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Mặt phẳng tọa độ (Đồ thị tọa độ).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b17-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Mặt phẳng tọa độ",
+    "topic": "Hàm số",
+    "skills": [
+      "Đồ thị tọa độ",
+      "FIRST-QUAD-GRAPHING"
+    ],
+    "prompt": "[Cơ bản] Điểm nằm trên trục Oy là",
+    "options": [
+      "(−5; 1)",
+      "(5; 5)",
+      "(5; 0)",
+      "(0; 5)"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. (0; 5) (Chủ đề: Mặt phẳng tọa độ).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Mặt phẳng tọa độ (Đồ thị tọa độ).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b17-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Mặt phẳng tọa độ",
+    "topic": "Hàm số",
+    "skills": [
+      "Đồ thị tọa độ",
+      "FIRST-QUAD-GRAPHING"
+    ],
+    "prompt": "[Trung bình] Điểm nào thuộc đồ thị y = 3x − 1?",
+    "options": [
+      "(0; 1)",
+      "(1; 3)",
+      "(5; 2)",
+      "(2; 5)"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. (2; 5) (Chủ đề: Mặt phẳng tọa độ).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Mặt phẳng tọa độ (Đồ thị tọa độ).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b17-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Mặt phẳng tọa độ",
+    "topic": "Hàm số",
+    "skills": [
+      "Đồ thị tọa độ",
+      "FIRST-QUAD-GRAPHING"
+    ],
+    "prompt": "[Trung bình] Điểm đối xứng với (2; −3) qua trục Ox là",
+    "options": [
+      "(−3; 2)",
+      "(−2; 3)",
+      "(2; 3)",
+      "(−2; −3)"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. (2; 3) (Chủ đề: Mặt phẳng tọa độ).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Mặt phẳng tọa độ (Đồ thị tọa độ).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b17-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Mặt phẳng tọa độ",
+    "topic": "Hàm số",
+    "skills": [
+      "Đồ thị tọa độ",
+      "FIRST-QUAD-GRAPHING"
+    ],
+    "prompt": "[Trung bình] Khoảng cách giữa (1; 2) và (7; 2) là",
+    "options": [
+      "4",
+      "2",
+      "8",
+      "6"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 6 (Chủ đề: Mặt phẳng tọa độ).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Mặt phẳng tọa độ (Đồ thị tọa độ).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b17-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Mặt phẳng tọa độ",
+    "topic": "Hàm số",
+    "skills": [
+      "Đồ thị tọa độ",
+      "FIRST-QUAD-GRAPHING"
+    ],
+    "prompt": "[Nâng cao] Tam giác O(0;0), A(4;0), B(0;3) có diện tích",
+    "options": [
+      "7",
+      "6",
+      "5",
+      "12"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 6 (Chủ đề: Mặt phẳng tọa độ).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Mặt phẳng tọa độ (Đồ thị tọa độ).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b17-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Mặt phẳng tọa độ",
+    "topic": "Hàm số",
+    "skills": [
+      "Đồ thị tọa độ",
+      "FIRST-QUAD-GRAPHING"
+    ],
+    "prompt": "[Nâng cao] Trung điểm của đoạn nối (2; 4) và (8; 10) là",
+    "options": [
+      "(6; 6)",
+      "(10; 14)",
+      "(5; 7)",
+      "(3; 3)"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. (5; 7) (Chủ đề: Mặt phẳng tọa độ).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Mặt phẳng tọa độ (Đồ thị tọa độ).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b17-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Mặt phẳng tọa độ",
+    "topic": "Hàm số",
+    "skills": [
+      "Đồ thị tọa độ",
+      "FIRST-QUAD-GRAPHING"
+    ],
+    "prompt": "[Nâng cao] Hình chữ nhật có ba đỉnh (1; 1), (5; 1), (5; 4). Đỉnh còn lại là",
+    "options": [
+      "(4; 1)",
+      "(1; 4)",
+      "(4; 4)",
+      "(1; 5)"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. (1; 4) (Chủ đề: Mặt phẳng tọa độ).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Mặt phẳng tọa độ (Đồ thị tọa độ).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b18-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Hệ số góc và giao điểm với trục",
+    "topic": "Hàm số",
+    "skills": [
+      "Hàm số bậc nhất",
+      "Slope Intercept and Linear Functions"
+    ],
+    "prompt": "[Cơ bản] Hệ số góc của y = −2x + 7 là",
+    "options": [
+      "7",
+      "−7",
+      "2",
+      "−2"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. −2 (Chủ đề: Hệ số góc và giao điểm với trục).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Hệ số góc và giao điểm với trục (Hàm số bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b18-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Hệ số góc và giao điểm với trục",
+    "topic": "Hàm số",
+    "skills": [
+      "Hàm số bậc nhất",
+      "Slope Intercept and Linear Functions"
+    ],
+    "prompt": "[Cơ bản] Hệ số góc của y = 5x là",
+    "options": [
+      "5",
+      "1",
+      "0",
+      "x"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 5 (Chủ đề: Hệ số góc và giao điểm với trục).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Hệ số góc và giao điểm với trục (Hàm số bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b18-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Hệ số góc và giao điểm với trục",
+    "topic": "Hàm số",
+    "skills": [
+      "Hàm số bậc nhất",
+      "Finding X/Y Intercepts",
+      "Slope Intercept"
+    ],
+    "prompt": "[Cơ bản] Đồ thị y = x + 4 cắt trục Oy tại",
+    "options": [
+      "(0; −4)",
+      "(0; 4)",
+      "(0; 1)",
+      "(4; 0)"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. (0; 4) (Chủ đề: Hệ số góc và giao điểm với trục).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Hệ số góc và giao điểm với trục (Hàm số bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b18-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Hệ số góc và giao điểm với trục",
+    "topic": "Hàm số",
+    "skills": [
+      "Hàm số bậc nhất",
+      "Slope Intercept and Linear Functions"
+    ],
+    "prompt": "[Cơ bản] Đồ thị y = 3x đi qua điểm",
+    "options": [
+      "(0; 3)",
+      "(6; 2)",
+      "(3; 1)",
+      "(2; 6)"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. (2; 6) (Chủ đề: Hệ số góc và giao điểm với trục).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Hệ số góc và giao điểm với trục (Hàm số bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b18-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Hệ số góc và giao điểm với trục",
+    "topic": "Hàm số",
+    "skills": [
+      "Hàm số bậc nhất",
+      "Finding X/Y Intercepts",
+      "Slope Intercept"
+    ],
+    "prompt": "[Trung bình] Đồ thị y = 2x − 6 cắt trục Ox tại",
+    "options": [
+      "(6; 0)",
+      "(3; 0)",
+      "(−3; 0)",
+      "(0; −6)"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. (3; 0) (Chủ đề: Hệ số góc và giao điểm với trục).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Hệ số góc và giao điểm với trục (Hàm số bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b18-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Hệ số góc và giao điểm với trục",
+    "topic": "Hàm số",
+    "skills": [
+      "Hàm số bậc nhất",
+      "Slope Intercept and Linear Functions"
+    ],
+    "prompt": "[Trung bình] Đường thẳng qua (0; 1) và (2; 7) có hệ số góc",
+    "options": [
+      "6",
+      "4",
+      "3",
+      "1/3"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 3 (Chủ đề: Hệ số góc và giao điểm với trục).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Hệ số góc và giao điểm với trục (Hàm số bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b18-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Hệ số góc và giao điểm với trục",
+    "topic": "Hàm số",
+    "skills": [
+      "Hàm số bậc nhất",
+      "Slope Intercept and Linear Functions"
+    ],
+    "prompt": "[Trung bình] Đường thẳng song song với y = 4x − 1 là",
+    "options": [
+      "y = x − 1",
+      "y = −4x − 1",
+      "y = −x/4",
+      "y = 4x + 3"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. y = 4x + 3 (Chủ đề: Hệ số góc và giao điểm với trục).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Hệ số góc và giao điểm với trục (Hàm số bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b18-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Hệ số góc và giao điểm với trục",
+    "topic": "Hàm số",
+    "skills": [
+      "Hàm số bậc nhất",
+      "Slope Intercept and Linear Functions"
+    ],
+    "prompt": "[Nâng cao] Đường thẳng qua (1; 2) và (3; 8) có phương trình",
+    "options": [
+      "y = x + 1",
+      "y = 3x + 2",
+      "y = 2x",
+      "y = 3x − 1"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. y = 3x − 1 (Chủ đề: Hệ số góc và giao điểm với trục).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Hệ số góc và giao điểm với trục (Hàm số bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b18-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Hệ số góc và giao điểm với trục",
+    "topic": "Hàm số",
+    "skills": [
+      "Hàm số bậc nhất",
+      "Slope Intercept and Linear Functions"
+    ],
+    "prompt": "[Nâng cao] Đường thẳng y = ax + 2 đi qua (3; −4). Giá trị a là",
+    "options": [
+      "2",
+      "−1/2",
+      "−6",
+      "−2"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. −2 (Chủ đề: Hệ số góc và giao điểm với trục).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Hệ số góc và giao điểm với trục (Hàm số bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b18-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Hệ số góc và giao điểm với trục",
+    "topic": "Hàm số",
+    "skills": [
+      "Hàm số bậc nhất",
+      "Finding X/Y Intercepts",
+      "Slope Intercept"
+    ],
+    "prompt": "[Nâng cao] Tam giác tạo bởi y = −2x + 6 và hai trục có diện tích",
+    "options": [
+      "9",
+      "6",
+      "12",
+      "18"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 9 (Chủ đề: Hệ số góc và giao điểm với trục).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Hệ số góc và giao điểm với trục (Hàm số bậc nhất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b19-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Xác suất",
+    "topic": "Xác suất",
+    "skills": [
+      "Xác suất",
+      "Probability of a Single Event"
+    ],
+    "prompt": "[Cơ bản] Gieo một xúc xắc, xác suất ra số chẵn là",
+    "options": [
+      "1/6",
+      "2/3",
+      "1/3",
+      "1/2"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 1/2 (Chủ đề: Xác suất).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Xác suất (Xác suất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b19-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Xác suất",
+    "topic": "Xác suất",
+    "skills": [
+      "Xác suất",
+      "Probability of a Single Event"
+    ],
+    "prompt": "[Cơ bản] Xác suất của biến cố chắc chắn là",
+    "options": [
+      "0",
+      "100",
+      "1/2",
+      "1"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 1 (Chủ đề: Xác suất).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Xác suất (Xác suất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b19-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Xác suất",
+    "topic": "Xác suất",
+    "skills": [
+      "Xác suất",
+      "Probability of a Single Event"
+    ],
+    "prompt": "[Cơ bản] Gieo một xúc xắc, xác suất ra mặt 7 chấm là",
+    "options": [
+      "1/6",
+      "0",
+      "1/7",
+      "1"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 0 (Chủ đề: Xác suất).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Xác suất (Xác suất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b19-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Xác suất",
+    "topic": "Xác suất",
+    "skills": [
+      "Xác suất",
+      "Probability of a Single Event"
+    ],
+    "prompt": "[Cơ bản] Gieo một xúc xắc, xác suất ra số nguyên tố là",
+    "options": [
+      "1/3",
+      "1/6",
+      "1/2",
+      "2/3"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 1/2 (Chủ đề: Xác suất).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Xác suất (Xác suất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b19-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Xác suất",
+    "topic": "Xác suất",
+    "skills": [
+      "Xác suất",
+      "Probability of a Single Event"
+    ],
+    "prompt": "[Trung bình] Túi có 3 bi đỏ, 5 bi xanh. Xác suất lấy được bi đỏ là",
+    "options": [
+      "3/8",
+      "1/3",
+      "5/8",
+      "3/5"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 3/8 (Chủ đề: Xác suất).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Xác suất (Xác suất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b19-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Xác suất",
+    "topic": "Xác suất",
+    "skills": [
+      "Xác suất",
+      "Probability of a Single Event"
+    ],
+    "prompt": "[Trung bình] Chọn một số từ 1 đến 20, xác suất chia hết cho 4 là",
+    "options": [
+      "1/20",
+      "1/4",
+      "1/5",
+      "4/5"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 1/4 (Chủ đề: Xác suất).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Xác suất (Xác suất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b19-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Xác suất",
+    "topic": "Xác suất",
+    "skills": [
+      "Xác suất",
+      "Probability of a Single Event"
+    ],
+    "prompt": "[Trung bình] Túi có 4 bi đỏ, 6 bi vàng. Xác suất không lấy phải bi đỏ là",
+    "options": [
+      "3/5",
+      "2/5",
+      "2/3",
+      "1/6"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 3/5 (Chủ đề: Xác suất).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Xác suất (Xác suất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b19-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Xác suất",
+    "topic": "Xác suất",
+    "skills": [
+      "Xác suất",
+      "Probability of Two Distinct Events"
+    ],
+    "prompt": "[Nâng cao] Tung hai đồng xu, xác suất có ít nhất một mặt ngửa là",
+    "options": [
+      "1/2",
+      "2/3",
+      "1/4",
+      "3/4"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 3/4 (Chủ đề: Xác suất).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Xác suất (Xác suất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b19-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Xác suất",
+    "topic": "Xác suất",
+    "skills": [
+      "Xác suất",
+      "Probability of Two Distinct Events"
+    ],
+    "prompt": "[Nâng cao] Gieo hai xúc xắc, xác suất tổng bằng 7 là",
+    "options": [
+      "7/36",
+      "1/7",
+      "1/12",
+      "1/6"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 1/6 (Chủ đề: Xác suất).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Xác suất (Xác suất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b19-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Xác suất",
+    "topic": "Xác suất",
+    "skills": [
+      "Xác suất",
+      "Probability of Two Distinct Events"
+    ],
+    "prompt": "[Nâng cao] Túi có 2 bi đỏ, 2 bi xanh. Lấy cùng lúc 2 bi, xác suất cùng màu là",
+    "options": [
+      "1/3",
+      "2/3",
+      "1/2",
+      "1/4"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 1/3 (Chủ đề: Xác suất).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Xác suất (Xác suất).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b20-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Thống kê",
+    "topic": "Xác suất",
+    "skills": [
+      "Thống kê",
+      "Statistics"
+    ],
+    "prompt": "[Cơ bản] Trung bình cộng của 4, 6, 8, 10 là",
+    "options": [
+      "8",
+      "28",
+      "7",
+      "6"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 7 (Chủ đề: Thống kê).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thống kê (Thống kê).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b20-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Thống kê",
+    "topic": "Xác suất",
+    "skills": [
+      "Thống kê",
+      "Statistics"
+    ],
+    "prompt": "[Cơ bản] Mốt của 2, 3, 3, 5, 7 là",
+    "options": [
+      "7",
+      "4",
+      "5",
+      "3"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 3 (Chủ đề: Thống kê).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thống kê (Thống kê).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b20-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Thống kê",
+    "topic": "Xác suất",
+    "skills": [
+      "Thống kê",
+      "Statistics"
+    ],
+    "prompt": "[Cơ bản] Trung bình cộng của 5 và 15 là",
+    "options": [
+      "20",
+      "7,5",
+      "5",
+      "10"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 10 (Chủ đề: Thống kê).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thống kê (Thống kê).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b20-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Thống kê",
+    "topic": "Xác suất",
+    "skills": [
+      "Thống kê",
+      "Statistics"
+    ],
+    "prompt": "[Cơ bản] Khoảng biến thiên của 4, 9, 1, 12 là",
+    "options": [
+      "11",
+      "12",
+      "8",
+      "13"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 11 (Chủ đề: Thống kê).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thống kê (Thống kê).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b20-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Thống kê",
+    "topic": "Xác suất",
+    "skills": [
+      "Thống kê",
+      "Statistics"
+    ],
+    "prompt": "[Trung bình] Trung vị của 9, 2, 7, 4, 5 là",
+    "options": [
+      "5",
+      "4",
+      "7",
+      "5,4"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 5 (Chủ đề: Thống kê).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thống kê (Thống kê).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b20-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Thống kê",
+    "topic": "Xác suất",
+    "skills": [
+      "Thống kê",
+      "Statistics"
+    ],
+    "prompt": "[Trung bình] Trung vị của 3, 8, 10, 15 là",
+    "options": [
+      "8",
+      "36",
+      "10",
+      "9"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 9 (Chủ đề: Thống kê).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thống kê (Thống kê).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b20-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Thống kê",
+    "topic": "Xác suất",
+    "skills": [
+      "Thống kê",
+      "Statistics"
+    ],
+    "prompt": "[Trung bình] Biểu đồ nào phù hợp để thể hiện tỉ lệ phần trăm trong tổng thể?",
+    "options": [
+      "Trục số",
+      "Biểu đồ đoạn thẳng",
+      "Biểu đồ hình quạt tròn",
+      "Bảng danh sách tên"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. Biểu đồ hình quạt tròn (Chủ đề: Thống kê).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thống kê (Thống kê).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b20-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Thống kê",
+    "topic": "Xác suất",
+    "skills": [
+      "Thống kê",
+      "Statistics"
+    ],
+    "prompt": "[Nâng cao] Trung bình 4 bài là 7. Bài thứ 5 cần mấy điểm để trung bình là 7,4?",
+    "options": [
+      "10",
+      "7,4",
+      "8",
+      "9"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 9 (Chủ đề: Thống kê).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thống kê (Thống kê).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b20-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Thống kê",
+    "topic": "Xác suất",
+    "skills": [
+      "Thống kê",
+      "Statistics"
+    ],
+    "prompt": "[Nâng cao] Trung bình 5 số là 12. Bỏ một số thì trung bình còn 11. Số bị bỏ là",
+    "options": [
+      "12",
+      "13",
+      "1",
+      "16"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 16 (Chủ đề: Thống kê).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thống kê (Thống kê).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b20-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Thống kê",
+    "topic": "Xác suất",
+    "skills": [
+      "Thống kê",
+      "Statistics"
+    ],
+    "prompt": "[Nâng cao] 10 bạn trung bình 7 điểm, 15 bạn trung bình 8 điểm. Trung bình cả nhóm là",
+    "options": [
+      "15",
+      "7,6",
+      "7,5",
+      "7,4"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 7,6 (Chủ đề: Thống kê).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Thống kê (Thống kê).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b21-q01",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Tập hợp",
+    "topic": "Xác suất",
+    "skills": [
+      "Biểu đồ Venn",
+      "Tập hợp",
+      "Venn Diagram",
+      "Sets"
+    ],
+    "prompt": "[Cơ bản] A = {1; 2; 3}, B = {2; 3; 4}. A ∩ B là",
+    "options": [
+      "∅",
+      "{1; 4}",
+      "{2; 3}",
+      "{1; 2; 3; 4}"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. {2; 3} (Chủ đề: Tập hợp).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tập hợp (Biểu đồ Venn).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b21-q02",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Tập hợp",
+    "topic": "Xác suất",
+    "skills": [
+      "Biểu đồ Venn",
+      "Tập hợp",
+      "Venn Diagram",
+      "Sets"
+    ],
+    "prompt": "[Cơ bản] Phần tử nào thuộc {2; 4; 6}?",
+    "options": [
+      "4",
+      "8",
+      "5",
+      "3"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 4 (Chủ đề: Tập hợp).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tập hợp (Biểu đồ Venn).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b21-q03",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Tập hợp",
+    "topic": "Xác suất",
+    "skills": [
+      "Biểu đồ Venn",
+      "Tập hợp",
+      "Venn Diagram",
+      "Sets"
+    ],
+    "prompt": "[Cơ bản] Tập rỗng có số phần tử là",
+    "options": [
+      "vô số",
+      "1",
+      "0",
+      "2"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 0 (Chủ đề: Tập hợp).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tập hợp (Biểu đồ Venn).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b21-q04",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Cơ bản",
+    "lesson": "Tập hợp",
+    "topic": "Xác suất",
+    "skills": [
+      "Biểu đồ Venn",
+      "Tập hợp",
+      "Venn Diagram",
+      "Sets"
+    ],
+    "prompt": "[Cơ bản] A = {1; 2}, B = {2; 3}. A ∪ B là",
+    "options": [
+      "{1; 2; 2; 3; 4}",
+      "{2}",
+      "{1; 3}",
+      "{1; 2; 3}"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. {1; 2; 3} (Chủ đề: Tập hợp).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tập hợp (Biểu đồ Venn).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b21-q05",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Tập hợp",
+    "topic": "Xác suất",
+    "skills": [
+      "Biểu đồ Venn",
+      "Tập hợp",
+      "Venn Diagram",
+      "Sets"
+    ],
+    "prompt": "[Trung bình] Tập {x ∈ ℤ : −2 < x ≤ 3} có mấy phần tử?",
+    "options": [
+      "5",
+      "6",
+      "3",
+      "4"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 5 (Chủ đề: Tập hợp).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tập hợp (Biểu đồ Venn).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b21-q06",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Tập hợp",
+    "topic": "Xác suất",
+    "skills": [
+      "Biểu đồ Venn",
+      "Tập hợp",
+      "Venn Diagram",
+      "Sets"
+    ],
+    "prompt": "[Trung bình] A = {1; 2; 3; 4}, B = {2; 4}. A \\ B là",
+    "options": [
+      "{2; 4}",
+      "∅",
+      "{1; 3}",
+      "{1; 2; 3; 4}"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. {1; 3} (Chủ đề: Tập hợp).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tập hợp (Biểu đồ Venn).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b21-q07",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Trung bình",
+    "lesson": "Tập hợp",
+    "topic": "Xác suất",
+    "skills": [
+      "Biểu đồ Venn",
+      "Tập hợp",
+      "Venn Diagram",
+      "Sets"
+    ],
+    "prompt": "[Trung bình] Số tập con của {a; b; c} là",
+    "options": [
+      "7",
+      "3",
+      "6",
+      "8"
+    ],
+    "correct_index": 3,
+    "explanation": "Đáp án đúng là D. 8 (Chủ đề: Tập hợp).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tập hợp (Biểu đồ Venn).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b21-q08",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Tập hợp",
+    "topic": "Xác suất",
+    "skills": [
+      "Biểu đồ Venn",
+      "Tập hợp",
+      "Venn Diagram",
+      "Sets"
+    ],
+    "prompt": "[Nâng cao] Lớp 30 bạn: 18 thích bóng đá, 15 thích cầu lông, 7 thích cả hai. Bao nhiêu bạn không thích môn nào?",
+    "options": [
+      "0",
+      "4",
+      "3",
+      "11"
+    ],
+    "correct_index": 1,
+    "explanation": "Đáp án đúng là B. 4 (Chủ đề: Tập hợp).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tập hợp (Biểu đồ Venn).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b21-q09",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Tập hợp",
+    "topic": "Xác suất",
+    "skills": [
+      "Biểu đồ Venn",
+      "Tập hợp",
+      "Venn Diagram",
+      "Sets"
+    ],
+    "prompt": "[Nâng cao] |A| = 12, |B| = 9, |A ∩ B| = 4. |A ∪ B| là",
+    "options": [
+      "17",
+      "25",
+      "21",
+      "13"
+    ],
+    "correct_index": 0,
+    "explanation": "Đáp án đúng là A. 17 (Chủ đề: Tập hợp).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tập hợp (Biểu đồ Venn).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "ds7-b21-q10",
+    "source": "ngan_hang_dai_so_7",
+    "level": "Nâng cao",
+    "lesson": "Tập hợp",
+    "topic": "Xác suất",
+    "skills": [
+      "Biểu đồ Venn",
+      "Tập hợp",
+      "Venn Diagram",
+      "Sets"
+    ],
+    "prompt": "[Nâng cao] Từ 1 đến 100 có bao nhiêu số chia hết cho 2 hoặc 5?",
+    "options": [
+      "40",
+      "70",
+      "60",
+      "50"
+    ],
+    "correct_index": 2,
+    "explanation": "Đáp án đúng là C. 60 (Chủ đề: Tập hợp).",
+    "hints": [
+      "Bước 1: Xác định dạng bài thuộc Tập hợp (Biểu đồ Venn).",
+      "Bước 2: Thực hiện phép tính/biến đổi cẩn thận theo quy tắc và đối chiếu 4 lựa chọn."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q01",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần I. Đại số và Giải phương trình",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình bậc nhất",
+      "Equation Solving Two or Fewer Steps"
+    ],
+    "prompt": "Giải phương trình 3x + 5 = 20.",
+    "options": [
+      "x = 25/3",
+      "x = 5",
+      "x = 15",
+      "x = 8"
+    ],
+    "correct_index": 1,
+    "explanation": "3x = 15 nên x = 5.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Phương trình bậc nhất (Equation Solving Two or Fewer Steps).",
+      "Bước 2: Gợi ý trọng tâm — 3x = 15 nên x = 5."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q02",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần I. Đại số và Giải phương trình",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình bậc nhất",
+      "Equation Solving Two or Fewer Steps"
+    ],
+    "prompt": "Giải phương trình x/4 − 2 = 3.",
+    "options": [
+      "x = 4",
+      "x = 5/4",
+      "x = 14",
+      "x = 20"
+    ],
+    "correct_index": 3,
+    "explanation": "x/4 = 5 nên x = 20.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Phương trình bậc nhất (Equation Solving Two or Fewer Steps).",
+      "Bước 2: Gợi ý trọng tâm — x/4 = 5 nên x = 20."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q03",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần I. Đại số và Giải phương trình",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình nhiều bước",
+      "Equation Solving More Than Two Steps"
+    ],
+    "prompt": "Giải phương trình 5x − 7 = 2x + 11.",
+    "options": [
+      "x = 6",
+      "x = 4/3",
+      "x = 18",
+      "x = 4/7"
+    ],
+    "correct_index": 0,
+    "explanation": "3x = 18 nên x = 6.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Phương trình nhiều bước (Equation Solving More Than Two Steps).",
+      "Bước 2: Gợi ý trọng tâm — 3x = 18 nên x = 6."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q04",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần I. Đại số và Giải phương trình",
+    "topic": "Đại số",
+    "skills": [
+      "Phương trình nhiều bước",
+      "Equation Solving More Than Two Steps"
+    ],
+    "prompt": "Giải phương trình 2(x − 3) + 4 = 3x − 5.",
+    "options": [
+      "x = −3",
+      "x = 5",
+      "x = 3",
+      "x = 7"
+    ],
+    "correct_index": 2,
+    "explanation": "2x − 2 = 3x − 5 nên x = 3.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Phương trình nhiều bước (Equation Solving More Than Two Steps).",
+      "Bước 2: Gợi ý trọng tâm — 2x − 2 = 3x − 5 nên x = 3."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q05",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần I. Đại số và Giải phương trình",
+    "topic": "Đại số",
+    "skills": [
+      "Biểu thức đại số",
+      "Write expression"
+    ],
+    "prompt": "Biểu thức nào biểu diễn “ba lần số n, rồi bớt đi 7”?",
+    "options": [
+      "3(n − 7)",
+      "7 − 3n",
+      "3n + 7",
+      "3n − 7"
+    ],
+    "correct_index": 3,
+    "explanation": "Ba lần n là 3n, bớt 7 được 3n − 7.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Biểu thức đại số (Write expression).",
+      "Bước 2: Gợi ý trọng tâm — Ba lần n là 3n, bớt 7 được 3n − 7."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q06",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần I. Đại số và Giải phương trình",
+    "topic": "Đại số",
+    "skills": [
+      "Biểu thức đại số",
+      "Write expression"
+    ],
+    "prompt": "Mỗi quyển vở giá x đồng, mỗi cái bút giá 5 000 đồng. Số tiền mua 4 quyển vở và 1 cái bút là:",
+    "options": [
+      "4x + 5000",
+      "x + 20000",
+      "4(x + 5000)",
+      "5000x + 4"
+    ],
+    "correct_index": 0,
+    "explanation": "Tiền vở là 4x, cộng thêm 5 000.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Biểu thức đại số (Write expression).",
+      "Bước 2: Gợi ý trọng tâm — Tiền vở là 4x, cộng thêm 5 000."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q07",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần I. Đại số và Giải phương trình",
+    "topic": "Đại số",
+    "skills": [
+      "Thu gọn biểu thức đại số",
+      "Distributive Property"
+    ],
+    "prompt": "Khai triển 4(2x − 5).",
+    "options": [
+      "8x − 5",
+      "6x − 9",
+      "8x − 20",
+      "8x + 20"
+    ],
+    "correct_index": 2,
+    "explanation": "4 . 2x − 4 . 5 = 8x − 20.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Thu gọn biểu thức đại số (Distributive Property).",
+      "Bước 2: Gợi ý trọng tâm — 4 . 2x − 4 . 5 = 8x − 20."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q08",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần I. Đại số và Giải phương trình",
+    "topic": "Đại số",
+    "skills": [
+      "Thu gọn biểu thức đại số",
+      "Distributive Property"
+    ],
+    "prompt": "Khai triển −3(x − 6).",
+    "options": [
+      "−3x − 18",
+      "−3x + 18",
+      "3x − 18",
+      "−3x − 6"
+    ],
+    "correct_index": 1,
+    "explanation": "(−3) . x + (−3) . (−6) = −3x + 18.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Thu gọn biểu thức đại số (Distributive Property).",
+      "Bước 2: Gợi ý trọng tâm — (−3) . x + (−3) . (−6) = −3x + 18."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q09",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần I. Đại số và Giải phương trình",
+    "topic": "Đại số",
+    "skills": [
+      "Thu gọn biểu thức đại số",
+      "Combining Like Terms"
+    ],
+    "prompt": "Rút gọn 7a + 3b − 2a + 5b.",
+    "options": [
+      "5a + 8b",
+      "9a + 8b",
+      "5a − 2b",
+      "13ab"
+    ],
+    "correct_index": 0,
+    "explanation": "(7a − 2a) + (3b + 5b).",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Thu gọn biểu thức đại số (Combining Like Terms).",
+      "Bước 2: Gợi ý trọng tâm — (7a − 2a) + (3b + 5b)."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q10",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần I. Đại số và Giải phương trình",
+    "topic": "Đại số",
+    "skills": [
+      "Thu gọn biểu thức đại số",
+      "Combining Like Terms"
+    ],
+    "prompt": "Rút gọn 6x − 4 − 9x + 10.",
+    "options": [
+      "3x + 6",
+      "−3x − 14",
+      "−3x + 6",
+      "15x + 6"
+    ],
+    "correct_index": 2,
+    "explanation": "6x − 9x = −3x và −4 + 10 = 6.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Thu gọn biểu thức đại số (Combining Like Terms).",
+      "Bước 2: Gợi ý trọng tâm — 6x − 9x = −3x và −4 + 10 = 6."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q11",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần I. Đại số và Giải phương trình",
+    "topic": "Đại số",
+    "skills": [
+      "Quy luật dãy số",
+      "PATTERNS-ONE-STEP"
+    ],
+    "prompt": "Số tiếp theo của dãy 4, 11, 18, 25, ... là:",
+    "options": [
+      "31",
+      "32",
+      "33",
+      "29"
+    ],
+    "correct_index": 1,
+    "explanation": "Mỗi số hơn số trước 7.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Quy luật dãy số (PATTERNS-ONE-STEP).",
+      "Bước 2: Gợi ý trọng tâm — Mỗi số hơn số trước 7."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q12",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần I. Đại số và Giải phương trình",
+    "topic": "Đại số",
+    "skills": [
+      "Quy luật dãy số",
+      "PATTERNS-ONE-STEP"
+    ],
+    "prompt": "Số tiếp theo của dãy 2, 6, 18, 54, ... là:",
+    "options": [
+      "108",
+      "72",
+      "216",
+      "162"
+    ],
+    "correct_index": 3,
+    "explanation": "Mỗi số gấp 3 lần số trước.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Quy luật dãy số (PATTERNS-ONE-STEP).",
+      "Bước 2: Gợi ý trọng tâm — Mỗi số gấp 3 lần số trước."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q13",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần I. Đại số và Giải phương trình",
+    "topic": "Đại số",
+    "skills": [
+      "Quy luật dãy số",
+      "PATTERN-MATCHING-SOLVING"
+    ],
+    "prompt": "Bảng giá trị: x = 1, 2, 3, 4 tương ứng y = 5, 8, 11, 14. Quy tắc đúng là:",
+    "options": [
+      "y = x + 4",
+      "y = 3x + 2",
+      "y = 5x",
+      "y = 2x + 3"
+    ],
+    "correct_index": 1,
+    "explanation": "y tăng 3 đơn vị, và x = 1 cho y = 5.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Quy luật dãy số (PATTERN-MATCHING-SOLVING).",
+      "Bước 2: Gợi ý trọng tâm — y tăng 3 đơn vị, và x = 1 cho y = 5."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q14",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần I. Đại số và Giải phương trình",
+    "topic": "Đại số",
+    "skills": [
+      "Quy luật dãy số",
+      "PATTERN-MATCHING-SOLVING"
+    ],
+    "prompt": "Xếp que diêm: hình 1 cần 4 que, hình 2 cần 7 que, hình 3 cần 10 que. Hình 10 cần bao nhiêu que?",
+    "options": [
+      "40",
+      "34",
+      "28",
+      "31"
+    ],
+    "correct_index": 3,
+    "explanation": "Số que là 3n + 1, với n = 10 được 31.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Quy luật dãy số (PATTERN-MATCHING-SOLVING).",
+      "Bước 2: Gợi ý trọng tâm — Số que là 3n + 1, với n = 10 được 31."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q15",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần II. Số học, Số nguyên và Chia hết",
+    "topic": "Số học",
+    "skills": [
+      "Số nguyên",
+      "Addition and Subtraction Integers"
+    ],
+    "prompt": "Tính (−15) + 8 − (−4).",
+    "options": [
+      "−3",
+      "−11",
+      "−19",
+      "3"
+    ],
+    "correct_index": 0,
+    "explanation": "(−15) + 8 + 4 = −3.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Số nguyên (Addition and Subtraction Integers).",
+      "Bước 2: Gợi ý trọng tâm — (−15) + 8 + 4 = −3."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q16",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần II. Số học, Số nguyên và Chia hết",
+    "topic": "Số học",
+    "skills": [
+      "Số nguyên",
+      "Addition and Subtraction Integers"
+    ],
+    "prompt": "Nhiệt độ buổi sáng là −3°C, đến trưa tăng 11°C. Nhiệt độ buổi trưa là:",
+    "options": [
+      "14°C",
+      "−14°C",
+      "8°C",
+      "−8°C"
+    ],
+    "correct_index": 2,
+    "explanation": "−3 + 11 = 8.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Số nguyên (Addition and Subtraction Integers).",
+      "Bước 2: Gợi ý trọng tâm — −3 + 11 = 8."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q17",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần II. Số học, Số nguyên và Chia hết",
+    "topic": "Số học",
+    "skills": [
+      "Số nguyên",
+      "Multiplication and Division Integers"
+    ],
+    "prompt": "Tính (−6) . 7.",
+    "options": [
+      "42",
+      "−13",
+      "1",
+      "−42"
+    ],
+    "correct_index": 3,
+    "explanation": "Hai số trái dấu có tích âm.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Số nguyên (Multiplication and Division Integers).",
+      "Bước 2: Gợi ý trọng tâm — Hai số trái dấu có tích âm."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q18",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần II. Số học, Số nguyên và Chia hết",
+    "topic": "Số học",
+    "skills": [
+      "Số nguyên",
+      "Multiplication and Division Integers"
+    ],
+    "prompt": "Tính (−72) : (−9).",
+    "options": [
+      "8",
+      "−8",
+      "9",
+      "−63"
+    ],
+    "correct_index": 0,
+    "explanation": "Hai số cùng dấu có thương dương.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Số nguyên (Multiplication and Division Integers).",
+      "Bước 2: Gợi ý trọng tâm — Hai số cùng dấu có thương dương."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q19",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần II. Số học, Số nguyên và Chia hết",
+    "topic": "Số học",
+    "skills": [
+      "Giá trị tuyệt đối",
+      "Absolute Value"
+    ],
+    "prompt": "Giá trị của |−12| − |5| là:",
+    "options": [
+      "17",
+      "−17",
+      "7",
+      "−7"
+    ],
+    "correct_index": 2,
+    "explanation": "12 − 5 = 7.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Giá trị tuyệt đối (Absolute Value).",
+      "Bước 2: Gợi ý trọng tâm — 12 − 5 = 7."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q20",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần II. Số học, Số nguyên và Chia hết",
+    "topic": "Số học",
+    "skills": [
+      "Giá trị tuyệt đối",
+      "Absolute Value"
+    ],
+    "prompt": "Tìm x, biết |x| = 9.",
+    "options": [
+      "x = 9",
+      "x = 9 hoặc x = −9",
+      "x = −9",
+      "Không có x"
+    ],
+    "correct_index": 1,
+    "explanation": "Cả 9 và −9 đều cách 0 là 9 đơn vị.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Giá trị tuyệt đối (Absolute Value).",
+      "Bước 2: Gợi ý trọng tâm — Cả 9 và −9 đều cách 0 là 9 đơn vị."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q21",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần II. Số học, Số nguyên và Chia hết",
+    "topic": "Số học",
+    "skills": [
+      "Phép trừ số tự nhiên",
+      "Subtraction Whole Numbers"
+    ],
+    "prompt": "Tính 5003 − 1847.",
+    "options": [
+      "3156",
+      "3256",
+      "3166",
+      "4844"
+    ],
+    "correct_index": 0,
+    "explanation": "Trừ có nhớ: 5003 − 1847 = 3156.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Phép trừ số tự nhiên (Subtraction Whole Numbers).",
+      "Bước 2: Gợi ý trọng tâm — Trừ có nhớ: 5003 − 1847 = 3156."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q22",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần II. Số học, Số nguyên và Chia hết",
+    "topic": "Số học",
+    "skills": [
+      "Phép trừ số tự nhiên",
+      "Subtraction Whole Numbers"
+    ],
+    "prompt": "Một thư viện có 2400 quyển sách, đã cho mượn 765 quyển. Số sách còn lại là:",
+    "options": [
+      "1735",
+      "1645",
+      "1635",
+      "3165"
+    ],
+    "correct_index": 2,
+    "explanation": "2400 − 765 = 1635.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Phép trừ số tự nhiên (Subtraction Whole Numbers).",
+      "Bước 2: Gợi ý trọng tâm — 2400 − 765 = 1635."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q23",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần II. Số học, Số nguyên và Chia hết",
+    "topic": "Số học",
+    "skills": [
+      "Ước chung lớn nhất",
+      "GCF"
+    ],
+    "prompt": "Ước chung lớn nhất của 36 và 48 là:",
+    "options": [
+      "6",
+      "12",
+      "24",
+      "144"
+    ],
+    "correct_index": 1,
+    "explanation": "36 = 2² . 3², 48 = 2⁴ . 3 nên ƯCLN = 2² . 3.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Ước chung lớn nhất (GCF).",
+      "Bước 2: Gợi ý trọng tâm — 36 = 2² . 3², 48 = 2⁴ . 3 nên ƯCLN = 2² . 3."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q24",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần II. Số học, Số nguyên và Chia hết",
+    "topic": "Số học",
+    "skills": [
+      "Ước chung lớn nhất",
+      "GCF"
+    ],
+    "prompt": "Chia đều 24 bút và 40 vở vào nhiều phần quà nhất có thể. Số phần quà là:",
+    "options": [
+      "4",
+      "12",
+      "120",
+      "8"
+    ],
+    "correct_index": 3,
+    "explanation": "ƯCLN(24, 40) = 8.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Ước chung lớn nhất (GCF).",
+      "Bước 2: Gợi ý trọng tâm — ƯCLN(24, 40) = 8."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q25",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần II. Số học, Số nguyên và Chia hết",
+    "topic": "Số học",
+    "skills": [
+      "Bội chung nhỏ nhất",
+      "LCM"
+    ],
+    "prompt": "Bội chung nhỏ nhất của 6 và 8 là:",
+    "options": [
+      "48",
+      "24",
+      "2",
+      "14"
+    ],
+    "correct_index": 1,
+    "explanation": "6 = 2 . 3, 8 = 2³ nên BCNN = 24.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Bội chung nhỏ nhất (LCM).",
+      "Bước 2: Gợi ý trọng tâm — 6 = 2 . 3, 8 = 2³ nên BCNN = 24."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q26",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần II. Số học, Số nguyên và Chia hết",
+    "topic": "Số học",
+    "skills": [
+      "Bội chung nhỏ nhất",
+      "LCM"
+    ],
+    "prompt": "Hai đèn cùng nháy lúc đầu, sau đó nháy lại mỗi 12 giây và 18 giây. Sau ít nhất bao lâu chúng lại cùng nháy?",
+    "options": [
+      "6 giây",
+      "30 giây",
+      "216 giây",
+      "36 giây"
+    ],
+    "correct_index": 3,
+    "explanation": "BCNN(12, 18) = 36.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Bội chung nhỏ nhất (LCM).",
+      "Bước 2: Gợi ý trọng tâm — BCNN(12, 18) = 36."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q27",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần II. Số học, Số nguyên và Chia hết",
+    "topic": "Số học",
+    "skills": [
+      "Phép chia số nguyên",
+      "DIVIDING-MULTIPLE-WHOLES"
+    ],
+    "prompt": "Tính 3456 : 12.",
+    "options": [
+      "288",
+      "278",
+      "298",
+      "2880"
+    ],
+    "correct_index": 0,
+    "explanation": "12 . 288 = 3456.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Phép chia số nguyên (DIVIDING-MULTIPLE-WHOLES).",
+      "Bước 2: Gợi ý trọng tâm — 12 . 288 = 3456."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q28",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần II. Số học, Số nguyên và Chia hết",
+    "topic": "Số học",
+    "skills": [
+      "Phép chia số nguyên",
+      "DIVIDING-MULTIPLE-WHOLES"
+    ],
+    "prompt": "Xếp 1000 quả trứng vào hộp, mỗi hộp 24 quả. Số hộp đầy và số quả dư là:",
+    "options": [
+      "42 hộp, dư 8 quả",
+      "40 hộp, dư 16 quả",
+      "41 hộp, dư 16 quả",
+      "41 hộp, dư 6 quả"
+    ],
+    "correct_index": 2,
+    "explanation": "1000 = 24 . 41 + 16.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Phép chia số nguyên (DIVIDING-MULTIPLE-WHOLES).",
+      "Bước 2: Gợi ý trọng tâm — 1000 = 24 . 41 + 16."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q29",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần III. Phân số, Số thập phân, Tỉ lệ và Phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỷ lệ phần trăm",
+      "Percent Of"
+    ],
+    "prompt": "25% của 160 là:",
+    "options": [
+      "25",
+      "64",
+      "4000",
+      "40"
+    ],
+    "correct_index": 3,
+    "explanation": "160 . 25/100 = 40.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Tỷ lệ phần trăm (Percent Of).",
+      "Bước 2: Gợi ý trọng tâm — 160 . 25/100 = 40."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q30",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần III. Phân số, Số thập phân, Tỉ lệ và Phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỷ lệ phần trăm",
+      "Percent Of"
+    ],
+    "prompt": "Một áo giá 200 000 đồng được giảm 15%. Giá sau khi giảm là:",
+    "options": [
+      "170 000 đồng",
+      "185 000 đồng",
+      "30 000 đồng",
+      "230 000 đồng"
+    ],
+    "correct_index": 0,
+    "explanation": "Giảm 30 000 đồng.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Tỷ lệ phần trăm (Percent Of).",
+      "Bước 2: Gợi ý trọng tâm — Giảm 30 000 đồng."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q31",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần III. Phân số, Số thập phân, Tỉ lệ và Phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỷ lệ phần trăm",
+      "Finding Percents"
+    ],
+    "prompt": "18 là bao nhiêu phần trăm của 72?",
+    "options": [
+      "18%",
+      "40%",
+      "25%",
+      "4%"
+    ],
+    "correct_index": 2,
+    "explanation": "18 : 72 = 0,25.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Tỷ lệ phần trăm (Finding Percents).",
+      "Bước 2: Gợi ý trọng tâm — 18 : 72 = 0,25."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q32",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần III. Phân số, Số thập phân, Tỉ lệ và Phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỷ lệ phần trăm",
+      "Finding Percents"
+    ],
+    "prompt": "Lớp có 40 học sinh, trong đó 22 bạn nữ. Tỉ số phần trăm học sinh nữ là:",
+    "options": [
+      "22%",
+      "55%",
+      "45%",
+      "18%"
+    ],
+    "correct_index": 1,
+    "explanation": "22 : 40 = 0,55.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Tỷ lệ phần trăm (Finding Percents).",
+      "Bước 2: Gợi ý trọng tâm — 22 : 40 = 0,55."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q33",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần III. Phân số, Số thập phân, Tỉ lệ và Phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Quy đổi phân số",
+      "Conversion of Fraction Decimals Percents"
+    ],
+    "prompt": "Phân số 3/8 viết dưới dạng số thập phân và phần trăm là:",
+    "options": [
+      "0,375 và 37,5%",
+      "0,38 và 38%",
+      "0,375 và 3,75%",
+      "2,67 và 267%"
+    ],
+    "correct_index": 0,
+    "explanation": "3 : 8 = 0,375.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Quy đổi phân số (Conversion of Fraction Decimals Percents).",
+      "Bước 2: Gợi ý trọng tâm — 3 : 8 = 0,375."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q34",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần III. Phân số, Số thập phân, Tỉ lệ và Phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Quy đổi phân số",
+      "Conversion of Fraction Decimals Percents"
+    ],
+    "prompt": "Số 45% viết dưới dạng phân số tối giản là:",
+    "options": [
+      "45/10",
+      "4/5",
+      "9/20",
+      "9/25"
+    ],
+    "correct_index": 2,
+    "explanation": "45/100 = 9/20.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Quy đổi phân số (Conversion of Fraction Decimals Percents).",
+      "Bước 2: Gợi ý trọng tâm — 45/100 = 9/20."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q35",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần III. Phân số, Số thập phân, Tỉ lệ và Phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỉ lệ thức",
+      "Proportion"
+    ],
+    "prompt": "Tìm x, biết x/15 = 4/5.",
+    "options": [
+      "x = 14",
+      "x = 12",
+      "x = 3",
+      "x = 75/4"
+    ],
+    "correct_index": 1,
+    "explanation": "5x = 60.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Tỉ lệ thức (Proportion).",
+      "Bước 2: Gợi ý trọng tâm — 5x = 60."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q36",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần III. Phân số, Số thập phân, Tỉ lệ và Phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Tỉ lệ thức",
+      "Proportion"
+    ],
+    "prompt": "Mua 3 kg cam hết 105 000 đồng. Mua 5 kg cùng loại hết:",
+    "options": [
+      "107 000 đồng",
+      "63 000 đồng",
+      "525 000 đồng",
+      "175 000 đồng"
+    ],
+    "correct_index": 3,
+    "explanation": "Giá 1 kg là 35 000 đồng.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Tỉ lệ thức (Proportion).",
+      "Bước 2: Gợi ý trọng tâm — Giá 1 kg là 35 000 đồng."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q37",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần III. Phân số, Số thập phân, Tỉ lệ và Phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "Addition and Subtraction Fractions"
+    ],
+    "prompt": "Tính 2/3 + 1/4.",
+    "options": [
+      "3/7",
+      "11/12",
+      "3/12",
+      "1/2"
+    ],
+    "correct_index": 1,
+    "explanation": "8/12 + 3/12 = 11/12.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Phân số (Addition and Subtraction Fractions).",
+      "Bước 2: Gợi ý trọng tâm — 8/12 + 3/12 = 11/12."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q38",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần III. Phân số, Số thập phân, Tỉ lệ và Phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "Addition and Subtraction Fractions"
+    ],
+    "prompt": "Tính 5/6 − 3/4.",
+    "options": [
+      "1",
+      "2/12",
+      "19/12",
+      "1/12"
+    ],
+    "correct_index": 3,
+    "explanation": "10/12 − 9/12 = 1/12.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Phân số (Addition and Subtraction Fractions).",
+      "Bước 2: Gợi ý trọng tâm — 10/12 − 9/12 = 1/12."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q39",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần III. Phân số, Số thập phân, Tỉ lệ và Phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "Ordering Fractions"
+    ],
+    "prompt": "Sắp xếp 2/3, 3/5, 7/10 theo thứ tự tăng dần.",
+    "options": [
+      "3/5 < 2/3 < 7/10",
+      "2/3 < 3/5 < 7/10",
+      "7/10 < 2/3 < 3/5",
+      "3/5 < 7/10 < 2/3"
+    ],
+    "correct_index": 0,
+    "explanation": "Quy đồng mẫu 30: 18/30, 20/30, 21/30.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Phân số (Ordering Fractions).",
+      "Bước 2: Gợi ý trọng tâm — Quy đồng mẫu 30: 18/30, 20/30, 21/30."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q40",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần III. Phân số, Số thập phân, Tỉ lệ và Phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "Ordering Fractions"
+    ],
+    "prompt": "Phân số lớn nhất trong các phân số sau là:",
+    "options": [
+      "3/4",
+      "7/12",
+      "5/6",
+      "2/3"
+    ],
+    "correct_index": 2,
+    "explanation": "Mẫu 12: 10/12, 9/12, 7/12, 8/12.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Phân số (Ordering Fractions).",
+      "Bước 2: Gợi ý trọng tâm — Mẫu 12: 10/12, 9/12, 7/12, 8/12."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q41",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần III. Phân số, Số thập phân, Tỉ lệ và Phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "EQUIVALENT-FRACTIONS"
+    ],
+    "prompt": "Phân số nào bằng 4/7?",
+    "options": [
+      "7/10",
+      "8/21",
+      "14/17",
+      "12/21"
+    ],
+    "correct_index": 3,
+    "explanation": "Nhân cả tử và mẫu với 3.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Phân số (EQUIVALENT-FRACTIONS).",
+      "Bước 2: Gợi ý trọng tâm — Nhân cả tử và mẫu với 3."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q42",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần III. Phân số, Số thập phân, Tỉ lệ và Phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "EQUIVALENT-FRACTIONS"
+    ],
+    "prompt": "Điền số thích hợp: 18/24 = ?/4.",
+    "options": [
+      "3",
+      "2",
+      "6",
+      "12"
+    ],
+    "correct_index": 0,
+    "explanation": "Chia cả tử và mẫu cho 6.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Phân số (EQUIVALENT-FRACTIONS).",
+      "Bước 2: Gợi ý trọng tâm — Chia cả tử và mẫu cho 6."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q43",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần III. Phân số, Số thập phân, Tỉ lệ và Phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "MIXED-IMPROPER-FRACTIONS"
+    ],
+    "prompt": "Hỗn số 3 2/5 viết thành phân số là:",
+    "options": [
+      "11/5",
+      "32/5",
+      "17/5",
+      "10/5"
+    ],
+    "correct_index": 2,
+    "explanation": "(3 . 5 + 2)/5 = 17/5.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Phân số (MIXED-IMPROPER-FRACTIONS).",
+      "Bước 2: Gợi ý trọng tâm — (3 . 5 + 2)/5 = 17/5."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q44",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần III. Phân số, Số thập phân, Tỉ lệ và Phần trăm",
+    "topic": "Phân số & Tỉ lệ",
+    "skills": [
+      "Phân số",
+      "MIXED-IMPROPER-FRACTIONS"
+    ],
+    "prompt": "Phân số 23/4 viết thành hỗn số là:",
+    "options": [
+      "4 3/4",
+      "5 3/4",
+      "5 1/4",
+      "3 5/4"
+    ],
+    "correct_index": 1,
+    "explanation": "23 = 4 . 5 + 3.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Phân số (MIXED-IMPROPER-FRACTIONS).",
+      "Bước 2: Gợi ý trọng tâm — 23 = 4 . 5 + 3."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q45",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần IV. Hình học và Đo lường",
+    "topic": "Hình học",
+    "skills": [
+      "Diện tích hình học",
+      "Area Rectangle"
+    ],
+    "prompt": "Hình chữ nhật dài 12 cm, rộng 7 cm có diện tích là:",
+    "options": [
+      "84 cm²",
+      "38 cm²",
+      "19 cm²",
+      "42 cm²"
+    ],
+    "correct_index": 0,
+    "explanation": "12 . 7 = 84.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Diện tích hình học (Area Rectangle).",
+      "Bước 2: Gợi ý trọng tâm — 12 . 7 = 84."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q46",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần IV. Hình học và Đo lường",
+    "topic": "Hình học",
+    "skills": [
+      "Diện tích hình học",
+      "Area Rectangle"
+    ],
+    "prompt": "Hình chữ nhật có diện tích 96 m², chiều dài 12 m. Chiều rộng là:",
+    "options": [
+      "36 m",
+      "84 m",
+      "8 m",
+      "16 m"
+    ],
+    "correct_index": 2,
+    "explanation": "96 : 12 = 8.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Diện tích hình học (Area Rectangle).",
+      "Bước 2: Gợi ý trọng tâm — 96 : 12 = 8."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q47",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần IV. Hình học và Đo lường",
+    "topic": "Hình học",
+    "skills": [
+      "Diện tích hình học",
+      "Area Triangle"
+    ],
+    "prompt": "Tam giác có đáy 10 cm, chiều cao 6 cm. Diện tích là:",
+    "options": [
+      "60 cm²",
+      "30 cm²",
+      "16 cm²",
+      "32 cm²"
+    ],
+    "correct_index": 1,
+    "explanation": "10 . 6 : 2 = 30.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Diện tích hình học (Area Triangle).",
+      "Bước 2: Gợi ý trọng tâm — 10 . 6 : 2 = 30."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q48",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần IV. Hình học và Đo lường",
+    "topic": "Hình học",
+    "skills": [
+      "Diện tích hình học",
+      "Area Triangle"
+    ],
+    "prompt": "Tam giác có diện tích 24 cm², đáy 8 cm. Chiều cao tương ứng là:",
+    "options": [
+      "3 cm",
+      "16 cm",
+      "12 cm",
+      "6 cm"
+    ],
+    "correct_index": 3,
+    "explanation": "h = 2 . 24 : 8 = 6.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Diện tích hình học (Area Triangle).",
+      "Bước 2: Gợi ý trọng tâm — h = 2 . 24 : 8 = 6."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q49",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần IV. Hình học và Đo lường",
+    "topic": "Hình học",
+    "skills": [
+      "Diện tích hình học",
+      "Area Trapezoid"
+    ],
+    "prompt": "Hình thang có hai đáy 8 cm và 14 cm, chiều cao 5 cm. Diện tích là:",
+    "options": [
+      "110 cm²",
+      "55 cm²",
+      "27 cm²",
+      "560 cm²"
+    ],
+    "correct_index": 1,
+    "explanation": "(8 + 14) . 5 : 2 = 55.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Diện tích hình học (Area Trapezoid).",
+      "Bước 2: Gợi ý trọng tâm — (8 + 14) . 5 : 2 = 55."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q50",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần IV. Hình học và Đo lường",
+    "topic": "Hình học",
+    "skills": [
+      "Diện tích hình học",
+      "Area Trapezoid"
+    ],
+    "prompt": "Hình thang có diện tích 60 m², hai đáy 9 m và 11 m. Chiều cao là:",
+    "options": [
+      "3 m",
+      "12 m",
+      "40 m",
+      "6 m"
+    ],
+    "correct_index": 3,
+    "explanation": "h = 2 . 60 : (9 + 11) = 6.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Diện tích hình học (Area Trapezoid).",
+      "Bước 2: Gợi ý trọng tâm — h = 2 . 60 : (9 + 11) = 6."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q51",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần IV. Hình học và Đo lường",
+    "topic": "Hình học",
+    "skills": [
+      "Thể tích",
+      "Volume Rectangular Prism"
+    ],
+    "prompt": "Hình hộp chữ nhật có kích thước 5 cm, 4 cm, 3 cm. Thể tích là:",
+    "options": [
+      "60 cm³",
+      "12 cm³",
+      "94 cm³",
+      "47 cm³"
+    ],
+    "correct_index": 0,
+    "explanation": "5 . 4 . 3 = 60.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Thể tích (Volume Rectangular Prism).",
+      "Bước 2: Gợi ý trọng tâm — 5 . 4 . 3 = 60."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q52",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần IV. Hình học và Đo lường",
+    "topic": "Hình học",
+    "skills": [
+      "Thể tích",
+      "Volume Rectangular Prism"
+    ],
+    "prompt": "Bể cá dài 80 cm, rộng 40 cm, cao 50 cm chứa đầy được bao nhiêu lít nước?",
+    "options": [
+      "16 lít",
+      "1600 lít",
+      "160 lít",
+      "170 lít"
+    ],
+    "correct_index": 2,
+    "explanation": "160 000 cm³ = 160 lít.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Thể tích (Volume Rectangular Prism).",
+      "Bước 2: Gợi ý trọng tâm — 160 000 cm³ = 160 lít."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q53",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần IV. Hình học và Đo lường",
+    "topic": "Hình học",
+    "skills": [
+      "Thể tích",
+      "Volume Cylinder"
+    ],
+    "prompt": "Hình trụ bán kính đáy 3 cm, cao 10 cm có thể tích (π ≈ 3,14) là:",
+    "options": [
+      "94,2 cm³",
+      "188,4 cm³",
+      "942 cm³",
+      "282,6 cm³"
+    ],
+    "correct_index": 3,
+    "explanation": "3,14 . 3² . 10 = 282,6.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Thể tích (Volume Cylinder).",
+      "Bước 2: Gợi ý trọng tâm — 3,14 . 3² . 10 = 282,6."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q54",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần IV. Hình học và Đo lường",
+    "topic": "Hình học",
+    "skills": [
+      "Thể tích",
+      "Volume Cylinder"
+    ],
+    "prompt": "Hình trụ có đường kính đáy 8 cm, cao 5 cm có thể tích (π ≈ 3,14) là:",
+    "options": [
+      "251,2 cm³",
+      "1004,8 cm³",
+      "125,6 cm³",
+      "62,8 cm³"
+    ],
+    "correct_index": 0,
+    "explanation": "r = 4, V = 3,14 . 16 . 5.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Thể tích (Volume Cylinder).",
+      "Bước 2: Gợi ý trọng tâm — r = 4, V = 3,14 . 16 . 5."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q55",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần IV. Hình học và Đo lường",
+    "topic": "Hình học",
+    "skills": [
+      "Góc hình học",
+      "Angles",
+      "ANGLES-ANGLEPAIRS"
+    ],
+    "prompt": "Hai góc kề bù, một góc bằng 65°. Góc còn lại bằng:",
+    "options": [
+      "25°",
+      "65°",
+      "115°",
+      "295°"
+    ],
+    "correct_index": 2,
+    "explanation": "180° − 65° = 115°.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Góc hình học (ANGLES-ANGLEPAIRS).",
+      "Bước 2: Gợi ý trọng tâm — 180° − 65° = 115°."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q56",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần IV. Hình học và Đo lường",
+    "topic": "Hình học",
+    "skills": [
+      "Góc hình học",
+      "Angles",
+      "ANGLES-ANGLEPAIRS"
+    ],
+    "prompt": "Hai đường thẳng cắt nhau tạo thành một góc 40°. Góc đối đỉnh với góc đó bằng:",
+    "options": [
+      "140°",
+      "40°",
+      "50°",
+      "320°"
+    ],
+    "correct_index": 1,
+    "explanation": "Hai góc đối đỉnh thì bằng nhau.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Góc hình học (ANGLES-ANGLEPAIRS).",
+      "Bước 2: Gợi ý trọng tâm — Hai góc đối đỉnh thì bằng nhau."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q57",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần V. Hàm số và Đồ thị tọa độ",
+    "topic": "Hàm số",
+    "skills": [
+      "Đồ thị tọa độ",
+      "FIRST-QUAD-GRAPHING"
+    ],
+    "prompt": "Quan sát đồ thị ở Hình 1. Tọa độ của điểm A là:",
+    "options": [
+      "(2; 5)",
+      "(5; 2)",
+      "(2; 4)",
+      "(3; 5)"
+    ],
+    "correct_index": 0,
+    "explanation": "Từ A: hoành độ 2, tung độ 5.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Đồ thị tọa độ (FIRST-QUAD-GRAPHING).",
+      "Bước 2: Gợi ý trọng tâm — Từ A: hoành độ 2, tung độ 5."
+    ],
+    "image_url": "/media/hinh1.png"
+  },
+  {
+    "id": "tonghop-q58",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần V. Hàm số và Đồ thị tọa độ",
+    "topic": "Hàm số",
+    "skills": [
+      "Đồ thị tọa độ",
+      "FIRST-QUAD-GRAPHING"
+    ],
+    "prompt": "Quan sát đồ thị ở Hình 1. Điểm có tọa độ (6; 2) là:",
+    "options": [
+      "Điểm A",
+      "Điểm C",
+      "Điểm B",
+      "Không có điểm nào"
+    ],
+    "correct_index": 2,
+    "explanation": "B ứng với x = 6, y = 2.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Đồ thị tọa độ (FIRST-QUAD-GRAPHING).",
+      "Bước 2: Gợi ý trọng tâm — B ứng với x = 6, y = 2."
+    ],
+    "image_url": "/media/hinh1.png"
+  },
+  {
+    "id": "tonghop-q59",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần V. Hàm số và Đồ thị tọa độ",
+    "topic": "Hàm số",
+    "skills": [
+      "Hàm số bậc nhất",
+      "Finding X/Y Intercepts"
+    ],
+    "prompt": "Đồ thị hàm số y = 2x − 8 cắt trục hoành tại điểm:",
+    "options": [
+      "(0; 4)",
+      "(4; 0)",
+      "(−8; 0)",
+      "(0; −8)"
+    ],
+    "correct_index": 1,
+    "explanation": "Cho y = 0 được x = 4.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Hàm số bậc nhất (Finding X/Y Intercepts).",
+      "Bước 2: Gợi ý trọng tâm — Cho y = 0 được x = 4."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q60",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần V. Hàm số và Đồ thị tọa độ",
+    "topic": "Hàm số",
+    "skills": [
+      "Hàm số bậc nhất",
+      "Finding X/Y Intercepts"
+    ],
+    "prompt": "Đồ thị hàm số 3x + 4y = 12 cắt trục tung tại điểm:",
+    "options": [
+      "(3; 0)",
+      "(0; 4)",
+      "(4; 0)",
+      "(0; 3)"
+    ],
+    "correct_index": 3,
+    "explanation": "Cho x = 0 được y = 3.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Hàm số bậc nhất (Finding X/Y Intercepts).",
+      "Bước 2: Gợi ý trọng tâm — Cho x = 0 được y = 3."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q61",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần V. Hàm số và Đồ thị tọa độ",
+    "topic": "Hàm số",
+    "skills": [
+      "Hàm số bậc nhất",
+      "Slope Intercept and Linear Functions",
+      "Slope Intercept"
+    ],
+    "prompt": "Hệ số góc và tung độ gốc của đường thẳng y = −3x + 7 là:",
+    "options": [
+      "a = 7, b = −3",
+      "a = −3, b = 7",
+      "a = 3, b = 7",
+      "a = −3, b = −7"
+    ],
+    "correct_index": 1,
+    "explanation": "So với y = ax + b.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Hàm số bậc nhất (Slope Intercept).",
+      "Bước 2: Gợi ý trọng tâm — So với y = ax + b."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q62",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần V. Hàm số và Đồ thị tọa độ",
+    "topic": "Hàm số",
+    "skills": [
+      "Hàm số bậc nhất",
+      "Slope Intercept and Linear Functions",
+      "Slope Intercept"
+    ],
+    "prompt": "Hệ số góc của đường thẳng đi qua (1; 2) và (3; 8) là:",
+    "options": [
+      "1/3",
+      "6",
+      "5",
+      "3"
+    ],
+    "correct_index": 3,
+    "explanation": "(8 − 2) : (3 − 1) = 3.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Hàm số bậc nhất (Slope Intercept).",
+      "Bước 2: Gợi ý trọng tâm — (8 − 2) : (3 − 1) = 3."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q63",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần VI. Xác suất, Thống kê và Tập hợp",
+    "topic": "Xác suất",
+    "skills": [
+      "Xác suất",
+      "Probability of a Single Event",
+      "Probability"
+    ],
+    "prompt": "Gieo một con xúc xắc cân đối. Xác suất xuất hiện mặt có số chấm chẵn là:",
+    "options": [
+      "1/2",
+      "1/6",
+      "1/3",
+      "2/3"
+    ],
+    "correct_index": 0,
+    "explanation": "Có 3 kết quả thuận lợi (2, 4, 6) trên 6.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Xác suất (Probability).",
+      "Bước 2: Gợi ý trọng tâm — Có 3 kết quả thuận lợi (2, 4, 6) trên 6."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q64",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần VI. Xác suất, Thống kê và Tập hợp",
+    "topic": "Xác suất",
+    "skills": [
+      "Xác suất",
+      "Probability of a Single Event",
+      "Probability"
+    ],
+    "prompt": "Hộp có 3 bi đỏ, 5 bi xanh, 2 bi vàng. Lấy ngẫu nhiên 1 viên, xác suất được bi đỏ là:",
+    "options": [
+      "3/7",
+      "1/3",
+      "3/10",
+      "7/10"
+    ],
+    "correct_index": 2,
+    "explanation": "Có 3 bi đỏ trên tổng 10 bi.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Xác suất (Probability).",
+      "Bước 2: Gợi ý trọng tâm — Có 3 bi đỏ trên tổng 10 bi."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q65",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần VI. Xác suất, Thống kê và Tập hợp",
+    "topic": "Xác suất",
+    "skills": [
+      "Thống kê",
+      "Statistics"
+    ],
+    "prompt": "Trung bình cộng của 6, 8, 7, 9, 10 là:",
+    "options": [
+      "7",
+      "9",
+      "40",
+      "8"
+    ],
+    "correct_index": 3,
+    "explanation": "40 : 5 = 8.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Thống kê (Statistics).",
+      "Bước 2: Gợi ý trọng tâm — 40 : 5 = 8."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q66",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần VI. Xác suất, Thống kê và Tập hợp",
+    "topic": "Xác suất",
+    "skills": [
+      "Thống kê",
+      "Statistics"
+    ],
+    "prompt": "Trung vị của dãy 12, 5, 9, 7, 15 là:",
+    "options": [
+      "9",
+      "7",
+      "12",
+      "48/5"
+    ],
+    "correct_index": 0,
+    "explanation": "Sắp xếp: 5, 7, 9, 12, 15.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Thống kê (Statistics).",
+      "Bước 2: Gợi ý trọng tâm — Sắp xếp: 5, 7, 9, 12, 15."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q67",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần VI. Xác suất, Thống kê và Tập hợp",
+    "topic": "Xác suất",
+    "skills": [
+      "Biểu đồ Venn",
+      "Tập hợp",
+      "Venn Diagram",
+      "Sets"
+    ],
+    "prompt": "Cho A = {1; 2; 3; 4}, B = {3; 4; 5}. Giao của A và B là:",
+    "options": [
+      "{1; 2; 3; 4; 5}",
+      "{1; 2}",
+      "{3; 4}",
+      "{5}"
+    ],
+    "correct_index": 2,
+    "explanation": "Các phần tử thuộc cả A và B.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Biểu đồ Venn (Sets).",
+      "Bước 2: Gợi ý trọng tâm — Các phần tử thuộc cả A và B."
+    ],
+    "image_url": null
+  },
+  {
+    "id": "tonghop-q68",
+    "source": "de_luyen_tap_tong_hop",
+    "level": "Tổng hợp",
+    "lesson": "Phần VI. Xác suất, Thống kê và Tập hợp",
+    "topic": "Xác suất",
+    "skills": [
+      "Biểu đồ Venn",
+      "Tập hợp",
+      "Venn Diagram",
+      "Sets"
+    ],
+    "prompt": "Cho A = {2; 4; 6}, B = {4; 8}. Hợp của A và B là:",
+    "options": [
+      "{4}",
+      "{2; 4; 6; 8}",
+      "{2; 6; 8}",
+      "{2; 4; 4; 6; 8}"
+    ],
+    "correct_index": 1,
+    "explanation": "Gộp các phần tử, mỗi phần tử ghi một lần.",
+    "hints": [
+      "Bước 1: Áp dụng kỹ năng Biểu đồ Venn (Sets).",
+      "Bước 2: Gợi ý trọng tâm — Gộp các phần tử, mỗi phần tử ghi một lần."
+    ],
+    "image_url": null
+  }
+]
