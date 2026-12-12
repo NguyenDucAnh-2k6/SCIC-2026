@@ -2,9 +2,10 @@
   "model_type": "GRU-DKT",
   "d_model": 64,
   "d_hidden": 128,
-  "num_questions": 10651,
-  "epochs": 1,
-  "ece": 0.15970877349143542,
-  "brier_score": 0.26151175595604176,
-  "checkpoint_sha256": "8455e4c497929ac27bc4c79ae62e8483bfce373b4f4a07a6c8e4c90f62e8c021"
+  "num_layers": 2,
+  "num_questions": 12280,
+  "epochs": 10,
+  "ece": 0.026310697251779758,
+  "brier_score": 0.2210921347141266,
+  "checkpoint_sha256": "47806668b21f8ec16be410ce70540cefd94104b1d215b0937be0d8e7d8b44d26"
 }

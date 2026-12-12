@@ -93,10 +93,12 @@ def train_state_estimator(
     val_loader = create_sequence_dataloader(val_dataset, q_to_idx=q_to_idx, batch_size=bs, shuffle=False) if val_dataset else None
 
     num_questions = len(q_to_idx)
+    num_layers = getattr(cfg.estimator, "num_layers", 2)
     model = GRUDKT(
         num_questions=num_questions,
         d_model=getattr(cfg.estimator, "d_model", 64),
         d_hidden=getattr(cfg.estimator, "d_hidden", 128),
+        num_layers=num_layers,
         dropout=getattr(cfg.estimator, "dropout", 0.1)
     ).to(device)
 
@@ -106,11 +108,16 @@ def train_state_estimator(
         lr=getattr(cfg.estimator, "learning_rate", 1e-3),
         weight_decay=getattr(cfg.estimator, "weight_decay", 1e-4)
     )
+    scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, n_epochs), eta_min=1e-5)
 
+    model_path = models_dir / "gru_dkt.pt"
     total_batches = len(train_loader)
-    log_interval = max(20, total_batches // 10)
-    logger.info(f"Training GRU-DKT ({num_questions} questions) for {n_epochs} epochs on {device} ({total_batches:,} batches/epoch, bs={bs})...")
+    logger.info(
+        f"Training GRU-DKT ({num_questions} questions, layers={num_layers}) for {n_epochs} epochs "
+        f"on {device} ({total_batches:,} batches/epoch, bs={bs})..."
+    )
 
+    ece_val, brier_val, best_val_loss = 0.0, 0.0, float("inf")
     for ep in range(n_epochs):
         model.train()
         total_loss, total_tokens = 0.0, 0
@@ -130,6 +137,7 @@ def train_state_estimator(
                 raw_loss = criterion(target_logits, target_t)
                 masked_loss = (raw_loss * mask_t).sum() / (mask_t.sum() + 1e-8)
                 masked_loss.backward()
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
                 optimizer.step()
 
                 total_loss += masked_loss.item()
@@ -138,16 +146,16 @@ def train_state_estimator(
                 avg_l = total_loss / (batch_idx + 1)
                 pbar.set_postfix({"loss": f"{avg_l:.4f}", "toks": f"{total_tokens:,}"})
 
+        scheduler.step()
         ep_duration = time.perf_counter() - ep_start
-        logger.info(f"Estimator Epoch {ep + 1}/{n_epochs} Complete in {ep_duration:.1f}s | Avg Loss: {total_loss / max(1, total_batches):.4f} | Tokens: {total_tokens:,}")
+        avg_train_loss = total_loss / max(1, total_batches)
 
-    ece_val, brier_val = 0.0, 0.0
-    if val_loader:
-        model.eval()
-        val_probs, val_labels = [], []
-        with torch.no_grad():
-            with tqdm(val_loader, desc="Estimator Validation", unit="batch", leave=False) as pbar_val:
-                for q_t, resp_t, el_t, target_t, mask_t in pbar_val:
+        if val_loader:
+            model.eval()
+            val_loss_sum, val_toks = 0.0, 0
+            val_probs, val_labels = [], []
+            with torch.no_grad():
+                for q_t, resp_t, el_t, target_t, mask_t in tqdm(val_loader, desc=f"Estimator Val {ep + 1}/{n_epochs}", unit="batch", leave=False):
                     q_t = q_t.to(device)
                     resp_t = resp_t.to(device)
                     el_t = el_t.to(device)
@@ -156,25 +164,40 @@ def train_state_estimator(
 
                     logits, _ = model(q_t, resp_t, el_t)
                     target_logits = logits.gather(2, q_t.unsqueeze(-1)).squeeze(-1)
+                    raw_val = criterion(target_logits, target_t)
+                    val_loss_sum += float((raw_val * mask_t).sum().item())
+                    val_toks += int(mask_t.sum().item())
+
                     probs = torch.sigmoid(target_logits)
                     mask_bool = mask_t.bool()
                     val_probs.extend(probs[mask_bool].cpu().numpy().tolist())
                     val_labels.extend(target_t[mask_bool].cpu().numpy().tolist())
 
-        if val_probs:
-            probs_arr = np.array(val_probs)
-            labels_arr = np.array(val_labels)
-            ece_val = compute_ece(probs_arr, labels_arr)
-            brier_val = compute_brier(probs_arr, labels_arr)
-            logger.info(f"Estimator Calibration: ECE = {ece_val:.4f}, Brier Score = {brier_val:.4f}")
+            val_loss = val_loss_sum / max(1, val_toks)
+            if val_probs:
+                probs_arr = np.array(val_probs)
+                labels_arr = np.array(val_labels)
+                ece_val = compute_ece(probs_arr, labels_arr)
+                brier_val = compute_brier(probs_arr, labels_arr)
+            logger.info(
+                f"Estimator Epoch {ep + 1}/{n_epochs} ({ep_duration:.1f}s) | "
+                f"TrainLoss={avg_train_loss:.4f} | ValLoss={val_loss:.4f} | ECE={ece_val:.4f} | Brier={brier_val:.4f}"
+            )
+            if val_loss <= best_val_loss:
+                best_val_loss = val_loss
+                torch.save(model.state_dict(), model_path)
+        else:
+            logger.info(f"Estimator Epoch {ep + 1}/{n_epochs} ({ep_duration:.1f}s) | TrainLoss={avg_train_loss:.4f}")
+            torch.save(model.state_dict(), model_path)
 
-    model_path = models_dir / "gru_dkt.pt"
-    torch.save(model.state_dict(), model_path)
+    if not model_path.exists():
+        torch.save(model.state_dict(), model_path)
 
     metadata = {
         "model_type": "GRU-DKT",
         "d_model": getattr(cfg.estimator, "d_model", 64),
         "d_hidden": getattr(cfg.estimator, "d_hidden", 128),
+        "num_layers": num_layers,
         "num_questions": num_questions,
         "epochs": n_epochs,
         "ece": float(ece_val),

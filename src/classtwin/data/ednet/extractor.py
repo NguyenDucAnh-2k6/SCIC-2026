@@ -11,9 +11,11 @@ from pathlib import Path
 from typing import List, Dict, Any, Tuple, Optional, Union
 import numpy as np
 import pandas as pd
+import pyarrow as pa
 import pyarrow.dataset as ds
 import torch
 from torch.utils.data import Dataset, DataLoader
+from tqdm import tqdm
 from classtwin.utils.logging import get_logger
 
 logger = get_logger("classtwin.data.ednet.extractor")
@@ -99,7 +101,7 @@ class FastSequenceDataset(Dataset):
         y_slice = self.all_y[start : start + length]
         el_slice = self.all_el[start : start + length]
 
-        q_t[:steps] = q_slice[:steps]
+        q_t[:steps] = q_slice[:steps].long()
         y_t[:steps] = y_slice[:steps]
         el_t[:steps] = el_slice[:steps]
         target_t[:steps] = y_slice[1 : steps + 1]
@@ -187,56 +189,130 @@ def load_sequences_from_shards(
     if num_shards is not None and num_shards > 0:
         shard_files = shard_files[:num_shards]
 
-    logger.info(f"Loading {len(shard_files)} Parquet shards from {split_dir} (PyArrow dataset)...")
+    logger.info(f"Streaming {len(shard_files)} Parquet shards from {split_dir} (C++ PyArrow + vectorized factorize)...")
     cols = ["student_id", "question_id", "observed_ts_ms", "elapsed_ms", "is_correct"]
 
     t0 = time.perf_counter()
-    arrow_dataset = ds.dataset(shard_files, format="parquet")
-    table = arrow_dataset.to_table(columns=cols)
-    combined_df = table.to_pandas()
-    t_load = time.perf_counter() - t0
+    student_map: Dict[str, int] = {}
+    q_local_map: Dict[str, int] = dict(q_to_idx) if q_to_idx is not None else {}
+    build_new_vocab = q_to_idx is None
 
-    total_records = len(combined_df)
-    logger.info(f"Loaded {total_records:,} interaction records in {t_load:.2f}s across {len(shard_files)} shards.")
+    s_chunks, q_chunks, ts_chunks, el_chunks, y_chunks = [], [], [], [], []
+    total_records = 0
+    chunk_size = 50
+
+    for start_idx in tqdm(range(0, len(shard_files), chunk_size), desc=f"Loading {split} shards", unit="chunk"):
+        chunk_files = shard_files[start_idx : start_idx + chunk_size]
+        table = ds.dataset(chunk_files, format="parquet").to_table(columns=cols)
+        n_rows = table.num_rows
+        if n_rows == 0:
+            continue
+        total_records += n_rows
+
+        # Factorize unique strings in C/Cython so Python only loops over chunk uniques (~50-100x fewer lookups)
+        s_codes_local, s_uniques = pd.factorize(table.column("student_id").to_pandas(), sort=False)
+        s_map_arr = np.empty(len(s_uniques), dtype=np.int32)
+        for i, sid in enumerate(s_uniques):
+            sid_str = str(sid)
+            code = student_map.get(sid_str)
+            if code is None:
+                code = len(student_map)
+                student_map[sid_str] = code
+            s_map_arr[i] = code
+        s_codes_b = np.where(s_codes_local >= 0, s_map_arr[np.maximum(0, s_codes_local)], 0).astype(np.int32)
+
+        q_codes_local, q_uniques = pd.factorize(table.column("question_id").to_pandas(), sort=False)
+        q_map_arr = np.empty(len(q_uniques), dtype=np.int32)
+        for i, qid in enumerate(q_uniques):
+            qid_str = str(qid)
+            code = q_local_map.get(qid_str)
+            if code is None:
+                if build_new_vocab:
+                    code = len(q_local_map) + 1
+                    q_local_map[qid_str] = code
+                else:
+                    code = 0
+            q_map_arr[i] = code
+        q_codes_b = np.where(q_codes_local >= 0, q_map_arr[np.maximum(0, q_codes_local)], 0).astype(np.int32)
+
+        ts_col = table.column("observed_ts_ms").combine_chunks()
+        if pa.types.is_null(ts_col.type):
+            ts_b = np.zeros(n_rows, dtype=np.int64)
+        else:
+            ts_b = np.nan_to_num(ts_col.to_numpy(zero_copy_only=False), nan=0).astype(np.int64, copy=False)
+
+        el_col = table.column("elapsed_ms").combine_chunks()
+        if pa.types.is_null(el_col.type):
+            el_b = np.full(n_rows, 20000.0, dtype=np.float32)
+        else:
+            el_b = np.nan_to_num(el_col.to_numpy(zero_copy_only=False).astype(np.float32, copy=False), nan=20000.0)
+
+        y_col = table.column("is_correct").combine_chunks()
+        if pa.types.is_null(y_col.type):
+            y_b = np.full(n_rows, np.nan, dtype=np.float32)
+        else:
+            y_b = pd.to_numeric(y_col.to_pandas(), errors="coerce").to_numpy(dtype=np.float32)
+
+        s_chunks.append(s_codes_b)
+        q_chunks.append(q_codes_b)
+        ts_chunks.append(ts_b)
+        el_chunks.append(el_b)
+        y_chunks.append(y_b)
+        del table
+        time.sleep(0.005)  # Yield GIL cleanly for background heartbeat threads on cloud workers
+
+    t_load = time.perf_counter() - t0
+    logger.info(f"Loaded {total_records:,} records ({len(student_map):,} students) in {t_load:.2f}s across {len(shard_files)} shards.")
+
+    if total_records == 0:
+        return SequenceDataset([], max_seq_len=max_seq_len, q_to_idx=q_to_idx or {}), q_to_idx or {}, {}
+
+    s_arr = np.concatenate(s_chunks)
+    q_codes_raw = np.concatenate(q_chunks)
+    ts_arr = np.concatenate(ts_chunks)
+    el_arr = np.concatenate(el_chunks)
+    y_raw = np.concatenate(y_chunks)
+    del s_chunks, q_chunks, ts_chunks, el_chunks, y_chunks, student_map
 
     t1 = time.perf_counter()
-    combined_df.sort_values(by=["student_id", "observed_ts_ms"], inplace=True)
+    order = np.lexsort((ts_arr, s_arr))
+    s_ids = s_arr[order]
+    q_codes = q_codes_raw[order]
+    el_arr = el_arr[order]
+    y_raw = y_raw[order]
+    del s_arr, q_codes_raw, ts_arr, order
     t_sort = time.perf_counter() - t1
 
     t2 = time.perf_counter()
-    if q_to_idx is None:
-        unique_questions = combined_df["question_id"].unique().tolist()
-        unique_questions.sort()
-        q_to_idx = {qid: idx + 1 for idx, qid in enumerate(unique_questions)}
+    if build_new_vocab:
+        sorted_qids = sorted(q_local_map.keys())
+        q_to_idx = {qid: idx + 1 for idx, qid in enumerate(sorted_qids)}
+        remap = np.zeros(len(q_local_map) + 1, dtype=np.int32)
+        for qid, old_idx in q_local_map.items():
+            remap[old_idx] = q_to_idx[qid]
+        q_codes = remap[q_codes]
         logger.info(f"Built question vocabulary: {len(q_to_idx):,} unique items in {time.perf_counter() - t2:.2f}s.")
-
-    q_codes = combined_df["question_id"].map(q_to_idx).fillna(0).to_numpy(dtype=np.int64)
+    del q_local_map
 
     t3 = time.perf_counter()
-    el_raw = combined_df["elapsed_ms"].to_numpy(dtype=np.float32)
-    el_arr = np.nan_to_num(el_raw, nan=20000.0)
-
-    is_correct_col = combined_df["is_correct"]
-    if is_correct_col.isna().any():
-        s_codes, _ = pd.factorize(combined_df["student_id"])
-        pseudo_labels = vectorized_irt_labels(s_codes, q_codes, el_arr)
-        if is_correct_col.isna().all():
-            labels = pseudo_labels
-        else:
-            real_labels = np.nan_to_num(is_correct_col.to_numpy(dtype=np.float32), nan=-1.0)
-            labels = np.where(real_labels >= 0.0, real_labels, pseudo_labels)
+    nan_mask = np.isnan(y_raw)
+    if nan_mask.any():
+        pseudo_labels = vectorized_irt_labels(s_ids, q_codes, el_arr)
+        labels = pseudo_labels if nan_mask.all() else np.where(nan_mask, pseudo_labels, y_raw)
     else:
-        labels = is_correct_col.astype(np.float32).to_numpy()
+        labels = y_raw
+    del y_raw
 
     log_el = np.log1p(np.maximum(0.0, el_arr))
+    del el_arr
     t_feat = time.perf_counter() - t3
 
     t4 = time.perf_counter()
-    s_ids = combined_df["student_id"].to_numpy()
     change_points = np.where(s_ids[:-1] != s_ids[1:])[0] + 1
     starts = np.concatenate(([0], change_points))
     ends = np.concatenate((change_points, [len(s_ids)]))
     lengths = ends - starts
+    del s_ids, change_points, ends
 
     valid_mask = lengths >= 2
     valid_starts = starts[valid_mask]

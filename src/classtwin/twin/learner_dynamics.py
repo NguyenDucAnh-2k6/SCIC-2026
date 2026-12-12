@@ -183,6 +183,18 @@ class IndividualLearnerDynamics:
         # NEURAL KNOWLEDGE TRACING DYNAMICS (GRU-DKT)
         dkt_probe_delta = 0.0
         if dkt_model is not None and probe_indices:
+            expected_layers = getattr(
+                dkt_model,
+                "num_layers",
+                getattr(getattr(dkt_model, "gru", None), "num_layers", 1),
+            )
+            if self.hidden_state is not None and self.hidden_state.shape[0] != expected_layers:
+                if self.hidden_state.shape[0] == 1 and expected_layers > 1:
+                    self.hidden_state = self.hidden_state.repeat(expected_layers, 1, 1)
+                else:
+                    d_hid = getattr(dkt_model, "d_hidden", self.hidden_state.shape[-1])
+                    self.hidden_state = torch.zeros(expected_layers, 1, d_hid, dtype=torch.float32)
+
             prev_probe_m = self.mastery
             if self.hidden_state is not None:
                 prev_probe_m, _ = compute_probe_mastery(

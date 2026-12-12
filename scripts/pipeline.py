@@ -31,6 +31,7 @@ from classtwin.utils.config import load_config
 from classtwin.utils.logging import get_logger, set_seed
 from classtwin.data.preprocessing import run_multisource_preprocessing
 from classtwin.state_estimation.trainer import train_state_estimator
+from classtwin.state_estimation.semantic_trainer import train_semantic_dkt
 from classtwin.policies.trainer import train_cql_policy
 from classtwin.evaluation.benchmark import run_comprehensive_evaluation
 
@@ -70,9 +71,9 @@ def main():
     parser.add_argument(
         "--stage",
         type=str,
-        choices=["all", "preprocess", "estimator", "policy", "evaluate"],
+        choices=["all", "preprocess", "estimator", "semantic-estimator", "policy", "evaluate"],
         default="all",
-        help="Target execution stage: 'all', 'preprocess', 'estimator', 'policy', or 'evaluate'."
+        help="Target execution stage: 'all', 'preprocess', 'estimator', 'semantic-estimator', 'policy', or 'evaluate'."
     )
     parser.add_argument("--config", type=str, default="configs/pipeline.yaml", help="Path to config YAML file.")
     parser.add_argument("--output-dir", type=str, default="output", help="Directory for models and artifacts.")
@@ -82,6 +83,8 @@ def main():
     parser.add_argument("--max-students", type=int, default=None, help="Subsample max students for CPU training.")
     parser.add_argument("--batch-size", type=int, default=None, help="Batch size override.")
     parser.add_argument("--estimator-epochs", type=int, default=None, help="GRU-DKT training epochs override.")
+    parser.add_argument("--max-math-rows", type=int, default=300000, help="Max rows per math dataset for semantic-estimator.")
+    parser.add_argument("--extra-math-jsonl", type=str, default=None, help="Optional extra JSONL math MCQ dataset.")
     parser.add_argument("--policy-episodes", type=int, default=None, help="Simulation episodes for policy training (default: from config or 300).")
     parser.add_argument("--policy-steps", type=int, default=None, help="Gradient optimization steps for CQL (default: from config or 500).")
     parser.add_argument("--reward-mode", type=str, choices=["explicit", "irl"], default="explicit", help="Reward mode: 'explicit' or 'irl'.")
@@ -127,6 +130,18 @@ def main():
             num_shards=shards_to_load,
             max_students=args.max_students,
             batch_size=args.batch_size
+        )
+
+    # 2b. Stage: Semantic Math Estimator (Option A: Math Skills + MCQ)
+    if args.stage == "semantic-estimator" and not args.skip_estimator:
+        _, est_meta = train_semantic_dkt(
+            data_root=data_root,
+            output_dir=output_path,
+            epochs=args.estimator_epochs or 8,
+            batch_size=args.batch_size or 64,
+            max_rows_per_source=args.max_math_rows,
+            max_students=args.max_students,
+            extra_jsonl_path=Path(args.extra_math_jsonl) if args.extra_math_jsonl else None,
         )
 
     # 3. Stage: Policy

@@ -4,7 +4,7 @@ import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, List, Optional
 from uuid import uuid4
 
 
@@ -38,6 +38,8 @@ class CourseStore:
                     correct_index INTEGER NOT NULL,
                     explanation TEXT NOT NULL,
                     hints_json TEXT NOT NULL DEFAULT '[]',
+                    skills_json TEXT NOT NULL DEFAULT '[]',
+                    embedding_json TEXT,
                     created_at TEXT NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS assignments (
@@ -61,6 +63,10 @@ class CourseStore:
             cols = {row["name"] for row in db.execute("PRAGMA table_info(questions)")}
             if "hints_json" not in cols:
                 db.execute("ALTER TABLE questions ADD COLUMN hints_json TEXT NOT NULL DEFAULT '[]'")
+            if "skills_json" not in cols:
+                db.execute("ALTER TABLE questions ADD COLUMN skills_json TEXT NOT NULL DEFAULT '[]'")
+            if "embedding_json" not in cols:
+                db.execute("ALTER TABLE questions ADD COLUMN embedding_json TEXT")
             has_questions = db.execute("SELECT 1 FROM questions LIMIT 1").fetchone()
             if not has_questions:
                 self._seed_demo(db)
@@ -80,6 +86,7 @@ class CourseStore:
                     "Bước 1: Chuyển hằng số +6 sang vế phải (14 − 6) để cô lập 2x.",
                     "Bước 2: Chia cả hai vế của 2x = 8 cho 2 để tìm x."
                 ],
+                ["Phương trình bậc nhất", "Equation Solving Two or More Steps"],
             ),
             (
                 "demo-algebra-02",
@@ -92,6 +99,7 @@ class CourseStore:
                     "Bước 1: Nhân phân phối 3 vào (a + 2) để được 3a + 6.",
                     "Bước 2: Gom các hạng tử đồng dạng: (3a − a) + 6."
                 ],
+                ["Thu gọn biểu thức đại số", "Distributive Property", "Combining Like Terms"],
             ),
             (
                 "demo-algebra-03",
@@ -104,12 +112,23 @@ class CourseStore:
                     "Bước 1: Đổi 20% sang dạng thập phân (20 / 100 = 0,2) hoặc 1/5.",
                     "Bước 2: Nhân 0,2 với 150 (hoặc chia 150 cho 5)."
                 ],
+                ["Tỷ lệ phần trăm", "Percent Of", "Calculations with Percents"],
             ),
         ]
-        for question_id, topic, prompt, options, correct_index, explanation, hints in examples:
+        for question_id, topic, prompt, options, correct_index, explanation, hints, skills in examples:
             db.execute(
-                "INSERT INTO questions (id, topic, prompt, options_json, correct_index, explanation, hints_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (question_id, topic, prompt, json.dumps(options, ensure_ascii=False), correct_index, explanation, json.dumps(hints, ensure_ascii=False), now),
+                "INSERT INTO questions (id, topic, prompt, options_json, correct_index, explanation, hints_json, skills_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    question_id,
+                    topic,
+                    prompt,
+                    json.dumps(options, ensure_ascii=False),
+                    correct_index,
+                    explanation,
+                    json.dumps(hints, ensure_ascii=False),
+                    json.dumps(skills, ensure_ascii=False),
+                    now,
+                ),
             )
         assignment_id = "assignment-algebra-demo"
         db.execute(
@@ -122,34 +141,72 @@ class CourseStore:
         )
 
     @staticmethod
-    def _question(row: sqlite3.Row) -> dict[str, Any]:
-        raw_hints = row["hints_json"] if "hints_json" in row.keys() else "[]"
+    def _question(row: sqlite3.Row, include_embedding: bool = False) -> dict[str, Any]:
+        keys = row.keys()
+        raw_hints = row["hints_json"] if "hints_json" in keys else "[]"
         hints = json.loads(raw_hints or "[]")
         if not hints:
             hints = [
                 f"Bước 1: Xác định dữ kiện chính và quy tắc trong chủ đề {row['topic']}.",
                 "Bước 2: Kiểm tra lại phép biến đổi hoặc loại trừ đáp án không hợp lý trước khi nộp.",
             ]
-        return {
-            "id": row["id"], "topic": row["topic"], "prompt": row["prompt"],
+        raw_skills = row["skills_json"] if "skills_json" in keys else "[]"
+        skills = json.loads(raw_skills or "[]")
+        raw_emb = row["embedding_json"] if "embedding_json" in keys else None
+        payload: dict[str, Any] = {
+            "id": row["id"],
+            "topic": row["topic"],
+            "prompt": row["prompt"],
             "options": json.loads(row["options_json"]),
-            "correct_index": row["correct_index"], "explanation": row["explanation"],
+            "correct_index": row["correct_index"],
+            "explanation": row["explanation"],
             "hints": hints,
+            "skills": skills,
+            "has_embedding": bool(raw_emb),
             "created_at": row["created_at"],
         }
+        if include_embedding and raw_emb:
+            payload["embedding"] = json.loads(raw_emb)
+        return payload
 
     def list_questions(self) -> list[dict[str, Any]]:
         with self._connect() as db:
             return [self._question(row) for row in db.execute("SELECT * FROM questions ORDER BY created_at, id")]
 
+    def get_question(self, question_id: str, include_embedding: bool = False) -> Optional[dict[str, Any]]:
+        with self._connect() as db:
+            row = db.execute("SELECT * FROM questions WHERE id = ?", (question_id,)).fetchone()
+            return self._question(row, include_embedding=include_embedding) if row else None
+
+    def update_question_embedding(self, question_id: str, embedding: List[float]) -> None:
+        with self._connect() as db:
+            db.execute(
+                "UPDATE questions SET embedding_json = ? WHERE id = ?",
+                (json.dumps([round(float(x), 6) for x in embedding]), question_id),
+            )
+
     def create_question(self, payload: dict[str, Any]) -> dict[str, Any]:
         question_id = f"question-{uuid4().hex[:12]}"
         now = datetime.now(timezone.utc).isoformat()
         hints = [h.strip() for h in (payload.get("hints") or []) if str(h).strip()]
+        skills = [s.strip() for s in (payload.get("skills") or []) if str(s).strip()]
+        emb_raw = payload.get("embedding")
+        emb_json = json.dumps([round(float(x), 6) for x in emb_raw]) if emb_raw else None
         with self._connect() as db:
             db.execute(
-                "INSERT INTO questions (id, topic, prompt, options_json, correct_index, explanation, hints_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (question_id, payload["topic"], payload["prompt"], json.dumps(payload["options"], ensure_ascii=False), payload["correct_index"], payload["explanation"], json.dumps(hints, ensure_ascii=False), now),
+                "INSERT INTO questions (id, topic, prompt, options_json, correct_index, explanation, hints_json, skills_json, embedding_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    question_id,
+                    payload["topic"],
+                    payload["prompt"],
+                    json.dumps(payload["options"], ensure_ascii=False),
+                    payload["correct_index"],
+                    payload["explanation"],
+                    json.dumps(hints, ensure_ascii=False),
+                    json.dumps(skills, ensure_ascii=False),
+                    emb_json,
+                    now,
+                ),
             )
             row = db.execute("SELECT * FROM questions WHERE id = ?", (question_id,)).fetchone()
             return self._question(row)
@@ -171,7 +228,12 @@ class CourseStore:
             )
         return self.get_active_assignment(class_id, include_answers=True)
 
-    def get_active_assignment(self, class_id: str, include_answers: bool = False) -> dict[str, Any] | None:
+    def get_active_assignment(
+        self,
+        class_id: str,
+        include_answers: bool = False,
+        include_embeddings: bool = False,
+    ) -> dict[str, Any] | None:
         with self._connect() as db:
             row = db.execute(
                 "SELECT * FROM assignments WHERE class_id = ? AND status = 'active' ORDER BY created_at DESC LIMIT 1",
@@ -187,7 +249,7 @@ class CourseStore:
             payload = {
                 "id": row["id"], "class_id": row["class_id"], "title": row["title"],
                 "status": row["status"], "created_at": row["created_at"],
-                "questions": [self._question(question) for question in questions],
+                "questions": [self._question(question, include_embedding=include_embeddings) for question in questions],
             }
             if not include_answers:
                 for question in payload["questions"]:
@@ -195,7 +257,13 @@ class CourseStore:
                     question.pop("explanation", None)
             return payload
 
-    def get_assignment_answer(self, class_id: str, assignment_id: str, question_id: str) -> dict[str, Any] | None:
+    def get_assignment_answer(
+        self,
+        class_id: str,
+        assignment_id: str,
+        question_id: str,
+        include_embedding: bool = False,
+    ) -> dict[str, Any] | None:
         with self._connect() as db:
             row = db.execute(
                 "SELECT q.* FROM questions q "
@@ -204,4 +272,4 @@ class CourseStore:
                 "WHERE a.id = ? AND a.class_id = ? AND q.id = ?",
                 (assignment_id, class_id, question_id),
             ).fetchone()
-            return self._question(row) if row else None
+            return self._question(row, include_embedding=include_embedding) if row else None

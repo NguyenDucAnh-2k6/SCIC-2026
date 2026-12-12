@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import './TeacherPortal.css';
 
-const emptyDraft = { topic: 'Đại số', prompt: '', options: ['', '', '', ''], correct_index: 0, explanation: '', hintsText: '' };
+const emptyDraft = { topic: 'Đại số', skillsText: '', prompt: '', options: ['', '', '', ''], correct_index: 0, explanation: '', hintsText: '' };
 
 export default function TeacherPortal() {
   const [questions, setQuestions] = useState([]);
@@ -33,10 +33,15 @@ export default function TeacherPortal() {
         .split('\n')
         .map(line => line.trim())
         .filter(Boolean);
+      const skills = draft.skillsText
+        .split(',')
+        .map(item => item.trim())
+        .filter(Boolean);
       const response = await fetch('/v1/teacher/questions', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           topic: draft.topic,
+          skills,
           prompt: draft.prompt,
           options: draft.options.map(option => option.trim()),
           correct_index: draft.correct_index,
@@ -97,6 +102,7 @@ export default function TeacherPortal() {
             <div className="teacher-panel-title"><span className="step-number">01</span><div><h2>Tạo câu hỏi</h2><p>Câu hỏi được lưu vào ngân hàng để dùng lại.</p></div></div>
             <form onSubmit={saveQuestion}>
               <label>Chủ đề<input value={draft.topic} onChange={event => setDraft(current => ({ ...current, topic: event.target.value }))} required /></label>
+              <label>Kỹ năng Toán (cách nhau bằng dấu phẩy)<input value={draft.skillsText} onChange={event => setDraft(current => ({ ...current, skillsText: event.target.value }))} placeholder="Ví dụ: Phương trình bậc nhất, Chuyển vế đổi dấu" /></label>
               <label>Nội dung câu hỏi<textarea value={draft.prompt} onChange={event => setDraft(current => ({ ...current, prompt: event.target.value }))} placeholder="Nhập nội dung câu hỏi…" required minLength={5} /></label>
               <div className="options-title"><span>Các lựa chọn</span><small>Chọn đáp án đúng</small></div>
               <div className="teacher-options">
@@ -115,7 +121,7 @@ export default function TeacherPortal() {
             <div className="question-bank">
               {questions.map(question => <label className={`bank-question ${selected.includes(question.id) ? 'checked' : ''}`} key={question.id}>
                 <input type="checkbox" checked={selected.includes(question.id)} onChange={event => setSelected(current => event.target.checked ? [...current, question.id] : current.filter(id => id !== question.id))} />
-                <span><small>{question.topic}</small><b>{question.prompt}</b><em>{question.options.length} lựa chọn</em></span>
+                <span><small>{question.topic}{question.skills?.length ? ` · ${question.skills.join(', ')}` : ''}</small><b>{question.prompt}</b><em>{question.options.length} lựa chọn</em></span>
               </label>)}
               {!questions.length && <p className="bank-empty">Chưa có câu hỏi. Hãy tạo câu hỏi đầu tiên.</p>}
             </div>

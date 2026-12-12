@@ -155,8 +155,14 @@ class ClassroomDigitalTwinEnv:
 
         # Initialize student neural probe states consistently with DKT model if available
         if self.dkt_model is not None and self.probe_indices:
+            n_layers = getattr(
+                self.dkt_model,
+                "num_layers",
+                getattr(getattr(self.dkt_model, "gru", None), "num_layers", 1),
+            )
+            d_hid = getattr(self.dkt_model, "d_hidden", 128)
             for s in self.students:
-                s.hidden_state = torch.randn(1, 1, 128) * 0.05 + (s.mastery - 0.5) * 0.25
+                s.hidden_state = torch.randn(n_layers, 1, d_hid) * 0.05 + (s.mastery - 0.5) * 0.25
                 _, s.uncertainty = compute_probe_mastery(
                     self.dkt_model, s.hidden_state, self.probe_indices, 0
                 )

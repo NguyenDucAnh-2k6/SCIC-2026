@@ -12,9 +12,14 @@ import numpy as np
 import torch
 from tqdm import tqdm
 
-from classtwin.state_estimation.gru_dkt import GRUDKT
+from classtwin.state_estimation.gru_dkt import GRUDKT, load_gru_dkt_checkpoint
 from classtwin.state_estimation.calibration import compute_ece, compute_brier
 from classtwin.state_estimation.probe_mastery import compute_probe_mastery
+from classtwin.state_estimation.semantic_embedder import SemanticEmbedder, build_question_semantic_text
+from classtwin.state_estimation.semantic_gru_dkt import (
+    compute_semantic_probe_mastery,
+    load_semantic_gru_dkt_checkpoint,
+)
 from classtwin.policies.cql import DiscreteCQL
 from classtwin.policies.action_space import PEDAGOGICAL_ACTIONS, DEFAULT_DURATIONS_MINUTES, get_valid_action_mask
 from classtwin.policies.rules import RuleBasedPolicy
@@ -28,14 +33,12 @@ def evaluate_gru_dkt(model_path: Path) -> Dict[str, Any]:
         logger.warning(f"Model checkpoint not found at {model_path}. Skipping.")
         return {"status": "missing_checkpoint"}
 
-    state_dict = torch.load(model_path, map_location="cpu")
-    num_q = state_dict["q_embedding.weight"].shape[0] - 1
-    model = GRUDKT(num_questions=num_q, d_model=64, d_hidden=128, num_layers=1, dropout=0.0)
-    model.load_state_dict(state_dict)
-    model.eval()
+    model = load_gru_dkt_checkpoint(model_path)
+    if model is None:
+        return {"status": "missing_checkpoint"}
 
     probes = [101, 102, 103, 104, 105, 106, 107, 108]
-    hidden = torch.zeros(1, 1, 128)
+    hidden = torch.zeros(model.num_layers, 1, model.d_hidden)
     initial_mastery, initial_unc = compute_probe_mastery(model, hidden, probes, n_observed=0)
 
     q_seq = torch.tensor([[101, 102, 103, 104, 105, 106, 107, 108, 109, 110]], dtype=torch.long)
@@ -57,6 +60,7 @@ def evaluate_gru_dkt(model_path: Path) -> Dict[str, Any]:
 
     results = {
         "num_parameters": sum(p.numel() for p in model.parameters()),
+        "num_layers": model.num_layers,
         "initial_mastery": round(float(initial_mastery), 4),
         "post_correct_mastery": round(float(mastery_c), 4),
         "post_incorrect_mastery": round(float(mastery_inc), 4),
@@ -67,6 +71,60 @@ def evaluate_gru_dkt(model_path: Path) -> Dict[str, Any]:
         "sample_brier": round(float(brier_c), 4)
     }
     return results
+
+
+def evaluate_semantic_gru_dkt(model_path: Path) -> Dict[str, Any]:
+    if not model_path.exists():
+        logger.warning(f"Semantic checkpoint not found at {model_path}. Skipping.")
+        return {"status": "missing_checkpoint"}
+
+    model = load_semantic_gru_dkt_checkpoint(model_path)
+    if model is None:
+        return {"status": "missing_checkpoint"}
+
+    embedder = SemanticEmbedder(embed_url="", dim=model.d_emb)
+    math_texts = [
+        build_question_semantic_text("Đại số", "Giải phương trình 2x + 6 = 14", None, ["Linear Equations"]),
+        build_question_semantic_text("Đại số", "Tìm x biết 3x - 5 = 10", None, ["Solving Two-Step Equations"]),
+        build_question_semantic_text("Đại số", "Rút gọn 3(a + 2) - a", None, ["Distributive Property"]),
+    ]
+    probe_vecs, _ = embedder.embed_texts(math_texts)
+    hidden_c = torch.zeros(model.num_layers, 1, model.d_hidden)
+    hidden_inc = torch.zeros(model.num_layers, 1, model.d_hidden)
+    init_m, init_u = compute_semantic_probe_mastery(model, hidden_c, probe_vecs, n_observed=0)
+
+    for step_idx in range(6):
+        vec = probe_vecs[step_idx % len(probe_vecs)]
+        _, hidden_c = model.step_single(vec, 1.0, 10000.0, hidden_c)
+        _, hidden_inc = model.step_single(vec, 0.0, 10000.0, hidden_inc)
+
+    m_c, unc_c = compute_semantic_probe_mastery(model, hidden_c, probe_vecs, n_observed=6)
+    m_inc, _ = compute_semantic_probe_mastery(model, hidden_inc, probe_vecs, n_observed=6)
+
+    meta_file = model_path.parent.parent / "artifacts" / "semantic_metadata.json"
+    trained_meta = {}
+    if meta_file.exists():
+        try:
+            trained_meta = json.loads(meta_file.read_text(encoding="utf-8"))
+        except OSError:
+            trained_meta = {}
+
+    return {
+        "num_parameters": sum(p.numel() for p in model.parameters()),
+        "d_emb": model.d_emb,
+        "d_model": model.d_model,
+        "d_hidden": model.d_hidden,
+        "num_layers": model.num_layers,
+        "initial_mastery": round(float(init_m), 4),
+        "post_correct_mastery": round(float(m_c), 4),
+        "post_incorrect_mastery": round(float(m_inc), 4),
+        "mastery_responsiveness_delta": round(float(m_c - m_inc), 4),
+        "uncertainty_initial": round(float(init_u), 4),
+        "uncertainty_post_6_obs": round(float(unc_c), 4),
+        "trained_val_auc": trained_meta.get("val_auc"),
+        "trained_val_ece": trained_meta.get("val_ece"),
+        "trained_val_brier": trained_meta.get("val_brier"),
+    }
 
 def evaluate_policy_rollouts(
     policy_name: str,
@@ -165,14 +223,9 @@ def run_comprehensive_evaluation(
 
     dkt_path = models_dir / "gru_dkt.pt"
     dkt_results = evaluate_gru_dkt(dkt_path)
+    semantic_dkt_results = evaluate_semantic_gru_dkt(models_dir / "semantic_gru_dkt.pt")
 
-    dkt_model = None
-    if dkt_path.exists():
-        state_dict = torch.load(dkt_path, map_location="cpu")
-        num_q = state_dict["q_embedding.weight"].shape[0] - 1
-        dkt_model = GRUDKT(num_questions=num_q, d_model=64, d_hidden=128, num_layers=1, dropout=0.0)
-        dkt_model.load_state_dict(state_dict)
-        dkt_model.eval()
+    dkt_model = load_gru_dkt_checkpoint(dkt_path) if dkt_path.exists() else None
 
     def uniform_random_policy(state, mask, env):
         valid = [i for i, m in enumerate(mask) if m == 1]
@@ -224,6 +277,7 @@ def run_comprehensive_evaluation(
     full_report = {
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%SZ"),
         "state_estimator": dkt_results,
+        "semantic_state_estimator": semantic_dkt_results,
         "policies": policy_reports
     }
     report_file = artifacts_dir / "evaluation_report.json"

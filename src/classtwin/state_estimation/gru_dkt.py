@@ -20,6 +20,7 @@ class GRUDKT(nn.Module):
         self.num_questions = num_questions
         self.d_model = d_model
         self.d_hidden = d_hidden
+        self.num_layers = num_layers
 
         self.q_embedding = nn.Embedding(num_questions + 1, d_model, padding_idx=0)
         self.elapsed_proj = nn.Linear(1, d_model // 2)
@@ -58,6 +59,11 @@ class GRUDKT(nn.Module):
         el_emb = self.elapsed_proj(elapsed_logs.unsqueeze(-1))  # [B, L, d_model // 2]
 
         x = torch.cat([q_emb, resp, el_emb], dim=-1)  # [B, L, in_dim]
+        if hidden_state is not None and hidden_state.ndim == 3 and hidden_state.shape[0] != self.num_layers:
+            if hidden_state.shape[0] == 1 and self.num_layers > 1:
+                hidden_state = hidden_state.repeat(self.num_layers, 1, 1)
+            elif hidden_state.shape[0] > self.num_layers:
+                hidden_state = hidden_state[-self.num_layers :].contiguous()
         gru_out, last_hidden = self.gru(x, hidden_state)  # [B, L, d_hidden]
         gru_out = self.dropout(gru_out)
         logits = self.out_proj(gru_out)  # [B, L, num_questions + 1]
@@ -96,11 +102,13 @@ def load_gru_dkt_checkpoint(checkpoint_path: Path) -> Optional[GRUDKT]:
     num_questions = int(q_weight.shape[0]) - 1
     d_model = int(q_weight.shape[1])
     d_hidden = int(out_weight.shape[1])
+    layer_keys = [k for k in state_dict.keys() if k.startswith("gru.weight_ih_l") and "_reverse" not in k]
+    num_layers = max(1, len(layer_keys))
     model = GRUDKT(
         num_questions=num_questions,
         d_model=d_model,
         d_hidden=d_hidden,
-        num_layers=1,
+        num_layers=num_layers,
         dropout=0.0,
     )
     model.load_state_dict(state_dict)

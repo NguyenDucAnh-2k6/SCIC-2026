@@ -206,7 +206,42 @@ Các API endpoints sẵn sàng phục vụ giảng đường:
 * `GET /v1/classes/{class_id}/state`: Lấy snapshot trạng thái tổng hợp của lớp học (độ trễ $< 1\text{s}$).
 * `POST /v1/recommendations`: Nhận gợi ý can thiệp sư phạm tối ưu kèm giải thích và kịch bản mô phỏng What-if.
 * `POST /v1/teacher-decisions`: Ghi nhận quyết định phê duyệt/tùy biến của giảng viên (Human-in-the-Loop).
-* `POST /v1/simulations`: Chạy mô phỏng phản thực Monte-Carlo cho danh sách hành động ứng viên. <br>
+* `POST /v1/simulations`: Chạy mô phỏng phản thực Monte-Carlo cho danh sách hành động ứng viên.
+
+---
+
+## 🧠 Semantic Math GRU-DKT (Embedding Service + Modal Runner)
+
+Để kích hoạt **chuyển giao tri thức theo ngữ nghĩa cho môn Toán (trắc nghiệm & kỹ năng)** mà vẫn giữ container Render Free nhẹ bộ nhớ, bạn có **2 cách miễn phí** để cấp dịch vụ embedding (không cần nâng cấp HF PRO Spaces):
+
+### 1. Chọn dịch vụ Embedding (1 trong 2 cách miễn phí)
+- **Cách A — Deploy serverless trên Modal (khuyên dùng, ổn định cho demo):**
+  ```bash
+  pip install modal
+  modal setup
+  modal deploy modal_runner/embed_service.py
+  ```
+  Sao chép URL `https://...classtwin-embed.modal.run` in ra và gán vào `.env` (local) hoặc **Render Dashboard → Environment**:
+  ```bash
+  CLASSTWIN_EMBED_URL=https://<workspace>--classtwin-embed.modal.run
+  ```
+- **Cách B — Gọi trực tiếp Hugging Face Inference Router bằng `HF_TOKEN` miễn phí:**
+  Chỉ cần đặt biến môi trường `HF_TOKEN=hf_xxx` (với quyền *Make calls to Inference Providers*) trong `.env` hoặc Render Environment. Khi chưa đặt `CLASSTWIN_EMBED_URL`, `SemanticEmbedder` tự động gọi `https://router.huggingface.co/hf-inference/models/intfloat/multilingual-e5-small/pipeline/feature-extraction`. *(Lưu ý: `scripts/deploy_hf_space.py` chỉ dùng được nếu tài khoản có Hugging Face PRO vì HF hiện thu phí Docker/Gradio Spaces.)*
+
+> Nếu chưa cấu hình cả `CLASSTWIN_EMBED_URL` lẫn `HF_TOKEN` hoặc dịch vụ ngoài bị gián đoạn, hệ thống tự động fallback sang băm ngữ nghĩa Toán song ngữ (`SemanticEmbedder`), không làm gián đoạn LMS.
+
+### 2. Huấn luyện Quy mô Lớn toàn bộ GRU + RL + Evaluation bằng Modal (`modal_runner/`)
+> Lưu ý: `modal deploy modal_runner/embed_service.py` **chỉ tạo API `/embed`**, còn để train các mô hình hãy dùng `modal run`.
+
+```bash
+# Chỉ cần chạy 1 lệnh duy nhất: tự kiểm tra & upload các dữ liệu còn thiếu từ data/ lên Modal Volume,
+# sau đó train toàn bộ GRU-DKT (76M tương tác) + Semantic-GRU-DKT + CQL + IRL-CQL + Benchmark Evaluation (A10G GPU + 64GB RAM)
+modal run modal_runner/run_full_pipeline.py
+```
+Xem hướng dẫn đầy đủ (bao gồm train riêng nhánh Semantic Toán hoặc tải lại checkpoint từ Volume `classtwin-outputs`) tại [`modal_runner/README.md`](file:///d:/SCIC%202026/SCIC-2026/modal_runner/README.md). Hoặc chạy thử nhánh Semantic cục bộ qua CLI thống nhất:
+```bash
+python scripts/pipeline.py --stage semantic-estimator --estimator-epochs 5 --max-math-rows 50000
+```
 ---
 
 ## 📄 Tài liệu Đề án (LaTeX & PDF)

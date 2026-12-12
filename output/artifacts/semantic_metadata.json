@@ -1,0 +1,21 @@
+{
+  "model_type": "SemanticGRUDKT",
+  "d_emb": 384,
+  "d_model": 96,
+  "d_hidden": 128,
+  "num_layers": 2,
+  "epochs": 12,
+  "num_unique_skills_or_questions": 25402,
+  "num_sequences": 24151,
+  "source_counts": {
+    "assistments": 446844,
+    "bridge_to_algebra": 3679199,
+    "extra_jsonl": 0
+  },
+  "train_loss": 0.2535,
+  "val_loss": 0.2545,
+  "val_ece": 0.0087,
+  "val_brier": 0.0763,
+  "val_auc": 0.8814,
+  "elapsed_s": 72.19
+}

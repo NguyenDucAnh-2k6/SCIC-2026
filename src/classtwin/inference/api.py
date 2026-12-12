@@ -29,6 +29,12 @@ from ..policies.cql import DiscreteCQL
 from ..policies.action_space import PEDAGOGICAL_ACTIONS
 from ..state_estimation.gru_dkt import GRUDKT, load_gru_dkt_checkpoint
 from ..state_estimation.probe_mastery import compute_probe_mastery
+from ..state_estimation.semantic_embedder import SemanticEmbedder, build_question_semantic_text
+from ..state_estimation.semantic_gru_dkt import (
+    SemanticGRUDKT,
+    compute_semantic_probe_mastery,
+    load_semantic_gru_dkt_checkpoint,
+)
 
 repo_root = Path(__file__).resolve().parent.parent.parent.parent
 
@@ -53,6 +59,17 @@ if dkt_model_path.exists():
         dkt_inst = load_gru_dkt_checkpoint(dkt_model_path)
     except Exception:
         dkt_inst = None
+
+# Load trained Semantic-GRU-DKT Model (Option A: Math Skills + MCQ) if exists
+semantic_dkt_model_path = repo_root / "output" / "models" / "semantic_gru_dkt.pt"
+semantic_dkt_inst: Optional[SemanticGRUDKT] = None
+if semantic_dkt_model_path.exists():
+    try:
+        semantic_dkt_inst = load_semantic_gru_dkt_checkpoint(semantic_dkt_model_path)
+    except Exception:
+        semantic_dkt_inst = None
+
+semantic_embedder = SemanticEmbedder(dim=semantic_dkt_inst.d_emb if semantic_dkt_inst is not None else 384)
 
 # Load trained CQL Policy (Explicit Reward) if exists
 cql_model_path = repo_root / "output" / "models" / "cql_policy.pt"
@@ -96,6 +113,18 @@ def _safe_nonnegative_int(value: Any) -> int:
         return 0
 
 
+def _reshape_dkt_hidden(raw_hidden: Any, model: GRUDKT) -> torch.Tensor:
+    n_layers = getattr(model, "num_layers", getattr(getattr(model, "gru", None), "num_layers", 1))
+    d_hid = model.d_hidden
+    arr = np.asarray(raw_hidden, dtype=np.float32)
+    if arr.size == n_layers * d_hid:
+        return torch.from_numpy(arr.reshape(n_layers, 1, d_hid))
+    if arr.size == d_hid:
+        base = torch.from_numpy(arr.reshape(1, 1, d_hid))
+        return base.repeat(n_layers, 1, 1) if n_layers > 1 else base
+    return torch.zeros((n_layers, 1, d_hid), dtype=torch.float32)
+
+
 def _resolve_dkt_question_idx(question_id: Any, model: GRUDKT) -> int:
     raw = str(question_id or "0")
     if raw in _QUESTION_VOCAB:
@@ -108,6 +137,52 @@ def _resolve_dkt_question_idx(question_id: Any, model: GRUDKT) -> int:
         if 1 <= idx <= model.num_questions:
             return idx
     return 1 + (zlib.crc32(raw.encode("utf-8")) % max(1, model.num_questions))
+
+
+def _ensure_question_embedding(question: Dict[str, Any]) -> np.ndarray:
+    existing = question.get("embedding")
+    if isinstance(existing, list) and len(existing) == semantic_embedder.dim:
+        return np.asarray(existing, dtype=np.float32)
+    text = build_question_semantic_text(
+        topic=str(question.get("topic") or ""),
+        prompt=str(question.get("prompt") or ""),
+        options=question.get("options"),
+        skills=question.get("skills"),
+    )
+    vec, _ = semantic_embedder.embed_one(text, prefix="passage: ")
+    if question.get("id"):
+        course_store.update_question_embedding(str(question["id"]), vec.tolist())
+    return vec
+
+
+def _resolve_semantic_question_and_probes(
+    class_id: str,
+    event: Dict[str, Any],
+) -> tuple[Optional[np.ndarray], List[np.ndarray]]:
+    q_id = event.get("question_id")
+    q_row = course_store.get_question(str(q_id), include_embedding=True) if q_id else None
+    q_emb: Optional[np.ndarray] = None
+    if q_row is not None:
+        q_emb = _ensure_question_embedding(q_row)
+    elif event.get("question_text") or event.get("skills"):
+        text = build_question_semantic_text(
+            topic=str(event.get("topic") or "Toán học"),
+            prompt=str(event.get("question_text") or ""),
+            skills=event.get("skills"),
+        )
+        q_emb, _ = semantic_embedder.embed_one(text, prefix="passage: ")
+
+    if q_emb is None:
+        return None, []
+
+    probe_embs: List[np.ndarray] = []
+    active = course_store.get_active_assignment(class_id, include_answers=False, include_embeddings=True)
+    if active and active.get("questions"):
+        for q_item in active["questions"]:
+            probe_embs.append(_ensure_question_embedding(q_item))
+    if not probe_embs:
+        probe_embs.append(q_emb)
+    return q_emb, probe_embs
 
 
 def _build_event_state_snapshot(
@@ -207,15 +282,44 @@ def _apply_quiz_answer_to_student(
         confidence *= 0.8
 
     new_hidden = curr["hidden"]
+    new_semantic_hidden = curr.get("semantic_hidden")
     probe_m = float(curr.get("probe_mastery", prev_m))
     probe_unc = float(curr.get("uncertainty", 1.0))
     dkt_used = False
+    semantic_used = False
 
-    if dkt_inst is not None:
-        hidden_vec = np.asarray(curr["hidden"], dtype=np.float32).reshape(-1)
-        if hidden_vec.shape[0] != dkt_inst.d_hidden:
-            hidden_vec = np.zeros(dkt_inst.d_hidden, dtype=np.float32)
-        hidden_t = torch.from_numpy(hidden_vec).view(1, 1, dkt_inst.d_hidden)
+    if semantic_dkt_inst is not None:
+        q_emb, probe_embs = _resolve_semantic_question_and_probes(class_id, event)
+        if q_emb is not None and probe_embs:
+            raw_sem = curr.get("semantic_hidden")
+            if raw_sem is not None:
+                sem_vec = np.asarray(raw_sem, dtype=np.float32)
+                sem_t = torch.from_numpy(sem_vec).view(semantic_dkt_inst.num_layers, 1, semantic_dkt_inst.d_hidden)
+            else:
+                sem_t = torch.zeros((semantic_dkt_inst.num_layers, 1, semantic_dkt_inst.d_hidden), dtype=torch.float32)
+
+            n_obs_curr = int(curr.get("n_obs", 0))
+            prev_probe_m, _ = compute_semantic_probe_mastery(
+                semantic_dkt_inst, sem_t, probe_embs, n_observed=n_obs_curr
+            )
+            _, next_sem_t = semantic_dkt_inst.step_single(
+                q_emb=q_emb,
+                response=1.0 if is_correct else 0.0,
+                elapsed_ms=float(max(100, response_ms)),
+                hidden_state=sem_t,
+            )
+            probe_m, probe_unc = compute_semantic_probe_mastery(
+                semantic_dkt_inst, next_sem_t, probe_embs, n_observed=n_obs_curr + 1
+            )
+            probe_delta = probe_m - prev_probe_m
+            new_semantic_hidden = next_sem_t.detach().cpu().numpy().astype(np.float32)
+            semantic_used = True
+            dkt_used = True
+            step_delta = (0.04 * confidence + max(0.0, probe_delta)) if is_correct else (-0.045 + min(0.0, probe_delta))
+            new_m = min(1.0, max(0.0, prev_m + step_delta))
+
+    if not semantic_used and dkt_inst is not None:
+        hidden_t = _reshape_dkt_hidden(curr["hidden"], dkt_inst)
         prev_probe_m, _ = compute_probe_mastery(
             dkt_inst, hidden_t, DEFAULT_PROBE_INDICES, n_observed=int(curr.get("n_obs", 0))
         )
@@ -230,11 +334,11 @@ def _apply_quiz_answer_to_student(
             dkt_inst, next_hidden, DEFAULT_PROBE_INDICES, n_observed=int(curr.get("n_obs", 0)) + 1
         )
         probe_delta = probe_m - prev_probe_m
-        new_hidden = next_hidden[-1, 0].detach().cpu().numpy().astype(np.float32)
+        new_hidden = next_hidden[:, 0, :].detach().cpu().numpy().astype(np.float32)
         dkt_used = True
         step_delta = (0.04 * confidence + max(0.0, probe_delta)) if is_correct else (-0.045 + min(0.0, probe_delta))
         new_m = min(1.0, max(0.0, prev_m + step_delta))
-    else:
+    elif not semantic_used:
         delta = 0.05 * confidence if is_correct else -0.05
         new_m = min(1.0, max(0.0, prev_m + delta))
 
@@ -247,6 +351,8 @@ def _apply_quiz_answer_to_student(
         probe_mastery=round(float(probe_m), 4),
         uncertainty=round(float(probe_unc), 4),
         dkt_active=dkt_used,
+        semantic_hidden=new_semantic_hidden,
+        semantic_active=semantic_used,
     )
 
     if build_snapshot:
@@ -258,6 +364,7 @@ def _apply_quiz_answer_to_student(
         "probe_mastery": round(float(probe_m), 4),
         "uncertainty": round(float(probe_unc), 4),
         "dkt_active": dkt_used,
+        "semantic_active": semantic_used,
     }
 
 
@@ -272,9 +379,12 @@ def _sync_event_to_demo_env(class_id: str, student_id: str, event: Dict[str, Any
         learner.uncertainty = float(update_info["uncertainty"])
         learner.n_observed += 1
         state_entry = store.get_or_create_student_state(class_id, student_id)
-        hidden_arr = np.asarray(state_entry["hidden"], dtype=np.float32).reshape(-1)
-        if hidden_arr.shape[0] == 128:
-            learner.hidden_state = torch.from_numpy(hidden_arr).view(1, 1, 128)
+        if dkt_inst is not None:
+            learner.hidden_state = _reshape_dkt_hidden(state_entry["hidden"], dkt_inst)
+        else:
+            hidden_arr = np.asarray(state_entry["hidden"], dtype=np.float32).reshape(-1)
+            if hidden_arr.shape[0] == 128:
+                learner.hidden_state = torch.from_numpy(hidden_arr).view(1, 1, 128)
         if "is_correct" in event:
             err_rate = event.get("step_error_rate")
             learner.step_error_rate = float(err_rate) if err_rate is not None else (0.0 if bool(event["is_correct"]) else 1.0)
@@ -391,6 +501,7 @@ class QuestionCreateRequest(BaseModel):
     correct_index: int = Field(..., ge=0)
     explanation: str = Field(default="", max_length=1000)
     hints: List[str] = Field(default_factory=list)
+    skills: List[str] = Field(default_factory=list)
 
 class AssignmentPublishRequest(BaseModel):
     class_id: str = "class_scic_01"
@@ -559,7 +670,10 @@ def create_teacher_question(req: QuestionCreateRequest):
         raise HTTPException(status_code=422, detail="correct_index phải trỏ đến một lựa chọn hiện có.")
     if any(not option.strip() for option in req.options):
         raise HTTPException(status_code=422, detail="Các lựa chọn không được để trống.")
-    return course_store.create_question(req.model_dump())
+    created = course_store.create_question(req.model_dump())
+    _ensure_question_embedding(created)
+    created["has_embedding"] = True
+    return created
 
 @app.post("/v1/teacher/assignments", status_code=status.HTTP_201_CREATED)
 def publish_teacher_assignment(req: AssignmentPublishRequest):
@@ -632,10 +746,16 @@ def submit_student_answer(assignment_id: str, req: StudentAnswerRequest):
         "mastery": state["mastery"] if state else None,
         "probe_mastery": state["probe_mastery"] if state else None,
         "uncertainty": state["uncertainty"] if state else None,
-        "dkt_active": dkt_inst is not None,
+        "dkt_active": bool(update_meta.get("dkt_active", dkt_inst is not None or semantic_dkt_inst is not None)),
+        "semantic_active": bool(update_meta.get("semantic_active", False)),
+        "embed_provider": semantic_embedder.last_provider,
         "inference_log": [
             f"[LMS] Chấm đáp án {req.question_id}: {'Đúng' if is_correct else 'Sai'} (first_click={req.first_click_ms or req.response_ms}ms, hints={req.hints_used}, attempts={req.attempts}).",
-            f"[GRU-DKT] {'Cập nhật hidden state h ∈ ℝ¹²⁸ & Probe Mastery' if dkt_inst is not None else 'Fallback heuristic'}: mastery {update_meta.get('prev_mastery', 0.5):.3f} → {update_meta.get('new_mastery', 0.5):.3f}.",
+            (
+                f"[Semantic-GRU-DKT] Cập nhật vector kỹ năng ({semantic_embedder.last_provider}) & Probe Mastery theo bài giao: "
+                if update_meta.get("semantic_active")
+                else f"[GRU-DKT] {'Cập nhật hidden state h ∈ ℝ¹²⁸ & Probe Mastery' if dkt_inst is not None else 'Fallback heuristic'}: "
+            ) + f"mastery {update_meta.get('prev_mastery', 0.5):.3f} → {update_meta.get('new_mastery', 0.5):.3f}.",
             f"[Digital Engine] Đồng bộ vector trạng thái 32 chiều & ClassroomDigitalTwinEnv.",
         ],
         "state_snapshot": state["state_snapshot"] if state else None,
@@ -650,6 +770,14 @@ def get_policies_status():
             "num_questions": dkt_inst.num_questions if dkt_inst is not None else None,
             "d_hidden": dkt_inst.d_hidden if dkt_inst is not None else None,
             "description": "GRU-DKT Neural Knowledge Tracing (h_{i,t} ∈ ℝ¹²⁸ + Probe Mastery Decoder)"
+        },
+        "semantic_dkt_estimator": {
+            "loaded": semantic_dkt_inst is not None,
+            "path": str(semantic_dkt_model_path),
+            "d_emb": semantic_dkt_inst.d_emb if semantic_dkt_inst is not None else None,
+            "d_hidden": semantic_dkt_inst.d_hidden if semantic_dkt_inst is not None else None,
+            "embedder": semantic_embedder.status(),
+            "description": "Semantic-GRU-DKT (Option A: Math Skills & MCQ Transfer Learning)"
         },
         "cql_explicit": {
             "loaded": cql_inst is not None,
@@ -842,9 +970,12 @@ def demo_init_classroom(req: DemoInitRequest):
             if observed is not None:
                 learner.mastery = observed["mastery"]
                 raw_state = store.get_or_create_student_state(req.class_id, profile["id"])
-                hidden_arr = np.asarray(raw_state["hidden"], dtype=np.float32).reshape(-1)
-                if hidden_arr.shape[0] == 128 and np.any(hidden_arr != 0.0):
-                    learner.hidden_state = torch.from_numpy(hidden_arr).view(1, 1, 128)
+                hidden_arr = np.asarray(raw_state["hidden"], dtype=np.float32)
+                if np.any(hidden_arr != 0.0):
+                    if dkt_inst is not None:
+                        learner.hidden_state = _reshape_dkt_hidden(hidden_arr, dkt_inst)
+                    elif hidden_arr.size == 128:
+                        learner.hidden_state = torch.from_numpy(hidden_arr.reshape(1, 1, 128))
     elif observed_students:
         env.students = env.students[: len(observed_students)]
         env.cohort_size = len(env.students)
@@ -865,7 +996,7 @@ def demo_init_classroom(req: DemoInitRequest):
     display_names = {row.get("id"): row.get("display_name") for row in demo_roster}
     for idx, s in enumerate(env.students):
         student_id = s.student_id or f"u10{idx:03d}"
-        hidden_vec = s.hidden_state[-1, 0].cpu().numpy() if s.hidden_state is not None else np.zeros(128, dtype=np.float32)
+        hidden_vec = s.hidden_state[:, 0, :].cpu().numpy() if s.hidden_state is not None else np.zeros(128, dtype=np.float32)
         store.update_student_state(
             class_id=req.class_id,
             student_id=student_id,
@@ -934,7 +1065,7 @@ def demo_step_classroom(req: DemoStepRequest):
             s.attention = snap["attention"]
             s.fatigue = snap["fatigue"]
         else:
-            hidden_vec = s.hidden_state[-1, 0].cpu().numpy() if s.hidden_state is not None else np.zeros(128, dtype=np.float32)
+            hidden_vec = s.hidden_state[:, 0, :].cpu().numpy() if s.hidden_state is not None else np.zeros(128, dtype=np.float32)
             store.update_student_state(
                 class_id=req.class_id,
                 student_id=s.student_id,

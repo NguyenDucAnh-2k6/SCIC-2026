@@ -1,6 +1,6 @@
 {
-  "policy_type": "Discrete-CQL-EXPLICIT",
-  "reward_mode": "explicit",
+  "policy_type": "Discrete-CQL-IRL",
+  "reward_mode": "irl",
   "d_state": 32,
   "actions": [
     "lecture",
@@ -10,9 +10,9 @@
     "break"
   ],
   "cql_alpha": 1.0,
-  "final_loss": 6.965746879577637,
-  "action_entropy": 2.247,
-  "normalized_entropy": 0.968,
+  "final_loss": 38.24906921386719,
+  "action_entropy": 1.326,
+  "normalized_entropy": 0.571,
   "mode_collapse": false,
-  "checkpoint_sha256": "2e7d2367742750e8f12ed4c934812ecb75bc3ecb66a7bf5861ff175e5e553900"
+  "checkpoint_sha256": "67aa145780efed20ea8ed14882561034601380b8f6f44f1c984dbe36f1a1586d"
 }

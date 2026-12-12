@@ -64,3 +64,21 @@ def test_multi_source_scenario_generator():
     assert rollouts["next_states"].shape[1] == 32
     assert len(rollouts["actions"]) == len(rollouts["rewards"])
     assert rollouts["total_transitions"] > 0
+
+def test_multilayer_dkt_in_classroom_env():
+    from src.classtwin.state_estimation.gru_dkt import GRUDKT
+    dkt_2layer = GRUDKT(num_questions=50, d_model=32, d_hidden=128, num_layers=2)
+    env = ClassroomDigitalTwinEnv(
+        cohort_size=10,
+        episode_duration_minutes=20.0,
+        use_real_data=False,
+        dkt_model=dkt_2layer,
+        probe_indices=[1, 2, 3, 4],
+        seed=42,
+    )
+    s0 = env.reset()
+    assert s0.shape == (32,)
+    assert env.students[0].hidden_state.shape == (2, 1, 128)
+    s1, _, _, _ = env.step("quiz", duration_minutes=3.0)
+    assert s1.shape == (32,)
+    assert env.students[0].hidden_state.shape == (2, 1, 128)

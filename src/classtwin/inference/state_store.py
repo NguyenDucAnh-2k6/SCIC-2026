@@ -26,12 +26,14 @@ class ClassroomStateStore:
         if student_id not in self._student_states[class_id]:
             self._student_states[class_id][student_id] = {
                 "hidden": np.zeros(d_hidden, dtype=np.float32),
+                "semantic_hidden": None,
                 "last_ts": 0,
                 "n_obs": 0,
                 "mastery_estimate": 0.5,
                 "probe_mastery": 0.5,
                 "uncertainty": 1.0,
                 "dkt_active": False,
+                "semantic_active": False,
                 "recent_events": [],
                 "telemetry": {},
                 "state_snapshot": None,
@@ -48,6 +50,8 @@ class ClassroomStateStore:
         probe_mastery: Optional[float] = None,
         uncertainty: Optional[float] = None,
         dkt_active: Optional[bool] = None,
+        semantic_hidden: Optional[np.ndarray] = None,
+        semantic_active: Optional[bool] = None,
     ) -> None:
         state = self.get_or_create_student_state(class_id, student_id, len(hidden))
         state["hidden"] = hidden
@@ -60,6 +64,10 @@ class ClassroomStateStore:
             state["uncertainty"] = uncertainty
         if dkt_active is not None:
             state["dkt_active"] = dkt_active
+        if semantic_hidden is not None:
+            state["semantic_hidden"] = semantic_hidden
+        if semantic_active is not None:
+            state["semantic_active"] = semantic_active
 
     def record_learning_event(self, class_id: str, student_id: str, event: Dict[str, Any]) -> None:
         state = self.get_or_create_student_state(class_id, student_id)
@@ -99,6 +107,7 @@ class ClassroomStateStore:
             "probe_mastery": state.get("probe_mastery", state["mastery_estimate"]),
             "uncertainty": state.get("uncertainty", 1.0),
             "dkt_active": bool(state.get("dkt_active", False)),
+            "semantic_active": bool(state.get("semantic_active", False)),
             "n_obs": state["n_obs"],
             "last_ts": state["last_ts"],
             "recent_events": list(state.get("recent_events", [])),
@@ -114,6 +123,7 @@ class ClassroomStateStore:
                 "probe_mastery": state.get("probe_mastery", state["mastery_estimate"]),
                 "uncertainty": state.get("uncertainty", 1.0),
                 "dkt_active": bool(state.get("dkt_active", False)),
+                "semantic_active": bool(state.get("semantic_active", False)),
                 "n_obs": state["n_obs"],
                 "last_ts": state["last_ts"],
                 "recent_events": list(state.get("recent_events", [])),
