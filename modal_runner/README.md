@@ -66,8 +66,8 @@ modal run modal_runner/run_full_pipeline.py \
   --policy-steps 30000 \
   --eval-episodes 30
 
-# Chạy tiếp phần còn dang dở (tự bỏ qua các model đã có checkpoint trên classtwin-outputs)
-modal run --detach modal_runner/run_full_pipeline.py --resume --skip-upload
+# Chạy tiếp phần còn dang dở (tự di dời trọng số cũ vào gru_standard/ & semantic_gru/, giữ nguyên gru_dkt.pt & semantic_gru_dkt.pt và chỉ train nốt RL cho semantic_gru)
+modal run --detach modal_runner/run_full_pipeline.py --resume --skip-upload --rl-track semantic_gru
 
 # Chạy bỏ qua bước GRU-DKT cũ nếu bạn chỉ muốn train lại Semantic + RL + Eval
 modal run modal_runner/run_full_pipeline.py --skip-dkt

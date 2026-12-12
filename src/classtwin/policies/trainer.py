@@ -19,6 +19,7 @@ from classtwin.policies.rules import RuleBasedPolicy
 from classtwin.policies.irl import MaximumEntropyIRL, generate_expert_demonstrations
 from classtwin.twin.classroom_env import ClassroomDigitalTwinEnv
 from classtwin.utils.logging import get_logger
+from classtwin.utils.model_paths import TRACK_SEMANTIC, TRACK_STANDARD, get_track_models_dir, resolve_model_file
 
 logger = get_logger("classtwin.policies.trainer")
 
@@ -36,42 +37,70 @@ def train_cql_policy(
     train_steps: int = 50,
     reward_mode: str = "explicit",
     data_root: Optional[Path] = None,
-    use_cache: bool = True
+    use_cache: bool = True,
+    estimator_track: str = TRACK_SEMANTIC,
+    semantic_probe_embs: Optional[np.ndarray] = None,
 ) -> Tuple[Path, Dict[str, Any]]:
     """
     Trains Discrete CQL policy over multi-source Digital Twin environment.
-    Supports caching simulated transition buffers for instant subsequent training.
+    Supports separate tracks:
+    - `semantic_gru` (primary): rolls out with SemanticGRUDKT and saves under `models/semantic_gru/`
+    - `gru_standard` (fallback): rolls out with classic GRUDKT and saves under `models/gru_standard/`
     """
-    logger.info(f"=== STAGE: DIGITAL TWIN SIMULATION & OFFLINE RL POLICY (CQL - {reward_mode.upper()}) ===")
-    models_dir = output_dir / "models"
-    artifacts_dir = output_dir / "artifacts"
+    track = estimator_track if estimator_track in (TRACK_SEMANTIC, TRACK_STANDARD) else TRACK_SEMANTIC
+    logger.info(
+        f"=== STAGE: DIGITAL TWIN SIMULATION & OFFLINE RL POLICY "
+        f"(CQL - {reward_mode.upper()} | TRACK={track}) ==="
+    )
+    models_root = Path(output_dir) / "models"
+    track_models_dir = get_track_models_dir(Path(output_dir), track)
+    artifacts_dir = Path(output_dir) / "artifacts"
     cache_dir = (data_root or Path("data")) / "cache"
-    models_dir.mkdir(parents=True, exist_ok=True)
+    track_models_dir.mkdir(parents=True, exist_ok=True)
     artifacts_dir.mkdir(parents=True, exist_ok=True)
     cache_dir.mkdir(parents=True, exist_ok=True)
 
     d_root = data_root or Path(getattr(cfg.data, "data_root", "data"))
     use_real = getattr(cfg.twin, "use_real_data", True)
     cid = getattr(cfg.twin, "class_id", 12262)
-    dkt_ckpt = models_dir / "gru_dkt.pt"
     d_state_dim = getattr(cfg.policy, "d_state", 32)
-
     d_datasets = getattr(cfg.data, "datasets", {})
 
-    env = ClassroomDigitalTwinEnv(
-        cohort_size=getattr(cfg.twin, "default_cohort_size", 53),
-        use_real_data=use_real,
-        class_id=cid,
-        d_state=d_state_dim,
-        seed=42,
-        dkt_model_path=dkt_ckpt if dkt_ckpt.exists() else None,
-        reward_mode=reward_mode,
-        randomize_cohort=True,
-        data_root=d_root,
-        datasets_cfg=d_datasets
-    )
-    if env.dkt_model is not None:
-        logger.info(f"Connected trained GRU-DKT model ({dkt_ckpt}) into ClassroomDigitalTwinEnv for Neural State Estimation.")
+    sem_ckpt = resolve_model_file(models_root, TRACK_SEMANTIC, "semantic_gru_dkt.pt")
+    std_ckpt = resolve_model_file(models_root, TRACK_STANDARD, "gru_dkt.pt")
+
+    if track == TRACK_SEMANTIC and sem_ckpt is not None:
+        env = ClassroomDigitalTwinEnv(
+            cohort_size=getattr(cfg.twin, "default_cohort_size", 53),
+            use_real_data=use_real,
+            class_id=cid,
+            d_state=d_state_dim,
+            seed=42,
+            semantic_dkt_model_path=sem_ckpt,
+            semantic_probe_embs=semantic_probe_embs,
+            reward_mode=reward_mode,
+            randomize_cohort=True,
+            data_root=d_root,
+            datasets_cfg=d_datasets,
+        )
+        logger.info(f"Connected Semantic-GRU-DKT ({sem_ckpt}) into ClassroomDigitalTwinEnv for RL training.")
+    else:
+        if track == TRACK_SEMANTIC and sem_ckpt is None:
+            logger.warning("Semantic-GRU checkpoint not found; falling back to GRU-DKT for RL rollouts.")
+        env = ClassroomDigitalTwinEnv(
+            cohort_size=getattr(cfg.twin, "default_cohort_size", 53),
+            use_real_data=use_real,
+            class_id=cid,
+            d_state=d_state_dim,
+            seed=42,
+            dkt_model_path=std_ckpt,
+            reward_mode=reward_mode,
+            randomize_cohort=True,
+            data_root=d_root,
+            datasets_cfg=d_datasets,
+        )
+        if env.dkt_model is not None:
+            logger.info(f"Connected GRU-DKT ({std_ckpt}) into ClassroomDigitalTwinEnv for RL training.")
 
     # 1. Optional IRL Latent Reward Net Optimization
     if reward_mode == "irl":
@@ -108,13 +137,13 @@ def train_cql_policy(
                 simulated_actions=sim_a_t[idx_s]
             )
 
-        irl_save_path = models_dir / "latent_reward_net.pt"
+        irl_save_path = track_models_dir / "latent_reward_net.pt"
         irl_optimizer.save(irl_save_path)
         logger.info(f"Learned Latent Reward Net saved to {irl_save_path}")
         env.latent_reward_net = irl_optimizer
 
-    # 2. Check transition buffer cache for fast reload
-    buffer_cache_file = cache_dir / f"rollout_transitions_{reward_mode}_dim{d_state_dim}.pt"
+    # 2. Check transition buffer cache for fast reload (isolated per estimator track)
+    buffer_cache_file = cache_dir / f"rollout_transitions_{reward_mode}_{track}_dim{d_state_dim}.pt"
     loaded_from_cache = False
     
     if use_cache and buffer_cache_file.exists():
@@ -234,7 +263,7 @@ def train_cql_policy(
             })
 
     save_filename = "irl_cql_policy.pt" if reward_mode == "irl" else "cql_policy.pt"
-    policy_path = models_dir / save_filename
+    policy_path = track_models_dir / save_filename
     torch.save(cql.q_net.state_dict(), policy_path)
 
     # Diagnostic check for entropy & mode collapse
@@ -268,6 +297,7 @@ def train_cql_policy(
 
     metadata = {
         "policy_type": f"Discrete-CQL-{reward_mode.upper()}",
+        "estimator_track": track,
         "reward_mode": reward_mode,
         "d_state": d_state_dim,
         "actions": PEDAGOGICAL_ACTIONS,
@@ -278,6 +308,8 @@ def train_cql_policy(
         "mode_collapse": mode_collapse_flag,
         "checkpoint_sha256": compute_file_sha256(policy_path)
     }
+    with open(artifacts_dir / f"policy_{track}_metadata.json", "w", encoding="utf-8") as f:
+        json.dump(metadata, f, indent=2)
     with open(artifacts_dir / "policy_metadata.json", "w", encoding="utf-8") as f:
         json.dump(metadata, f, indent=2)
 

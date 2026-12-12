@@ -110,7 +110,8 @@ def train_state_estimator(
     )
     scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, n_epochs), eta_min=1e-5)
 
-    model_path = models_dir / "gru_dkt.pt"
+    model_path = models_dir / "gru_standard" / "gru_dkt.pt"
+    model_path.parent.mkdir(parents=True, exist_ok=True)
     total_batches = len(train_loader)
     logger.info(
         f"Training GRU-DKT ({num_questions} questions, layers={num_layers}) for {n_epochs} epochs "

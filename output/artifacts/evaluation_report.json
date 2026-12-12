@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-12 02:28:11Z",
+  "timestamp": "2026-12-12 05:14:53Z",
   "state_estimator": {
     "num_parameters": 2556537,
     "num_layers": 2,
@@ -24,29 +24,29 @@
     "mastery_responsiveness_delta": -0.019,
     "uncertainty_initial": 1.0031,
     "uncertainty_post_6_obs": 0.4062,
-    "trained_val_auc": 0.8814,
-    "trained_val_ece": 0.0087,
-    "trained_val_brier": 0.0763
+    "trained_val_auc": null,
+    "trained_val_ece": null,
+    "trained_val_brier": null
   },
   "policies": {
     "Uniform Random": {
       "policy_name": "Uniform Random",
-      "mean_cumulative_reward": -19.985,
-      "mean_delta_mastery": 0.13,
-      "mean_delta_q25_equity": 0.1661,
-      "mean_final_fatigue": 0.328,
-      "mean_max_fatigue": 0.388,
-      "fatigue_violation_rate": 0.0201,
-      "co2_violation_rate": 0.3144,
-      "action_entropy": 2.314,
-      "normalized_entropy": 0.996,
-      "dominant_action": "groupwork (22.7%)",
+      "mean_cumulative_reward": -20.716,
+      "mean_delta_mastery": 0.1176,
+      "mean_delta_q25_equity": 0.1574,
+      "mean_final_fatigue": 0.282,
+      "mean_max_fatigue": 0.356,
+      "fatigue_violation_rate": 0.0054,
+      "co2_violation_rate": 0.2958,
+      "action_entropy": 2.316,
+      "normalized_entropy": 0.998,
+      "dominant_action": "break (23.2%)",
       "action_distribution": {
-        "lecture": 20.3,
-        "quiz": 18.8,
-        "groupwork": 22.7,
-        "discussion": 16.6,
-        "break": 21.6
+        "lecture": 19.4,
+        "quiz": 17.8,
+        "groupwork": 20.1,
+        "discussion": 19.4,
+        "break": 23.2
       },
       "mode_collapse": false
     },
@@ -73,45 +73,221 @@
     },
     "CQL (Explicit)": {
       "policy_name": "CQL (Explicit)",
-      "mean_cumulative_reward": -17.661,
-      "mean_delta_mastery": 0.1205,
-      "mean_delta_q25_equity": 0.1506,
-      "mean_final_fatigue": 0.46,
-      "mean_max_fatigue": 0.44,
-      "fatigue_violation_rate": 0.0775,
-      "co2_violation_rate": 0.3043,
-      "action_entropy": 2.228,
-      "normalized_entropy": 0.96,
-      "dominant_action": "groupwork (33.7%)",
+      "mean_cumulative_reward": -15.075,
+      "mean_delta_mastery": 0.1159,
+      "mean_delta_q25_equity": 0.1591,
+      "mean_final_fatigue": 0.17,
+      "mean_max_fatigue": 0.23,
+      "fatigue_violation_rate": 0.0,
+      "co2_violation_rate": 0.2635,
+      "action_entropy": 2.289,
+      "normalized_entropy": 0.986,
+      "dominant_action": "break (27.3%)",
       "action_distribution": {
-        "lecture": 15.9,
-        "quiz": 12.4,
-        "groupwork": 33.7,
-        "discussion": 21.9,
-        "break": 16.1
+        "lecture": 20.2,
+        "quiz": 15.5,
+        "groupwork": 21.3,
+        "discussion": 15.7,
+        "break": 27.3
       },
       "mode_collapse": false
     },
     "IRL-CQL (Latent)": {
       "policy_name": "IRL-CQL (Latent)",
-      "mean_cumulative_reward": -113.12,
-      "mean_delta_mastery": 0.1273,
-      "mean_delta_q25_equity": 0.1627,
-      "mean_final_fatigue": 0.014,
-      "mean_max_fatigue": 0.113,
+      "mean_cumulative_reward": -96.398,
+      "mean_delta_mastery": 0.072,
+      "mean_delta_q25_equity": 0.0722,
+      "mean_final_fatigue": 0.019,
+      "mean_max_fatigue": 0.1,
       "fatigue_violation_rate": 0.0,
-      "co2_violation_rate": 0.1855,
-      "action_entropy": 1.174,
-      "normalized_entropy": 0.505,
-      "dominant_action": "break (58.6%)",
+      "co2_violation_rate": 0.1674,
+      "action_entropy": 1.37,
+      "normalized_entropy": 0.59,
+      "dominant_action": "break (59.8%)",
       "action_distribution": {
         "lecture": 0.0,
-        "quiz": 37.2,
+        "quiz": 22.8,
         "groupwork": 0.0,
-        "discussion": 4.2,
-        "break": 58.6
+        "discussion": 17.5,
+        "break": 59.8
       },
       "mode_collapse": false
+    }
+  },
+  "tracks": {
+    "active_rl_track": "semantic_gru",
+    "rl_is_fallback": false,
+    "semantic_gru": {
+      "Uniform Random": {
+        "policy_name": "Uniform Random",
+        "mean_cumulative_reward": -20.706,
+        "mean_delta_mastery": 0.1182,
+        "mean_delta_q25_equity": 0.1581,
+        "mean_final_fatigue": 0.282,
+        "mean_max_fatigue": 0.356,
+        "fatigue_violation_rate": 0.0054,
+        "co2_violation_rate": 0.2958,
+        "action_entropy": 2.316,
+        "normalized_entropy": 0.998,
+        "dominant_action": "break (23.2%)",
+        "action_distribution": {
+          "lecture": 19.4,
+          "quiz": 17.8,
+          "groupwork": 20.1,
+          "discussion": 19.4,
+          "break": 23.2
+        },
+        "mode_collapse": false
+      },
+      "Expert Heuristic": {
+        "policy_name": "Expert Heuristic",
+        "mean_cumulative_reward": -1188.941,
+        "mean_delta_mastery": -0.0058,
+        "mean_delta_q25_equity": -0.0218,
+        "mean_final_fatigue": 0.0,
+        "mean_max_fatigue": 0.1,
+        "fatigue_violation_rate": 0.0,
+        "co2_violation_rate": 0.0,
+        "action_entropy": -0.0,
+        "normalized_entropy": -0.0,
+        "dominant_action": "break (100.0%)",
+        "action_distribution": {
+          "lecture": 0.0,
+          "quiz": 0.0,
+          "groupwork": 0.0,
+          "discussion": 0.0,
+          "break": 100.0
+        },
+        "mode_collapse": true
+      },
+      "CQL (Explicit)": {
+        "policy_name": "CQL (Explicit)",
+        "mean_cumulative_reward": -15.114,
+        "mean_delta_mastery": 0.116,
+        "mean_delta_q25_equity": 0.1579,
+        "mean_final_fatigue": 0.148,
+        "mean_max_fatigue": 0.227,
+        "fatigue_violation_rate": 0.0,
+        "co2_violation_rate": 0.2599,
+        "action_entropy": 2.287,
+        "normalized_entropy": 0.985,
+        "dominant_action": "break (27.6%)",
+        "action_distribution": {
+          "lecture": 18.6,
+          "quiz": 16.5,
+          "groupwork": 22.2,
+          "discussion": 15.1,
+          "break": 27.6
+        },
+        "mode_collapse": false
+      },
+      "IRL-CQL (Latent)": {
+        "policy_name": "IRL-CQL (Latent)",
+        "mean_cumulative_reward": -95.378,
+        "mean_delta_mastery": 0.0705,
+        "mean_delta_q25_equity": 0.0703,
+        "mean_final_fatigue": 0.012,
+        "mean_max_fatigue": 0.1,
+        "fatigue_violation_rate": 0.0,
+        "co2_violation_rate": 0.1612,
+        "action_entropy": 1.368,
+        "normalized_entropy": 0.589,
+        "dominant_action": "break (60.1%)",
+        "action_distribution": {
+          "lecture": 0.0,
+          "quiz": 21.7,
+          "groupwork": 0.0,
+          "discussion": 18.2,
+          "break": 60.1
+        },
+        "mode_collapse": false
+      }
+    },
+    "gru_standard": {
+      "Uniform Random": {
+        "policy_name": "Uniform Random",
+        "mean_cumulative_reward": -19.986,
+        "mean_delta_mastery": 0.13,
+        "mean_delta_q25_equity": 0.1659,
+        "mean_final_fatigue": 0.328,
+        "mean_max_fatigue": 0.388,
+        "fatigue_violation_rate": 0.0201,
+        "co2_violation_rate": 0.3144,
+        "action_entropy": 2.314,
+        "normalized_entropy": 0.996,
+        "dominant_action": "groupwork (22.7%)",
+        "action_distribution": {
+          "lecture": 20.3,
+          "quiz": 18.8,
+          "groupwork": 22.7,
+          "discussion": 16.6,
+          "break": 21.6
+        },
+        "mode_collapse": false
+      },
+      "Expert Heuristic": {
+        "policy_name": "Expert Heuristic",
+        "mean_cumulative_reward": -1188.941,
+        "mean_delta_mastery": -0.0058,
+        "mean_delta_q25_equity": -0.0218,
+        "mean_final_fatigue": 0.0,
+        "mean_max_fatigue": 0.1,
+        "fatigue_violation_rate": 0.0,
+        "co2_violation_rate": 0.0,
+        "action_entropy": -0.0,
+        "normalized_entropy": -0.0,
+        "dominant_action": "break (100.0%)",
+        "action_distribution": {
+          "lecture": 0.0,
+          "quiz": 0.0,
+          "groupwork": 0.0,
+          "discussion": 0.0,
+          "break": 100.0
+        },
+        "mode_collapse": true
+      },
+      "CQL (Explicit)": {
+        "policy_name": "CQL (Explicit)",
+        "mean_cumulative_reward": -17.567,
+        "mean_delta_mastery": 0.1194,
+        "mean_delta_q25_equity": 0.1485,
+        "mean_final_fatigue": 0.454,
+        "mean_max_fatigue": 0.436,
+        "fatigue_violation_rate": 0.0796,
+        "co2_violation_rate": 0.2971,
+        "action_entropy": 2.231,
+        "normalized_entropy": 0.961,
+        "dominant_action": "groupwork (33.4%)",
+        "action_distribution": {
+          "lecture": 16.1,
+          "quiz": 12.4,
+          "groupwork": 33.4,
+          "discussion": 21.9,
+          "break": 16.1
+        },
+        "mode_collapse": false
+      },
+      "IRL-CQL (Latent)": {
+        "policy_name": "IRL-CQL (Latent)",
+        "mean_cumulative_reward": -112.496,
+        "mean_delta_mastery": 0.1271,
+        "mean_delta_q25_equity": 0.1619,
+        "mean_final_fatigue": 0.013,
+        "mean_max_fatigue": 0.113,
+        "fatigue_violation_rate": 0.0,
+        "co2_violation_rate": 0.1846,
+        "action_entropy": 1.182,
+        "normalized_entropy": 0.509,
+        "dominant_action": "break (58.6%)",
+        "action_distribution": {
+          "lecture": 0.0,
+          "quiz": 36.9,
+          "groupwork": 0.0,
+          "discussion": 4.4,
+          "break": 58.6
+        },
+        "mode_collapse": false
+      }
     }
   }
 }

@@ -15,6 +15,24 @@ from classtwin.data.telemetry_state import (
 )
 from classtwin.state_estimation.gru_dkt import GRUDKT, load_gru_dkt_checkpoint
 from classtwin.state_estimation.probe_mastery import compute_probe_mastery
+from classtwin.state_estimation.semantic_embedder import SemanticEmbedder
+from classtwin.state_estimation.semantic_gru_dkt import (
+    SemanticGRUDKT,
+    compute_semantic_probe_mastery,
+    load_semantic_gru_dkt_checkpoint,
+)
+from classtwin.utils.model_paths import resolve_twin_model_bundle
+
+DEFAULT_MATH_PROBE_SKILLS: List[str] = [
+    "Math (algebra): Linear Equations One Variable",
+    "Math (algebra): Solving Two-Step Equations",
+    "Math (algebra): Distributive Property and Like Terms",
+    "Math (algebra): Slope Intercept and Linear Functions",
+    "Math (percent): Percent Of Number and Ratio",
+    "Math (fractions): Operations with Fractions",
+    "Math (algebra): System of Equations",
+    "Math (geometry): Area Perimeter and Angles",
+]
 
 class ClassroomDigitalTwinEnv:
     """
@@ -46,7 +64,10 @@ class ClassroomDigitalTwinEnv:
         latent_reward_net: Optional[Any] = None,
         randomize_cohort: bool = False,
         data_root: Optional[Any] = None,
-        datasets_cfg: Optional[Dict[str, Any]] = None
+        datasets_cfg: Optional[Dict[str, Any]] = None,
+        semantic_dkt_model: Optional[SemanticGRUDKT] = None,
+        semantic_dkt_model_path: Optional[Path] = None,
+        semantic_probe_embs: Optional[np.ndarray] = None,
     ):
         self.cohort_size = cohort_size
         self.episode_duration_minutes = episode_duration_minutes
@@ -68,16 +89,52 @@ class ClassroomDigitalTwinEnv:
         self.ednet_priors: Dict[str, float] = {}
         self.step_counter: int = 0
 
-        # Load trained GRU-DKT checkpoint if available
+        # Load Semantic-GRU-DKT (default primary) or GRU-DKT (fallback)
         repo_root = Path(__file__).resolve().parent.parent.parent.parent
-        target_ckpt = dkt_model_path or (repo_root / "output" / "models" / "gru_dkt.pt")
+        models_root = repo_root / "output" / "models"
+        explicit_std_requested = (dkt_model is not None) or (dkt_model_path is not None)
+        explicit_sem_requested = (semantic_dkt_model is not None) or (semantic_dkt_model_path is not None)
+
+        self.semantic_dkt_model: Optional[SemanticGRUDKT] = None
+        if semantic_dkt_model is not None:
+            self.semantic_dkt_model = semantic_dkt_model
+        elif semantic_dkt_model_path is not None and Path(semantic_dkt_model_path).exists():
+            try:
+                self.semantic_dkt_model = load_semantic_gru_dkt_checkpoint(Path(semantic_dkt_model_path))
+            except Exception:
+                self.semantic_dkt_model = None
+        elif not explicit_std_requested and not explicit_sem_requested:
+            bundle = resolve_twin_model_bundle(models_root)
+            if bundle["semantic_gru_dkt"] is not None:
+                try:
+                    self.semantic_dkt_model = load_semantic_gru_dkt_checkpoint(bundle["semantic_gru_dkt"])
+                except Exception:
+                    self.semantic_dkt_model = None
+
+        self.semantic_probe_embs: Optional[np.ndarray] = None
+        if semantic_probe_embs is not None:
+            self.semantic_probe_embs = np.asarray(semantic_probe_embs, dtype=np.float32)
+        elif self.semantic_dkt_model is not None:
+            embedder = SemanticEmbedder(embed_url="", dim=self.semantic_dkt_model.d_emb)
+            vecs, _ = embedder.embed_texts(DEFAULT_MATH_PROBE_SKILLS, prefix="passage: ")
+            self.semantic_probe_embs = vecs.astype(np.float32)
 
         if dkt_model is not None:
             self.dkt_model = dkt_model
-        elif target_ckpt.exists():
+        elif dkt_model_path is not None and Path(dkt_model_path).exists():
             try:
-                self.dkt_model = load_gru_dkt_checkpoint(target_ckpt)
+                self.dkt_model = load_gru_dkt_checkpoint(Path(dkt_model_path))
             except Exception:
+                self.dkt_model = None
+        elif not explicit_sem_requested:
+            bundle = resolve_twin_model_bundle(models_root)
+            std_ckpt = bundle["gru_dkt"]
+            if std_ckpt is not None and Path(std_ckpt).exists():
+                try:
+                    self.dkt_model = load_gru_dkt_checkpoint(Path(std_ckpt))
+                except Exception:
+                    self.dkt_model = None
+            else:
                 self.dkt_model = None
         else:
             self.dkt_model = None
@@ -153,8 +210,18 @@ class ClassroomDigitalTwinEnv:
             self.affect_deltas = None
             self.oulad_priors = {"vle_click_intensity": 0.45, "lms_dropout_risk": 0.25, "submission_regularity": 0.75}
 
-        # Initialize student neural probe states consistently with DKT model if available
-        if self.dkt_model is not None and self.probe_indices:
+        # Initialize student neural probe states consistently with Semantic-GRU (primary) or GRU-DKT (fallback)
+        if self.semantic_dkt_model is not None and self.semantic_probe_embs is not None:
+            n_layers = getattr(self.semantic_dkt_model, "num_layers", 2)
+            d_hid = getattr(self.semantic_dkt_model, "d_hidden", 128)
+            for s in self.students:
+                s.semantic_hidden_state = torch.randn(n_layers, 1, d_hid) * 0.05 + (s.mastery - 0.5) * 0.25
+                _, s.uncertainty = compute_semantic_probe_mastery(
+                    self.semantic_dkt_model, s.semantic_hidden_state, self.semantic_probe_embs, 0
+                )
+            self.cognitive_tutor_priors = {"step_error_rate": 0.28, "hint_intensity": 0.18, "step_latency_norm": 0.30}
+            self.ednet_priors = {"video_engagement_decay_rate": 0.045, "session_fatigue_acceleration": 0.038}
+        elif self.dkt_model is not None and self.probe_indices:
             n_layers = getattr(
                 self.dkt_model,
                 "num_layers",
@@ -192,6 +259,7 @@ class ClassroomDigitalTwinEnv:
             ns.hint_request_intensity = s.hint_request_intensity
             ns.step_latency_norm = s.step_latency_norm
             ns.hidden_state = s.hidden_state.clone() if s.hidden_state is not None else None
+            ns.semantic_hidden_state = s.semantic_hidden_state.clone() if s.semantic_hidden_state is not None else None
             ns.uncertainty = s.uncertainty
             ns.n_observed = s.n_observed
             new_env.students.append(ns)
@@ -379,7 +447,9 @@ class ClassroomDigitalTwinEnv:
                 affect_deltas=self.affect_deltas,
                 dkt_model=self.dkt_model,
                 probe_indices=self.probe_indices,
-                wearable_telemetry=wearable_sample
+                wearable_telemetry=wearable_sample,
+                semantic_dkt_model=self.semantic_dkt_model,
+                semantic_probe_embs=self.semantic_probe_embs,
             )
 
         self.time_elapsed_minutes += duration_minutes

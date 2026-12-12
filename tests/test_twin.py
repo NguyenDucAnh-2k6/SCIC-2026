@@ -82,3 +82,68 @@ def test_multilayer_dkt_in_classroom_env():
     s1, _, _, _ = env.step("quiz", duration_minutes=3.0)
     assert s1.shape == (32,)
     assert env.students[0].hidden_state.shape == (2, 1, 128)
+
+
+def test_semantic_gru_dkt_in_classroom_env_and_clone():
+    import torch
+    from src.classtwin.state_estimation.semantic_gru_dkt import SemanticGRUDKT
+
+    sem_model = SemanticGRUDKT(d_emb=16, d_model=16, d_hidden=64, num_layers=2)
+    probes = np.eye(16, dtype=np.float32)[:4]
+    env = ClassroomDigitalTwinEnv(
+        cohort_size=8,
+        episode_duration_minutes=20.0,
+        use_real_data=False,
+        semantic_dkt_model=sem_model,
+        semantic_probe_embs=probes,
+        seed=42,
+    )
+    s0 = env.reset()
+    assert s0.shape == (32,)
+    assert env.students[0].semantic_hidden_state.shape == (2, 1, 64)
+
+    cloned = env.clone()
+    assert cloned.semantic_dkt_model is sem_model
+    assert cloned.students[0].semantic_hidden_state.shape == (2, 1, 64)
+
+    s1, _, _, _ = env.step("quiz", duration_minutes=3.0)
+    assert s1.shape == (32,)
+    assert not torch.equal(cloned.students[0].semantic_hidden_state, env.students[0].semantic_hidden_state)
+
+
+def test_resolve_twin_model_bundle_tracks_and_fallback():
+    import tempfile
+    from pathlib import Path
+    from src.classtwin.utils.model_paths import (
+        TRACK_SEMANTIC,
+        TRACK_STANDARD,
+        resolve_twin_model_bundle,
+    )
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        models_root = Path(tmpdir) / "models"
+        sem_dir = models_root / TRACK_SEMANTIC
+        std_dir = models_root / TRACK_STANDARD
+        sem_dir.mkdir(parents=True, exist_ok=True)
+        std_dir.mkdir(parents=True, exist_ok=True)
+
+        (std_dir / "gru_dkt.pt").write_bytes(b"std_dkt")
+        (std_dir / "cql_policy.pt").write_bytes(b"std_cql")
+        (std_dir / "irl_cql_policy.pt").write_bytes(b"std_irl")
+        (sem_dir / "semantic_gru_dkt.pt").write_bytes(b"sem_dkt")
+
+        bundle_fb = resolve_twin_model_bundle(models_root)
+        assert bundle_fb["primary_dkt_track"] == TRACK_SEMANTIC
+        assert bundle_fb["rl_track"] == TRACK_STANDARD
+        assert bundle_fb["rl_is_fallback"] is True
+        assert bundle_fb["semantic_rl_ready"] is False
+        assert bundle_fb["standard_rl_ready"] is True
+        assert bundle_fb["cql_policy"] == std_dir / "cql_policy.pt"
+
+        (sem_dir / "cql_policy.pt").write_bytes(b"sem_cql")
+        bundle_sem = resolve_twin_model_bundle(models_root)
+        assert bundle_sem["primary_dkt_track"] == TRACK_SEMANTIC
+        assert bundle_sem["rl_track"] == TRACK_SEMANTIC
+        assert bundle_sem["rl_is_fallback"] is False
+        assert bundle_sem["semantic_rl_ready"] is True
+        assert bundle_sem["cql_policy"] == sem_dir / "cql_policy.pt"

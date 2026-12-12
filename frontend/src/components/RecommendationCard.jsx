@@ -192,6 +192,11 @@ export default function RecommendationCard({
           <div className="label">Cơ chế quyết định</div>
           <div className="val" style={{ color: badge.color, fontWeight: "600" }}>
             {badge.text}
+            {rec.model_info?.rl_track && rec.model_info.rl_track !== "none" && (
+              <span style={{ display: "block", fontSize: "0.7rem", color: "#64748b", fontWeight: 500 }}>
+                Track: {rec.model_info.rl_track}{rec.model_info.rl_is_fallback ? " (fallback)" : " (Semantic RL)"}
+              </span>
+            )}
           </div>
         </div>
         <div className="meta-item">

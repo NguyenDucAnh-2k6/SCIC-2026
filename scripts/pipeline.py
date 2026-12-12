@@ -88,6 +88,13 @@ def main():
     parser.add_argument("--policy-episodes", type=int, default=None, help="Simulation episodes for policy training (default: from config or 300).")
     parser.add_argument("--policy-steps", type=int, default=None, help="Gradient optimization steps for CQL (default: from config or 500).")
     parser.add_argument("--reward-mode", type=str, choices=["explicit", "irl"], default="explicit", help="Reward mode: 'explicit' or 'irl'.")
+    parser.add_argument(
+        "--estimator-track",
+        type=str,
+        choices=["semantic_gru", "gru_standard", "both"],
+        default="semantic_gru",
+        help="Target estimator track for RL policy training.",
+    )
     parser.add_argument("--no-cache", action="store_true", help="Force re-simulation and re-extraction without loading cached transitions.")
     parser.add_argument("--force-preprocess", action="store_true", help="Force full raw ZIP extraction even if shards exist.")
     parser.add_argument("--skip-preprocess", action="store_true", help="Skip data preprocessing.")
@@ -151,15 +158,18 @@ def main():
         cfg_steps = getattr(cfg.policy, "train_steps", 500)
         target_episodes = args.policy_episodes if args.policy_episodes is not None else cfg_episodes
         target_steps = args.policy_steps if args.policy_steps is not None else cfg_steps
-        _, pol_meta = train_cql_policy(
-            cfg=cfg,
-            output_dir=output_path,
-            episodes=target_episodes,
-            train_steps=target_steps,
-            reward_mode=args.reward_mode,
-            data_root=data_root,
-            use_cache=not args.no_cache
-        )
+        tracks = ["semantic_gru", "gru_standard"] if args.estimator_track == "both" else [args.estimator_track]
+        for track_name in tracks:
+            _, pol_meta = train_cql_policy(
+                cfg=cfg,
+                output_dir=output_path,
+                episodes=target_episodes,
+                train_steps=target_steps,
+                reward_mode=args.reward_mode,
+                data_root=data_root,
+                use_cache=not args.no_cache,
+                estimator_track=track_name,
+            )
 
     # 4. Stage: Evaluation
     if args.stage in ["all", "evaluate"] and not args.skip_evaluate:

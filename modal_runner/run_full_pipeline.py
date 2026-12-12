@@ -116,8 +116,10 @@ def run_full_pipeline_remote(
     skip_dkt: bool = False,
     skip_semantic: bool = False,
     skip_policy: bool = False,
+    rl_track: str = "both",
     resume: bool = False,
 ) -> Dict[str, bytes]:
+    import shutil
     import numpy as np
     import torch
     from sentence_transformers import SentenceTransformer
@@ -129,8 +131,10 @@ def run_full_pipeline_remote(
     from classtwin.policies.trainer import train_cql_policy
     from classtwin.state_estimation.semantic_trainer import train_semantic_dkt
     from classtwin.state_estimation.trainer import train_state_estimator
+    from classtwin.twin.classroom_env import DEFAULT_MATH_PROBE_SKILLS
     from classtwin.utils.config import load_config
     from classtwin.utils.logging import set_seed
+    from classtwin.utils.model_paths import TRACK_SEMANTIC, TRACK_STANDARD
 
     set_seed(42)
     t_all = time.perf_counter()
@@ -149,13 +153,29 @@ def run_full_pipeline_remote(
     print("=================================================================")
     print(f"PyTorch: {torch.__version__} | CUDA: {torch.cuda.is_available()} | Device: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU'}")
 
+    # Migrate any legacy flat checkpoints into gru_standard/ and semantic_gru/
+    models_root = out_dir / "models"
+    std_dir = models_root / TRACK_STANDARD
+    sem_dir = models_root / TRACK_SEMANTIC
+    std_dir.mkdir(parents=True, exist_ok=True)
+    sem_dir.mkdir(parents=True, exist_ok=True)
+    for fname in ("gru_dkt.pt", "cql_policy.pt", "irl_cql_policy.pt", "latent_reward_net.pt"):
+        flat_f = models_root / fname
+        if flat_f.exists() and not (std_dir / fname).exists():
+            shutil.move(str(flat_f), str(std_dir / fname))
+            print(f"[Migrate] Moved {fname} -> models/{TRACK_STANDARD}/{fname}")
+    flat_sem = models_root / "semantic_gru_dkt.pt"
+    if flat_sem.exists() and not (sem_dir / "semantic_gru_dkt.pt").exists():
+        shutil.move(str(flat_sem), str(sem_dir / "semantic_gru_dkt.pt"))
+        print(f"[Migrate] Moved semantic_gru_dkt.pt -> models/{TRACK_SEMANTIC}/semantic_gru_dkt.pt")
+
     # 1. Multi-source Preprocessing (reuses existing shards if uploaded)
     run_multisource_preprocessing(cfg=cfg, force=False)
     output_volume.commit()
 
     # 2. Classic GRU-DKT over ALL 1,521 EdNet Shards (~76M interactions)
     est_meta: Dict[str, Any] = {}
-    dkt_ckpt_file = out_dir / "models" / "gru_dkt.pt"
+    dkt_ckpt_file = std_dir / "gru_dkt.pt"
     if resume and dkt_ckpt_file.exists() and not skip_dkt:
         print(f"[RESUME HIT] Đã có checkpoint {dkt_ckpt_file}, bỏ qua train lại GRU-DKT.")
         est_meta_file = out_dir / "artifacts" / "estimator_metadata.json"
@@ -177,7 +197,8 @@ def run_full_pipeline_remote(
 
     # 3. Semantic-GRU-DKT over 100% ASSISTments + 100% Bridge to Algebra
     sem_meta: Dict[str, Any] = {}
-    sem_ckpt_file = out_dir / "models" / "semantic_gru_dkt.pt"
+    sem_ckpt_file = sem_dir / "semantic_gru_dkt.pt"
+    encoder = None
     if resume and sem_ckpt_file.exists() and not skip_semantic:
         print(f"[RESUME HIT] Đã có checkpoint {sem_ckpt_file}, bỏ qua train lại Semantic-GRU-DKT.")
         sem_meta_file = out_dir / "artifacts" / "semantic_metadata.json"
@@ -220,40 +241,42 @@ def run_full_pipeline_remote(
         output_volume.commit()
         print("[Modal] Checkpoint Semantic-GRU-DKT đã lưu & commit lên Volume.")
 
-    # 4. Offline RL: Discrete CQL (Explicit) & MaxEnt IRL-CQL
-    pol_explicit_meta: Dict[str, Any] = {}
-    pol_irl_meta: Dict[str, Any] = {}
+    # 4. Offline RL: Discrete CQL (Explicit) & MaxEnt IRL-CQL across both tracks
+    policy_metas: Dict[str, Any] = {}
     if not skip_policy:
-        cql_ckpt = out_dir / "models" / "cql_policy.pt"
-        if resume and cql_ckpt.exists():
-            print(f"[RESUME HIT] Đã có checkpoint {cql_ckpt}, bỏ qua CQL Explicit.")
-        else:
-            _, pol_explicit_meta = train_cql_policy(
-                cfg=cfg,
-                output_dir=out_dir,
-                episodes=policy_episodes,
-                train_steps=policy_steps,
-                reward_mode="explicit",
-                data_root=data_root,
-                use_cache=True,
-            )
-            output_volume.commit()
+        target_tracks = [TRACK_SEMANTIC, TRACK_STANDARD] if rl_track == "both" else [rl_track]
+        semantic_probe_embs = None
+        if TRACK_SEMANTIC in target_tracks and sem_ckpt_file.exists():
+            if encoder is None:
+                device = "cuda" if torch.cuda.is_available() else "cpu"
+                encoder = SentenceTransformer(embed_model_id, device=device)
+            semantic_probe_embs = encoder.encode(
+                [f"passage: {t}" for t in DEFAULT_MATH_PROBE_SKILLS],
+                normalize_embeddings=True,
+                convert_to_numpy=True,
+            ).astype(np.float32)
 
-        irl_ckpt = out_dir / "models" / "irl_cql_policy.pt"
-        if resume and irl_ckpt.exists():
-            print(f"[RESUME HIT] Đã có checkpoint {irl_ckpt}, bỏ qua IRL-CQL.")
-        else:
-            _, pol_irl_meta = train_cql_policy(
-                cfg=cfg,
-                output_dir=out_dir,
-                episodes=policy_episodes,
-                train_steps=policy_steps,
-                reward_mode="irl",
-                data_root=data_root,
-                use_cache=True,
-            )
-            output_volume.commit()
-        print("[Modal] Checkpoints CQL Explicit & IRL-CQL đã lưu & commit lên Volume.")
+        for track_name in target_tracks:
+            track_dir = models_root / track_name
+            for r_mode, fname in (("explicit", "cql_policy.pt"), ("irl", "irl_cql_policy.pt")):
+                ckpt_p = track_dir / fname
+                if resume and ckpt_p.exists():
+                    print(f"[RESUME HIT] Đã có checkpoint {ckpt_p}, bỏ qua {track_name}/{r_mode}.")
+                    continue
+                _, p_meta = train_cql_policy(
+                    cfg=cfg,
+                    output_dir=out_dir,
+                    episodes=policy_episodes,
+                    train_steps=policy_steps,
+                    reward_mode=r_mode,
+                    data_root=data_root,
+                    use_cache=True,
+                    estimator_track=track_name,
+                    semantic_probe_embs=(semantic_probe_embs if track_name == TRACK_SEMANTIC else None),
+                )
+                policy_metas[f"{track_name}_{r_mode}"] = p_meta
+                output_volume.commit()
+        print("[Modal] Đã hoàn tất lưu & commit các checkpoints RL cho semantic_gru & gru_standard.")
 
     # 5. Comprehensive Benchmark Evaluation
     report = run_comprehensive_evaluation(
@@ -270,8 +293,7 @@ def run_full_pipeline_remote(
         "modules": {
             "state_estimator": est_meta,
             "semantic_estimator": sem_meta,
-            "policy_explicit": pol_explicit_meta,
-            "policy_irl": pol_irl_meta,
+            "policies": policy_metas,
         },
         "evaluation_summary": report,
     }
@@ -284,17 +306,22 @@ def run_full_pipeline_remote(
     print("\n================ EVALUATION SUMMARY ================")
     print(json.dumps(report, indent=2, ensure_ascii=False))
 
-    # Package checkpoints & artifacts to download back to local `output/`
+    # Package checkpoints & artifacts from both model tracks to download back to local `output/`
     bundle: Dict[str, bytes] = {}
     collect_files = [
-        "models/gru_dkt.pt",
-        "models/semantic_gru_dkt.pt",
-        "models/cql_policy.pt",
-        "models/irl_cql_policy.pt",
-        "models/latent_reward_net.pt",
+        f"models/{TRACK_STANDARD}/gru_dkt.pt",
+        f"models/{TRACK_STANDARD}/cql_policy.pt",
+        f"models/{TRACK_STANDARD}/irl_cql_policy.pt",
+        f"models/{TRACK_STANDARD}/latent_reward_net.pt",
+        f"models/{TRACK_SEMANTIC}/semantic_gru_dkt.pt",
+        f"models/{TRACK_SEMANTIC}/cql_policy.pt",
+        f"models/{TRACK_SEMANTIC}/irl_cql_policy.pt",
+        f"models/{TRACK_SEMANTIC}/latent_reward_net.pt",
         "artifacts/vocab.json",
         "artifacts/estimator_metadata.json",
         "artifacts/semantic_metadata.json",
+        f"artifacts/policy_{TRACK_STANDARD}_metadata.json",
+        f"artifacts/policy_{TRACK_SEMANTIC}_metadata.json",
         "artifacts/policy_metadata.json",
         "artifacts/evaluation_report.json",
         "release_manifest.json",
@@ -418,6 +445,7 @@ def main(
     skip_dkt: bool = False,
     skip_semantic: bool = False,
     skip_policy: bool = False,
+    rl_track: str = "both",
     resume: bool = False,
     skip_upload: bool = False,
     force_upload: bool = False,
@@ -447,6 +475,7 @@ def main(
         skip_dkt=skip_dkt,
         skip_semantic=skip_semantic,
         skip_policy=skip_policy,
+        rl_track=rl_track,
         resume=resume,
     )
 

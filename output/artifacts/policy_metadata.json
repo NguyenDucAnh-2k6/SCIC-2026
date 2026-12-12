@@ -1,5 +1,6 @@
 {
   "policy_type": "Discrete-CQL-IRL",
+  "estimator_track": "semantic_gru",
   "reward_mode": "irl",
   "d_state": 32,
   "actions": [
@@ -10,9 +11,9 @@
     "break"
   ],
   "cql_alpha": 1.0,
-  "final_loss": 38.24906921386719,
-  "action_entropy": 1.326,
-  "normalized_entropy": 0.571,
+  "final_loss": 75.35179138183594,
+  "action_entropy": 1.377,
+  "normalized_entropy": 0.593,
   "mode_collapse": false,
-  "checkpoint_sha256": "67aa145780efed20ea8ed14882561034601380b8f6f44f1c984dbe36f1a1586d"
+  "checkpoint_sha256": "468e5145ff903e6e31131db121b2a3234faad9612fef49bdac7a0594e69f8e7c"
 }

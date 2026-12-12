@@ -368,7 +368,7 @@ def train_semantic_dkt(
     scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, epochs), eta_min=1e-5)
 
     t0 = time.perf_counter()
-    model_path = Path(output_dir) / "models" / "semantic_gru_dkt.pt"
+    model_path = Path(output_dir) / "models" / "semantic_gru" / "semantic_gru_dkt.pt"
     best_auc = -1.0
     best_metrics = {"loss": 0.0, "val_loss": 0.0, "ece": 0.0, "brier": 0.0, "auc": 0.5}
 

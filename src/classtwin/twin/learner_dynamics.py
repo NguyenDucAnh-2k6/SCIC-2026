@@ -2,6 +2,7 @@ import numpy as np
 import torch
 from typing import Dict, Any, Optional, List
 from classtwin.state_estimation.probe_mastery import compute_probe_mastery
+from classtwin.state_estimation.semantic_gru_dkt import compute_semantic_probe_mastery
 
 class IndividualLearnerDynamics:
     """
@@ -24,6 +25,7 @@ class IndividualLearnerDynamics:
         self.attention = 0.80
         self.fatigue = 0.10
         self.hidden_state: Optional[torch.Tensor] = None
+        self.semantic_hidden_state: Optional[torch.Tensor] = None
         self.uncertainty: float = 0.50
         self.n_observed: int = 0
 
@@ -56,7 +58,9 @@ class IndividualLearnerDynamics:
         affect_deltas: Optional[Dict[str, Dict[str, float]]] = None,
         dkt_model: Optional[torch.nn.Module] = None,
         probe_indices: Optional[List[int]] = None,
-        wearable_telemetry: Optional[Dict[str, float]] = None
+        wearable_telemetry: Optional[Dict[str, float]] = None,
+        semantic_dkt_model: Optional[torch.nn.Module] = None,
+        semantic_probe_embs: Optional[np.ndarray] = None,
     ) -> Dict[str, float]:
         """
         Executes one pedagogical transition step across all multi-modal state channels.
@@ -180,9 +184,42 @@ class IndividualLearnerDynamics:
         else:
             d_mastery = 0.0
 
-        # NEURAL KNOWLEDGE TRACING DYNAMICS (GRU-DKT)
+        # NEURAL KNOWLEDGE TRACING DYNAMICS (Semantic-GRU-DKT primary, GRU-DKT fallback)
         dkt_probe_delta = 0.0
-        if dkt_model is not None and probe_indices:
+        if semantic_dkt_model is not None and semantic_probe_embs is not None and len(semantic_probe_embs) > 0:
+            expected_layers = getattr(semantic_dkt_model, "num_layers", 2)
+            d_hid = getattr(semantic_dkt_model, "d_hidden", 128)
+            if self.semantic_hidden_state is None or self.semantic_hidden_state.shape[0] != expected_layers:
+                self.semantic_hidden_state = torch.zeros(expected_layers, 1, d_hid, dtype=torch.float32)
+
+            prev_probe_m, _ = compute_semantic_probe_mastery(
+                semantic_dkt_model, self.semantic_hidden_state, semantic_probe_embs, self.n_observed
+            )
+            if action != "break":
+                n_q = 2 if action == "quiz" else 1
+                n_q = min(n_q, len(semantic_probe_embs))
+                chosen_idxs = np.random.choice(len(semantic_probe_embs), size=n_q, replace=False)
+                for q_i in chosen_idxs:
+                    p_actual = float(np.clip(
+                        self.mastery * effective_attention + peer_mastery_gain + individual_jitter,
+                        0.05,
+                        0.95,
+                    ))
+                    y_resp = 1.0 if np.random.rand() < p_actual else 0.0
+                    el_ms = float(max(500.0, duration_minutes * 60000.0 / max(1, n_q)))
+                    _, self.semantic_hidden_state = semantic_dkt_model.step_single(
+                        q_emb=semantic_probe_embs[int(q_i)],
+                        response=y_resp,
+                        elapsed_ms=el_ms,
+                        hidden_state=self.semantic_hidden_state,
+                    )
+                    self.n_observed += 1
+
+            new_probe_m, self.uncertainty = compute_semantic_probe_mastery(
+                semantic_dkt_model, self.semantic_hidden_state, semantic_probe_embs, self.n_observed
+            )
+            dkt_probe_delta = float(new_probe_m - prev_probe_m)
+        elif dkt_model is not None and probe_indices:
             expected_layers = getattr(
                 dkt_model,
                 "num_layers",

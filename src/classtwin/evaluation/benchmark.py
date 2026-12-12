@@ -20,6 +20,7 @@ from classtwin.state_estimation.semantic_gru_dkt import (
     compute_semantic_probe_mastery,
     load_semantic_gru_dkt_checkpoint,
 )
+from classtwin.utils.model_paths import TRACK_SEMANTIC, TRACK_STANDARD, resolve_model_file, resolve_twin_model_bundle
 from classtwin.policies.cql import DiscreteCQL
 from classtwin.policies.action_space import PEDAGOGICAL_ACTIONS, DEFAULT_DURATIONS_MINUTES, get_valid_action_mask
 from classtwin.policies.rules import RuleBasedPolicy
@@ -133,7 +134,8 @@ def evaluate_policy_rollouts(
     episode_duration_minutes: float = 90.0,
     dkt_model: Optional[GRUDKT] = None,
     d_state: int = 32,
-    data_root: Optional[Path] = None
+    data_root: Optional[Path] = None,
+    semantic_dkt_model: Optional[Any] = None,
 ) -> Dict[str, Any]:
     env = ClassroomDigitalTwinEnv(
         cohort_size=48,
@@ -142,6 +144,7 @@ def evaluate_policy_rollouts(
         d_state=d_state,
         seed=42,
         dkt_model=dkt_model,
+        semantic_dkt_model=semantic_dkt_model,
         data_root=data_root
     )
 
@@ -221,11 +224,15 @@ def run_comprehensive_evaluation(
     artifacts_dir = output_dir / "artifacts"
     artifacts_dir.mkdir(parents=True, exist_ok=True)
 
-    dkt_path = models_dir / "gru_dkt.pt"
+    bundle = resolve_twin_model_bundle(models_dir)
+    dkt_path = bundle["gru_dkt"] or (models_dir / TRACK_STANDARD / "gru_dkt.pt")
+    sem_path = bundle["semantic_gru_dkt"] or (models_dir / TRACK_SEMANTIC / "semantic_gru_dkt.pt")
+
     dkt_results = evaluate_gru_dkt(dkt_path)
-    semantic_dkt_results = evaluate_semantic_gru_dkt(models_dir / "semantic_gru_dkt.pt")
+    semantic_dkt_results = evaluate_semantic_gru_dkt(sem_path)
 
     dkt_model = load_gru_dkt_checkpoint(dkt_path) if dkt_path.exists() else None
+    sem_model = load_semantic_gru_dkt_checkpoint(sem_path) if sem_path.exists() else None
 
     def uniform_random_policy(state, mask, env):
         valid = [i for i, m in enumerate(mask) if m == 1]
@@ -239,9 +246,9 @@ def run_comprehensive_evaluation(
         )
         return act
 
-    def load_cql_callable(ckpt_path: Path):
+    def load_cql_callable(ckpt_path: Optional[Path]):
         cql = DiscreteCQL(d_state=d_state, num_actions=len(PEDAGOGICAL_ACTIONS))
-        if ckpt_path.exists():
+        if ckpt_path is not None and ckpt_path.exists():
             state_dict = torch.load(ckpt_path, map_location="cpu")
             in_dim = state_dict.get("net.0.weight", torch.empty(0, 0)).shape[1] if "net.0.weight" in state_dict else None
             if in_dim == d_state:
@@ -258,8 +265,38 @@ def run_comprehensive_evaluation(
             return act
         return cql_policy
 
-    cql_callable = load_cql_callable(models_dir / "cql_policy.pt")
-    irl_callable = load_cql_callable(models_dir / "irl_cql_policy.pt" if (models_dir / "irl_cql_policy.pt").exists() else models_dir / "cql_policy.pt")
+    def eval_track(track_name: str, eval_dkt=None, eval_sem=None) -> Dict[str, Any]:
+        cql_p = resolve_model_file(models_dir, track_name, "cql_policy.pt", allow_legacy_flat=(track_name == TRACK_STANDARD))
+        irl_p = resolve_model_file(models_dir, track_name, "irl_cql_policy.pt", allow_legacy_flat=(track_name == TRACK_STANDARD))
+        if cql_p is None and irl_p is None:
+            return {"status": "missing_rl_checkpoints"}
+
+        cql_fn = load_cql_callable(cql_p)
+        irl_fn = load_cql_callable(irl_p or cql_p)
+        track_policies = {
+            "Uniform Random": uniform_random_policy,
+            "Expert Heuristic": rule_based_policy,
+            "CQL (Explicit)": cql_fn,
+            "IRL-CQL (Latent)": irl_fn,
+        }
+        reports = {}
+        for name, p_fn in track_policies.items():
+            logger.info(f"Benchmarking [{track_name}] policy: {name} ({num_episodes} episodes)...")
+            reports[name] = evaluate_policy_rollouts(
+                name,
+                p_fn,
+                num_episodes=num_episodes,
+                d_state=d_state,
+                dkt_model=eval_dkt,
+                semantic_dkt_model=eval_sem,
+                data_root=data_root,
+            )
+        return reports
+
+    active_cql = bundle["cql_policy"]
+    active_irl = bundle["irl_cql_policy"] or active_cql
+    cql_callable = load_cql_callable(active_cql)
+    irl_callable = load_cql_callable(active_irl)
 
     policies = {
         "Uniform Random": uniform_random_policy,
@@ -268,17 +305,36 @@ def run_comprehensive_evaluation(
         "IRL-CQL (Latent)": irl_callable
     }
 
+    active_sem = sem_model if bundle["rl_track"] == TRACK_SEMANTIC else None
+    active_dkt = None if active_sem is not None else dkt_model
+
     policy_reports = {}
     for name, p_fn in policies.items():
-        logger.info(f"Benchmarking policy: {name} ({num_episodes} episodes)...")
-        rep = evaluate_policy_rollouts(name, p_fn, num_episodes=num_episodes, d_state=d_state, dkt_model=dkt_model, data_root=data_root)
+        logger.info(f"Benchmarking active policy [{bundle['rl_track']}]: {name} ({num_episodes} episodes)...")
+        rep = evaluate_policy_rollouts(
+            name,
+            p_fn,
+            num_episodes=num_episodes,
+            d_state=d_state,
+            dkt_model=active_dkt,
+            semantic_dkt_model=active_sem,
+            data_root=data_root,
+        )
         policy_reports[name] = rep
+
+    track_reports = {
+        "active_rl_track": bundle["rl_track"],
+        "rl_is_fallback": bundle["rl_is_fallback"],
+        "semantic_gru": eval_track(TRACK_SEMANTIC, eval_dkt=None, eval_sem=sem_model),
+        "gru_standard": eval_track(TRACK_STANDARD, eval_dkt=dkt_model, eval_sem=None),
+    }
 
     full_report = {
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%SZ"),
         "state_estimator": dkt_results,
         "semantic_state_estimator": semantic_dkt_results,
-        "policies": policy_reports
+        "policies": policy_reports,
+        "tracks": track_reports,
     }
     report_file = artifacts_dir / "evaluation_report.json"
     def np_json_default(obj):

@@ -36,6 +36,7 @@ from ..state_estimation.semantic_gru_dkt import (
     compute_semantic_probe_mastery,
     load_semantic_gru_dkt_checkpoint,
 )
+from ..utils.model_paths import resolve_twin_model_bundle
 
 repo_root = Path(__file__).resolve().parent.parent.parent.parent
 
@@ -52,19 +53,22 @@ if vocab_path.exists():
     except Exception:
         _QUESTION_VOCAB = {}
 
-# Load trained GRU-DKT Model if exists
-dkt_model_path = repo_root / "output" / "models" / "gru_dkt.pt"
+models_root = repo_root / "output" / "models"
+_model_bundle = resolve_twin_model_bundle(models_root)
+
+# Load trained GRU-DKT Model (gru_standard track / fallback) if exists
+dkt_model_path = _model_bundle["gru_dkt"] or (models_root / "gru_standard" / "gru_dkt.pt")
 dkt_inst = None
-if dkt_model_path.exists():
+if dkt_model_path and dkt_model_path.exists():
     try:
         dkt_inst = load_gru_dkt_checkpoint(dkt_model_path)
     except Exception:
         dkt_inst = None
 
-# Load trained Semantic-GRU-DKT Model (Option A: Math Skills + MCQ) if exists
-semantic_dkt_model_path = repo_root / "output" / "models" / "semantic_gru_dkt.pt"
+# Load trained Semantic-GRU-DKT Model (semantic_gru primary track) if exists
+semantic_dkt_model_path = _model_bundle["semantic_gru_dkt"] or (models_root / "semantic_gru" / "semantic_gru_dkt.pt")
 semantic_dkt_inst: Optional[SemanticGRUDKT] = None
-if semantic_dkt_model_path.exists():
+if semantic_dkt_model_path and semantic_dkt_model_path.exists():
     try:
         semantic_dkt_inst = load_semantic_gru_dkt_checkpoint(semantic_dkt_model_path)
     except Exception:
@@ -72,10 +76,10 @@ if semantic_dkt_model_path.exists():
 
 semantic_embedder = SemanticEmbedder(dim=semantic_dkt_inst.d_emb if semantic_dkt_inst is not None else 384)
 
-# Load trained CQL Policy (Explicit Reward) if exists
-cql_model_path = repo_root / "output" / "models" / "cql_policy.pt"
+# Load trained CQL Policy (Explicit Reward): prefer semantic_gru/, fallback to gru_standard/
+cql_model_path = _model_bundle["cql_policy"] or (models_root / "gru_standard" / "cql_policy.pt")
 cql_inst = None
-if cql_model_path.exists():
+if cql_model_path and cql_model_path.exists():
     try:
         sd = torch.load(cql_model_path, map_location="cpu")
         in_dim = sd["net.0.weight"].shape[1] if "net.0.weight" in sd else 12
@@ -85,10 +89,10 @@ if cql_model_path.exists():
     except Exception as e:
         cql_inst = None
 
-# Load trained IRL-CQL Policy (Latent MaxEnt Reward) if exists
-irl_model_path = repo_root / "output" / "models" / "irl_cql_policy.pt"
+# Load trained IRL-CQL Policy (Latent MaxEnt Reward): prefer semantic_gru/, fallback to gru_standard/
+irl_model_path = _model_bundle["irl_cql_policy"] or (models_root / "gru_standard" / "irl_cql_policy.pt")
 irl_inst = None
-if irl_model_path.exists():
+if irl_model_path and irl_model_path.exists():
     try:
         sd_irl = torch.load(irl_model_path, map_location="cpu")
         in_dim_irl = sd_irl["net.0.weight"].shape[1] if "net.0.weight" in sd_irl else 12
@@ -97,6 +101,9 @@ if irl_model_path.exists():
         irl_inst.q_net.eval()
     except Exception as e:
         irl_inst = None
+
+_active_rl_track: str = str(_model_bundle["rl_track"])
+_rl_is_fallback: bool = bool(_model_bundle["rl_is_fallback"])
 
 engine = DecisionSupportEngine(
     state_store=store,
@@ -814,12 +821,19 @@ def submit_student_answer(assignment_id: str, req: StudentAnswerRequest):
 @app.get("/v1/policies/status")
 def get_policies_status():
     return {
+        "active_twin_track": {
+            "primary_dkt_track": _model_bundle["primary_dkt_track"],
+            "rl_track": _active_rl_track,
+            "rl_is_fallback": _rl_is_fallback,
+            "semantic_rl_ready": _model_bundle["semantic_rl_ready"],
+            "standard_rl_ready": _model_bundle["standard_rl_ready"],
+        },
         "dkt_estimator": {
             "loaded": dkt_inst is not None,
             "path": str(dkt_model_path),
             "num_questions": dkt_inst.num_questions if dkt_inst is not None else None,
             "d_hidden": dkt_inst.d_hidden if dkt_inst is not None else None,
-            "description": "GRU-DKT Neural Knowledge Tracing (h_{i,t} ∈ ℝ¹²⁸ + Probe Mastery Decoder)"
+            "description": "GRU-DKT Neural Knowledge Tracing (Track: gru_standard)"
         },
         "semantic_dkt_estimator": {
             "loaded": semantic_dkt_inst is not None,
@@ -827,15 +841,19 @@ def get_policies_status():
             "d_emb": semantic_dkt_inst.d_emb if semantic_dkt_inst is not None else None,
             "d_hidden": semantic_dkt_inst.d_hidden if semantic_dkt_inst is not None else None,
             "embedder": semantic_embedder.status(),
-            "description": "Semantic-GRU-DKT (Option A: Math Skills & MCQ Transfer Learning)"
+            "description": "Semantic-GRU-DKT (Track: semantic_gru · Primary)"
         },
         "cql_explicit": {
             "loaded": cql_inst is not None,
+            "track": _active_rl_track,
+            "is_fallback": _rl_is_fallback,
             "path": str(cql_model_path),
             "description": "Offline CQL (Hàm thưởng đa mục tiêu cải tiến: Phạt CO2, Phạt dậm chân kiệt sức, Thưởng nghỉ ngơi)"
         },
         "cql_irl": {
             "loaded": irl_inst is not None,
+            "track": _active_rl_track,
+            "is_fallback": _rl_is_fallback,
             "path": str(irl_model_path),
             "description": "Inverse Reinforcement Learning (Học hàm thưởng ẩn MaxEnt R_psi từ quỹ đạo chuyên gia sư phạm)"
         }
@@ -866,6 +884,8 @@ def get_recommendation(req: RecommendationRequest):
     model_info["semantic_students_count"] = len(semantic_students)
     model_info["embed_mode"] = embed_info.get("mode")
     model_info["embed_provider"] = embed_info.get("last_provider")
+    model_info["rl_track"] = _active_rl_track
+    model_info["rl_is_fallback"] = _rl_is_fallback
 
     steps = rec.setdefault("inference_steps", [])
     if semantic_dkt_inst is not None:
@@ -883,6 +903,12 @@ def get_recommendation(req: RecommendationRequest):
     else:
         sem_line = "[Semantic-GRU-DKT] Chưa nạp checkpoint semantic_gru_dkt.pt."
     steps.insert(min(2, len(steps)), sem_line)
+    steps.insert(
+        min(3, len(steps)),
+        f"[RL-Track] Policy đang dùng bộ trọng số: {_active_rl_track}"
+        + (" (fallback từ gru_standard do semantic_gru chưa có RL)" if _rl_is_fallback else " (Semantic GRU + RL)")
+        + ".",
+    )
     return rec
 
 @app.post("/v1/teacher-decisions")
@@ -923,7 +949,13 @@ def simulate_counterfactuals(req: SimulationRequest):
     env = demo_envs.get(req.class_id)
     if env is None:
         summary = store.get_class_summary(req.class_id)
-        env = ClassroomDigitalTwinEnv(cohort_size=summary.get("n_enrolled", 48), use_real_data=True, seed=42, dkt_model=dkt_inst)
+        env = ClassroomDigitalTwinEnv(
+            cohort_size=summary.get("n_enrolled", 48),
+            use_real_data=True,
+            seed=42,
+            dkt_model=dkt_inst,
+            semantic_dkt_model=semantic_dkt_inst,
+        )
         env.reset()
 
     results = []
@@ -1030,7 +1062,8 @@ def demo_init_classroom(req: DemoInitRequest):
         episode_duration_minutes=req.duration_minutes,
         use_real_data=True,
         seed=req.seed,
-        dkt_model=dkt_inst
+        dkt_model=dkt_inst,
+        semantic_dkt_model=semantic_dkt_inst,
     )
     env.reset()
     # Reuse the bundled class roster and observed learner mastery in the
