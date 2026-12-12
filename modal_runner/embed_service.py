@@ -36,7 +36,7 @@ class EmbedRequest(BaseModel):
     prefix: str = Field(default="passage: ")
 
 
-@app.cls(image=image, scaledown_window=120)
+@app.cls(image=image, cpu=2.0, memory=2048, scaledown_window=300)
 class MathEmbedService:
     @modal.enter()
     def load(self):

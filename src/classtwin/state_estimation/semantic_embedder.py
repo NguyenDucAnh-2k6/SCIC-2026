@@ -170,7 +170,7 @@ class SemanticEmbedder:
         self,
         embed_url: Optional[str] = None,
         dim: int = DEFAULT_EMBED_DIM,
-        timeout_s: float = 8.0,
+        timeout_s: float = 30.0,
         hf_token: Optional[str] = None,
     ):
         _load_local_dotenv()
@@ -193,18 +193,20 @@ class SemanticEmbedder:
         self.timeout_s = float(timeout_s)
         self.hf_token = resolved_token
         self.last_provider = "hash_fallback"
+        self.last_error: Optional[str] = None
 
     def embed_texts(
         self,
         texts: List[str],
         prefix: str = "passage: ",
+        allow_remote: bool = True,
     ) -> Tuple[np.ndarray, str]:
         """Returns `(embeddings [N, dim], provider)` with automatic fallback."""
         clean_texts = [str(t or "").strip() or "Math problem" for t in texts]
         if not clean_texts:
             return np.zeros((0, self.dim), dtype=np.float32), "empty"
 
-        if self.embed_url:
+        if allow_remote and self.embed_url:
             try:
                 is_hf_router = _is_hf_inference_url(self.embed_url)
                 if is_hf_router:
@@ -240,16 +242,18 @@ class SemanticEmbedder:
                     arr = _normalize_rows(arr)
                     provider = "hf_inference_api" if is_hf_router else "remote_embed_service"
                     self.last_provider = provider
+                    self.last_error = None
                     return arr, provider
             except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
+                self.last_error = str(exc)
                 logger.warning(f"Remote embedding service unavailable ({self.embed_url}): {exc}. Using local fallback.")
 
         fallback = np.vstack([hash_embed_text(t, dim=self.dim) for t in clean_texts]).astype(np.float32)
         self.last_provider = "hash_fallback"
         return fallback, "hash_fallback"
 
-    def embed_one(self, text: str, prefix: str = "passage: ") -> Tuple[np.ndarray, str]:
-        vecs, provider = self.embed_texts([text], prefix=prefix)
+    def embed_one(self, text: str, prefix: str = "passage: ", allow_remote: bool = True) -> Tuple[np.ndarray, str]:
+        vecs, provider = self.embed_texts([text], prefix=prefix, allow_remote=allow_remote)
         return vecs[0], provider
 
     def status(self) -> Dict[str, Any]:
@@ -264,6 +268,7 @@ class SemanticEmbedder:
             "embed_url": self.embed_url or None,
             "dim": self.dim,
             "last_provider": self.last_provider,
+            "last_error": self.last_error,
         }
 
 

@@ -6,6 +6,7 @@ from typing import List, Optional, Dict, Any
 from pathlib import Path
 from datetime import datetime, timezone
 import json
+import threading
 import time
 import zlib
 from uuid import uuid4
@@ -139,7 +140,7 @@ def _resolve_dkt_question_idx(question_id: Any, model: GRUDKT) -> int:
     return 1 + (zlib.crc32(raw.encode("utf-8")) % max(1, model.num_questions))
 
 
-def _ensure_question_embedding(question: Dict[str, Any]) -> np.ndarray:
+def _ensure_question_embedding(question: Dict[str, Any], allow_remote: bool = True) -> np.ndarray:
     existing = question.get("embedding")
     if isinstance(existing, list) and len(existing) == semantic_embedder.dim:
         return np.asarray(existing, dtype=np.float32)
@@ -149,8 +150,10 @@ def _ensure_question_embedding(question: Dict[str, Any]) -> np.ndarray:
         options=question.get("options"),
         skills=question.get("skills"),
     )
-    vec, _ = semantic_embedder.embed_one(text, prefix="passage: ")
-    if question.get("id"):
+    vec, provider = semantic_embedder.embed_one(text, prefix="passage: ", allow_remote=allow_remote)
+    # Persist only real remote embeddings (or offline-only embeddings when no remote URL is set)
+    # so a transient cold-start fallback doesn't permanently shadow the real Modal embedding.
+    if question.get("id") and (provider != "hash_fallback" or not semantic_embedder.embed_url):
         course_store.update_question_embedding(str(question["id"]), vec.tolist())
     return vec
 
@@ -158,19 +161,20 @@ def _ensure_question_embedding(question: Dict[str, Any]) -> np.ndarray:
 def _resolve_semantic_question_and_probes(
     class_id: str,
     event: Dict[str, Any],
+    allow_remote: bool = True,
 ) -> tuple[Optional[np.ndarray], List[np.ndarray]]:
     q_id = event.get("question_id")
     q_row = course_store.get_question(str(q_id), include_embedding=True) if q_id else None
     q_emb: Optional[np.ndarray] = None
     if q_row is not None:
-        q_emb = _ensure_question_embedding(q_row)
+        q_emb = _ensure_question_embedding(q_row, allow_remote=allow_remote)
     elif event.get("question_text") or event.get("skills"):
         text = build_question_semantic_text(
             topic=str(event.get("topic") or "Toán học"),
             prompt=str(event.get("question_text") or ""),
             skills=event.get("skills"),
         )
-        q_emb, _ = semantic_embedder.embed_one(text, prefix="passage: ")
+        q_emb, _ = semantic_embedder.embed_one(text, prefix="passage: ", allow_remote=allow_remote)
 
     if q_emb is None:
         return None, []
@@ -179,7 +183,7 @@ def _resolve_semantic_question_and_probes(
     active = course_store.get_active_assignment(class_id, include_answers=False, include_embeddings=True)
     if active and active.get("questions"):
         for q_item in active["questions"]:
-            probe_embs.append(_ensure_question_embedding(q_item))
+            probe_embs.append(_ensure_question_embedding(q_item, allow_remote=allow_remote))
     if not probe_embs:
         probe_embs.append(q_emb)
     return q_emb, probe_embs
@@ -269,6 +273,7 @@ def _apply_quiz_answer_to_student(
     student_id: str,
     event: Dict[str, Any],
     build_snapshot: bool = False,
+    allow_remote_embed: bool = True,
 ) -> Dict[str, Any]:
     curr = store.get_or_create_student_state(class_id, student_id)
     prev_m = float(curr.get("mastery_estimate", 0.5))
@@ -289,7 +294,7 @@ def _apply_quiz_answer_to_student(
     semantic_used = False
 
     if semantic_dkt_inst is not None:
-        q_emb, probe_embs = _resolve_semantic_question_and_probes(class_id, event)
+        q_emb, probe_embs = _resolve_semantic_question_and_probes(class_id, event, allow_remote=allow_remote_embed)
         if q_emb is not None and probe_embs:
             raw_sem = curr.get("semantic_hidden")
             if raw_sem is not None:
@@ -442,7 +447,9 @@ def restore_learning_state() -> None:
                         continue
                     curr = store.get_or_create_student_state(class_id, student_id)
                     if event.get("event_type") == "quiz_answer" and "is_correct" in event:
-                        _apply_quiz_answer_to_student(class_id, student_id, event, build_snapshot=False)
+                        _apply_quiz_answer_to_student(
+                            class_id, student_id, event, build_snapshot=False, allow_remote_embed=False
+                        )
                     else:
                         curr["last_ts"] = _safe_nonnegative_int(event.get("event_ts_ms"))
                     store.record_learning_event(class_id, student_id, event)
@@ -536,6 +543,39 @@ class StudentAnswerRequest(BaseModel):
 @app.get("/health")
 def health_check():
     return {"status": "healthy", "service": "classtwin_api", "version": "1.0.0"}
+
+
+def _background_warm_course_embeddings() -> None:
+    if not semantic_embedder.embed_url:
+        return
+    try:
+        questions = course_store.list_questions()
+        missing = [q for q in questions if not q.get("has_embedding")]
+        if not missing:
+            # Light ping so Modal container warms asynchronously without blocking Render port binding
+            semantic_embedder.embed_one("Phương trình bậc nhất", prefix="passage: ", allow_remote=True)
+            return
+        texts = [
+            build_question_semantic_text(
+                topic=str(q.get("topic") or ""),
+                prompt=str(q.get("prompt") or ""),
+                options=q.get("options"),
+                skills=q.get("skills"),
+            )
+            for q in missing
+        ]
+        vecs, provider = semantic_embedder.embed_texts(texts, prefix="passage: ", allow_remote=True)
+        if provider != "hash_fallback":
+            for q, vec in zip(missing, vecs):
+                course_store.update_question_embedding(str(q["id"]), vec.tolist())
+    except Exception:
+        return
+
+
+@app.on_event("startup")
+def _schedule_embedder_warmup():
+    if semantic_embedder.embed_url:
+        threading.Thread(target=_background_warm_course_embeddings, daemon=True).start()
 
 @app.post("/v1/events:batch")
 def ingest_events_batch(req: EventBatchRequest):
@@ -672,8 +712,9 @@ def create_teacher_question(req: QuestionCreateRequest):
         raise HTTPException(status_code=422, detail="Các lựa chọn không được để trống.")
     created = course_store.create_question(req.model_dump())
     _ensure_question_embedding(created)
-    created["has_embedding"] = True
-    return created
+    refreshed = course_store.get_question(created["id"]) or created
+    refreshed["embed_provider"] = semantic_embedder.last_provider
+    return refreshed
 
 @app.post("/v1/teacher/assignments", status_code=status.HTTP_201_CREATED)
 def publish_teacher_assignment(req: AssignmentPublishRequest):
