@@ -20,6 +20,20 @@
 .teacher-panel-title h2 { color: #0f172a; font: 700 17px Outfit, sans-serif; letter-spacing: -.01em; }
 .teacher-panel-title p { margin-top: 4px; color: #64748b; font-size: 12px; }
 .teacher-panel form { padding-top: 18px; }
+.skill-picker-box { margin-bottom: 16px; padding: 13px 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+.skill-picker-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #334155; font-size: 12px; font-weight: 600; }
+.skill-picker-header small { color: #007a87; font-size: 11px; font-weight: 700; }
+.skill-group-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.skill-group-tab { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border: 1px solid #cbd5e1; border-radius: 999px; background: #ffffff; color: #475569; font: 600 11px Inter, sans-serif; cursor: pointer; transition: all .15s ease; }
+.skill-group-tab:hover { border-color: #007a87; color: #007a87; }
+.skill-group-tab.active { border-color: #007a87; background: #007a87; color: #ffffff; }
+.skill-group-tab b { display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.25); font-size: 10px; }
+.skill-group-tab:not(.active) b { background: #ecfeff; color: #007a87; }
+.skill-toggle-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.skill-chip { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; color: #334155; font: 500 12px Inter, sans-serif; cursor: pointer; transition: all .15s ease; }
+.skill-chip:hover { border-color: #007a87; background: #f0fdfa; }
+.skill-chip.active { border-color: #007a87; background: #ccfbf1; color: #0f766e; font-weight: 600; }
+.skill-chip span { font-weight: 800; color: #007a87; }
 .teacher-panel form > label, .assignment-builder > label { display: grid; gap: 7px; margin-bottom: 15px; color: #334155; font-size: 12px; font-weight: 600; }
 .teacher-panel input:not([type=radio]):not([type=checkbox]), .teacher-panel textarea { width: 100%; padding: 11px 12px; outline: none; border: 1px solid #cbd5e1; border-radius: 9px; color: #0f172a; background: #f8fafc; font: 13px Inter, sans-serif; transition: border-color .15s ease, background .15s ease; }
 .teacher-panel textarea { min-height: 76px; resize: vertical; }
