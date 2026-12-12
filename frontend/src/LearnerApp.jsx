@@ -22,6 +22,8 @@ export default function LearnerApp() {
   const [attempts, setAttempts] = useState(0);
   const [stepFeedbackMap, setStepFeedbackMap] = useState({});
   const [result, setResult] = useState(null);
+  const [sessionHistory, setSessionHistory] = useState([]);
+  const [isCompleted, setIsCompleted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
@@ -327,7 +329,33 @@ export default function LearnerApp() {
         }
         throw new Error(serverDetail || `API trả về mã lỗi ${response.status}.`);
       }
-      setResult(await response.json());
+      const resData = await response.json();
+      setResult(resData);
+      setSessionHistory(prev => {
+        const entry = {
+          questionId: question.id,
+          prompt: question.prompt,
+          topic: question.topic,
+          skills: question.skills || [],
+          isCorrect: Boolean(resData.is_correct),
+          responseMs: snap.response_ms,
+          hintsUsed: snap.hints_used,
+          attempts: snap.attempts,
+          masteryAfter: resData.mastery,
+          probeMastery: resData.probe_mastery,
+          uncertainty: resData.uncertainty,
+          dktActive: Boolean(resData.dkt_active),
+          semanticActive: Boolean(resData.semantic_active),
+          embedProvider: resData.embed_provider,
+          stateSnapshot: resData.state_snapshot,
+          inferenceLog: resData.inference_log || [],
+        };
+        const existingIdx = prev.findIndex(item => item.questionId === question.id);
+        if (existingIdx >= 0) {
+          return prev.map((item, i) => (i === existingIdx ? entry : item));
+        }
+        return [...prev, entry];
+      });
     } catch (submitError) {
       setError(submitError.message || 'Không gửi được câu trả lời lên máy chủ.');
     } finally {
@@ -335,8 +363,7 @@ export default function LearnerApp() {
     }
   };
 
-  const nextQuestion = () => {
-    setQuestionIndex(index => (index + 1) % assignment.questions.length);
+  const resetQuestionInputs = () => {
     setChoice(null);
     setHints(0);
     setAttempts(0);
@@ -345,13 +372,51 @@ export default function LearnerApp() {
     trackerRef.current.resetQuestion();
   };
 
+  const nextQuestion = () => {
+    const totalQ = assignment?.questions?.length || 1;
+    if (questionIndex + 1 >= totalQ) {
+      setIsCompleted(true);
+      resetQuestionInputs();
+      return;
+    }
+    setQuestionIndex(index => index + 1);
+    resetQuestionInputs();
+  };
+
+  const restartAssignment = async () => {
+    setError('');
+    try {
+      const assignmentResponse = await fetch(`/v1/classes/${CLASS_ID}/assignments/active`);
+      if (assignmentResponse.ok) {
+        setAssignment(await assignmentResponse.json());
+      }
+    } catch {
+      // Keep current assignment if offline refresh fails
+    }
+    setQuestionIndex(0);
+    setSessionHistory([]);
+    setIsCompleted(false);
+    resetQuestionInputs();
+  };
+
   const availableHints = question?.hints || [];
   const revealedHints = availableHints.slice(0, hints);
   const activeStepIndex = Math.max(0, hints - 1);
   const currentStepChecked = stepFeedbackMap[activeStepIndex] ?? null;
-  const nonPriorCount = result?.state_snapshot
-    ? Object.values(result.state_snapshot.provenance).filter(source => source !== 'prior').length
+  const lastHistory = sessionHistory[sessionHistory.length - 1] || null;
+  const activeSnapshot = result?.state_snapshot || lastHistory?.stateSnapshot || null;
+  const nonPriorCount = activeSnapshot
+    ? Object.values(activeSnapshot.provenance).filter(source => source !== 'prior').length
     : 0;
+  const totalQuestionsCount = assignment?.questions?.length || 0;
+  const isLastQuestion = totalQuestionsCount > 0 && questionIndex + 1 >= totalQuestionsCount;
+  const correctCount = sessionHistory.filter(item => item.isCorrect).length;
+  const accuracyPct = sessionHistory.length ? Math.round((correctCount / sessionHistory.length) * 100) : 0;
+  const avgResponseSec = sessionHistory.length
+    ? (sessionHistory.reduce((acc, item) => acc + (item.responseMs || 0), 0) / sessionHistory.length / 1000).toFixed(1)
+    : '0.0';
+  const totalHintsUsed = sessionHistory.reduce((acc, item) => acc + (item.hintsUsed || 0), 0);
+  const latestMastery = result?.mastery ?? lastHistory?.masteryAfter ?? null;
 
   return (
     <div className="learner-page">
@@ -372,6 +437,10 @@ export default function LearnerApp() {
               const nextId = event.target.value;
               window.sessionStorage.setItem('classtwin_learner_slot', nextId);
               setStudentId(nextId);
+              setQuestionIndex(0);
+              setSessionHistory([]);
+              setIsCompleted(false);
+              resetQuestionInputs();
             }}
           >
             {learners.map((learner, index) => (
@@ -383,11 +452,13 @@ export default function LearnerApp() {
             {!learners.length && <option value="demo_learner_01">Học viên demo</option>}
           </select>
           <div className={`learner-progress ${busy ? 'inferring-blur' : ''}`}>
-            <div><span>{assignment?.title || 'BÀI TẬP'}</span><strong>{busy ? 'ĐANG CHẤM…' : result ? 'ĐÃ NỘP' : 'ĐANG HỌC'}</strong></div>
-            <div className="progress-track"><i style={{ width: result ? `${Math.round(((questionIndex + 1) / (assignment?.questions?.length || 1)) * 100)}%` : '12%' }} /></div>
+            <div><span>{assignment?.title || 'BÀI TẬP'}</span><strong>{busy ? 'ĐANG CHẤM…' : isCompleted ? 'HOÀN THÀNH' : result ? 'ĐÃ NỘP' : 'ĐANG HỌC'}</strong></div>
+            <div className="progress-track"><i style={{ width: isCompleted ? '100%' : result ? `${Math.round(((questionIndex + 1) / (totalQuestionsCount || 1)) * 100)}%` : `${Math.max(12, Math.round((questionIndex / (totalQuestionsCount || 1)) * 100))}%` }} /></div>
             <small>
-              Bài {questionIndex + 1} / {assignment?.questions?.length || '—'} · lần chọn: {Math.max(1, attempts)}
-              {result?.mastery !== undefined && result?.mastery !== null ? ` · GRU-DKT Mastery: ${(result.mastery * 100).toFixed(1)}%` : ''}
+              {isCompleted
+                ? `Đã xong ${sessionHistory.length}/${totalQuestionsCount || sessionHistory.length} câu · Đúng ${correctCount} (${accuracyPct}%)`
+                : `Bài ${questionIndex + 1} / ${totalQuestionsCount || '—'} · lần chọn: ${Math.max(1, attempts)}`}
+              {latestMastery !== null && latestMastery !== undefined ? ` · DKT Mastery: ${(latestMastery * 100).toFixed(1)}%` : ''}
             </small>
           </div>
           <div className="learner-note">
@@ -434,88 +505,164 @@ export default function LearnerApp() {
             </div>
           </div>
           <div className="lesson-content">
-            {question ? <>
-              <div className="lesson-heading"><div><small>{assignment.title.toUpperCase()}</small><h2>Câu {questionIndex + 1}</h2></div><span className="lesson-tag">● Đang học</span></div>
-              <p className="question-prompt">{question.prompt}</p>
-              {question.image_url && (
-                <div className="question-figure">
-                  <img src={question.image_url} alt="Hình minh họa cho câu hỏi" />
+            {isCompleted ? (
+              <div className="completion-dashboard reveal-value">
+                <div className="lesson-heading">
+                  <div>
+                    <small>{assignment?.title?.toUpperCase() || 'TỔNG KẾT BÀI LÀM'}</small>
+                    <h2>Tổng kết kết quả học tập</h2>
+                  </div>
+                  <span className="lesson-tag">✓ Hoàn thành {sessionHistory.length}/{totalQuestionsCount || sessionHistory.length}</span>
                 </div>
-              )}
-              {revealedHints.length > 0 && (
-                <div className="step-hints-box">
-                  <div className="step-hints-title">Giàn giáo từng bước (UC4 · Bridge to Algebra)</div>
-                  {revealedHints.map((hintText, idx) => (
-                    <div className="step-hint-item" key={idx}>• {hintText}</div>
-                  ))}
-                  <div className="step-check-row">
-                    <span>Bước {activeStepIndex + 1} này có giúp bạn giải tiếp?</span>
-                    <div>
-                      <button type="button" className={currentStepChecked === true ? 'active' : ''} onClick={() => handleStepFeedback(true)}>Đã hiểu</button>
-                      <button type="button" className={currentStepChecked === false ? 'active warn' : ''} onClick={() => handleStepFeedback(false)}>Còn vướng</button>
-                    </div>
+
+                <div className="summary-kpi-grid">
+                  <div className="summary-kpi-card accent">
+                    <span>Số câu đúng</span>
+                    <strong>{correctCount}/{sessionHistory.length}</strong>
+                    <small>Tỷ lệ chính xác {accuracyPct}%</small>
+                  </div>
+                  <div className="summary-kpi-card">
+                    <span>DKT Mastery ước lượng</span>
+                    <strong>{latestMastery !== null ? `${(latestMastery * 100).toFixed(1)}%` : '—'}</strong>
+                    <small>{lastHistory?.semanticActive ? `Semantic-GRU (${lastHistory.embedProvider || '384D'})` : (lastHistory?.dktActive ? 'GRU-DKT (128D)' : 'Heuristic')}</small>
+                  </div>
+                  <div className="summary-kpi-card">
+                    <span>Phản hồi &amp; Gợi ý</span>
+                    <strong>{avgResponseSec}s</strong>
+                    <small>TB mỗi câu · {totalHintsUsed} lần xem gợi ý</small>
+                  </div>
+                  <div className="summary-kpi-card">
+                    <span>Vector trạng thái số</span>
+                    <strong>{nonPriorCount}/32</strong>
+                    <small>Chiều thực tế từ dữ liệu học tập</small>
                   </div>
                 </div>
-              )}
-              <div className="answer-list">
-                {question.options.map((answer, index) => {
-                  const isCorrectChoice = result?.is_correct && choice === index;
-                  const isWrongChoice = result && choice === index && !result.is_correct;
-                  return <button key={answer} disabled={Boolean(result) || busy} className={`answer-option ${choice === index ? 'selected' : ''} ${isCorrectChoice ? 'correct' : ''} ${isWrongChoice ? 'incorrect' : ''}`} onClick={() => handleOptionSelect(index)}><span>{String.fromCharCode(65 + index)}</span>{answer}<i>{isCorrectChoice ? '✓' : isWrongChoice ? '×' : ''}</i></button>;
-                })}
-              </div>
-            </> : <div className="assignment-empty">{error || 'Đang tải bài được giao…'}</div>}
 
-            {busy && (
-              <div className="learner-inferring-log">
-                <span className="infer-dot" />
-                <div>
-                  <strong>Đang kiểm tra đáp án…</strong>
+                <div className="summary-section">
+                  <div className="summary-section-title">Chi tiết từng câu đã trả lời</div>
+                  <div className="summary-question-list">
+                    {sessionHistory.map((item, idx) => (
+                      <div className={`summary-question-row ${item.isCorrect ? 'ok' : 'bad'}`} key={item.questionId}>
+                        <span className="summary-q-badge">{item.isCorrect ? '✓' : '×'}</span>
+                        <div>
+                          <b>Câu {idx + 1}: {item.prompt}</b>
+                          <small>{item.topic}{item.skills?.length ? ` · ${item.skills[0]}` : ''} · {(item.responseMs / 1000).toFixed(1)}s · {item.attempts} lần chọn</small>
+                        </div>
+                        <strong>{item.masteryAfter !== null && item.masteryAfter !== undefined ? `${(item.masteryAfter * 100).toFixed(0)}%` : '—'}</strong>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {activeSnapshot && (
+                  <div className="summary-section">
+                    <div className="summary-section-title">
+                      Vector đặc trưng {activeSnapshot.dimension} chiều đã gửi lên Digital Twin ({nonPriorCount} chiều thực tế / suy ra)
+                    </div>
+                    <div className="state-snapshot-list summary-vector-grid">
+                      {activeSnapshot.feature_names.map((name, index) => (
+                        <div key={name}>
+                          <span>{name}</span>
+                          <strong>{Number(activeSnapshot.values[index]).toFixed(3)}</strong>
+                          <small>{activeSnapshot.provenance[name] === 'prior' ? 'prior' : activeSnapshot.provenance[name] === 'derived' ? 'suy ra' : activeSnapshot.provenance[name] === 'simulated' ? 'mô phỏng' : 'quan sát'}</small>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="summary-actions">
+                  <button type="button" className="hint-button" onClick={restartAssignment}>
+                    Làm lại / Nhận đề mới ↺
+                  </button>
+                  <a className="submit-answer summary-twin-link" href="/">
+                    Xem lớp trên Digital Twin <span>→</span>
+                  </a>
                 </div>
               </div>
+            ) : (
+              <>
+                {question ? <>
+                  <div className="lesson-heading"><div><small>{assignment.title.toUpperCase()}</small><h2>Câu {questionIndex + 1}</h2></div><span className="lesson-tag">● Đang học</span></div>
+                  <p className="question-prompt">{question.prompt}</p>
+                  {question.image_url && (
+                    <div className="question-figure">
+                      <img src={question.image_url} alt="Hình minh họa cho câu hỏi" />
+                    </div>
+                  )}
+                  {revealedHints.length > 0 && (
+                    <div className="step-hints-box">
+                      <div className="step-hints-title">Giàn giáo từng bước (UC4 · Bridge to Algebra)</div>
+                      {revealedHints.map((hintText, idx) => (
+                        <div className="step-hint-item" key={idx}>• {hintText}</div>
+                      ))}
+                      <div className="step-check-row">
+                        <span>Bước {activeStepIndex + 1} này có giúp bạn giải tiếp?</span>
+                        <div>
+                          <button type="button" className={currentStepChecked === true ? 'active' : ''} onClick={() => handleStepFeedback(true)}>Đã hiểu</button>
+                          <button type="button" className={currentStepChecked === false ? 'active warn' : ''} onClick={() => handleStepFeedback(false)}>Còn vướng</button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  <div className="answer-list">
+                    {question.options.map((answer, index) => {
+                      const isCorrectChoice = result?.is_correct && choice === index;
+                      const isWrongChoice = result && choice === index && !result.is_correct;
+                      return <button key={answer} disabled={Boolean(result) || busy} className={`answer-option ${choice === index ? 'selected' : ''} ${isCorrectChoice ? 'correct' : ''} ${isWrongChoice ? 'incorrect' : ''}`} onClick={() => handleOptionSelect(index)}><span>{String.fromCharCode(65 + index)}</span>{answer}<i>{isCorrectChoice ? '✓' : isWrongChoice ? '×' : ''}</i></button>;
+                    })}
+                  </div>
+                </> : <div className="assignment-empty">{error || 'Đang tải bài được giao…'}</div>}
+
+                {busy && (
+                  <div className="learner-inferring-log">
+                    <span className="infer-dot" />
+                    <div>
+                      <strong>Đang kiểm tra đáp án…</strong>
+                    </div>
+                  </div>
+                )}
+
+                {result && <div className={`answer-feedback ${result.is_correct ? 'positive' : 'try-again'} reveal-value`}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <b>{result.is_correct ? 'Chính xác!' : 'Mình cùng xem lại nhé.'}</b>
+                    {(result.inference_status === 'completed' || result.dkt_active || result.semantic_active) && <span style={{
+                      fontSize: '0.72rem',
+                      fontWeight: 700,
+                      padding: '3px 9px',
+                      borderRadius: '999px',
+                      background: result.semantic_active ? '#ecfdf5' : '#eff6ff',
+                      color: result.semantic_active ? '#047857' : '#1d4ed8',
+                      border: `1px solid ${result.semantic_active ? '#a7f3d0' : '#bfdbfe'}`
+                    }}>
+                      {result.semantic_active
+                        ? `Semantic-GRU-DKT · ${result.embed_provider || '384D'}`
+                        : (result.dkt_active ? 'GRU-DKT (128D)' : 'Heuristic Fallback')}
+                    </span>}
+                  </div>
+                  <span>{result.explanation}</span>
+                  {result.inference_log && (
+                    <div className="inference-trace-box">
+                      {result.inference_log.map((line, idx) => <div key={idx}>▸ {line}</div>)}
+                    </div>
+                  )}
+                  {result.state_snapshot && <details className="state-snapshot">
+                    <summary>Vector trạng thái: {result.state_snapshot.dimension} chiều · {nonPriorCount} chiều từ dữ liệu hoặc suy ra ({result.semantic_active ? `Semantic-GRU Active · ${result.embed_provider || '384D'}` : (result.dkt_active ? 'GRU-DKT Active' : 'Heuristic')})</summary>
+                    <div className="state-snapshot-list">
+                      {result.state_snapshot.feature_names.map((name, index) => <div key={name}>
+                        <span>{name}</span><strong>{Number(result.state_snapshot.values[index]).toFixed(3)}</strong>
+                        <small>{result.state_snapshot.provenance[name] === 'prior' ? 'prior' : result.state_snapshot.provenance[name] === 'derived' ? 'suy ra' : result.state_snapshot.provenance[name] === 'simulated' ? 'mô phỏng' : 'quan sát'}</small>
+                      </div>)}
+                    </div>
+                  </details>}
+                </div>}
+                {error && <div className="learner-error">{error}</div>}
+                <div className="lesson-actions">
+                  <button className="hint-button" onClick={handleHintClick} disabled={Boolean(result) || !question || (availableHints.length > 0 && hints >= availableHints.length)}>Gợi ý bước ({hints}{availableHints.length ? `/${availableHints.length}` : ''})</button>
+                  {!result ? <button className="submit-answer" onClick={submitAnswer} disabled={choice === null || busy || !question}>{busy ? 'Đang chấm…' : 'Kiểm tra đáp án'} <span>→</span></button> : <button className="submit-answer" onClick={nextQuestion}>{isLastQuestion ? 'Hoàn thành & xem tổng kết' : 'Bài tiếp theo'} <span>→</span></button>}
+                </div>
+              </>
             )}
-
-            {result && <div className={`answer-feedback ${result.is_correct ? 'positive' : 'try-again'} reveal-value`}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                <b>{result.is_correct ? 'Chính xác!' : 'Mình cùng xem lại nhé.'}</b>
-                {result.inference_status === 'completed' && <span style={{
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                  padding: '3px 9px',
-                  borderRadius: '999px',
-                  background: result.semantic_active ? '#ecfdf5' : '#eff6ff',
-                  color: result.semantic_active ? '#047857' : '#1d4ed8',
-                  border: `1px solid ${result.semantic_active ? '#a7f3d0' : '#bfdbfe'}`
-                }}>
-                  {result.semantic_active
-                    ? `Semantic-GRU-DKT · ${result.embed_provider || '384D'}`
-                    : (result.dkt_active ? 'GRU-DKT (128D)' : 'Heuristic Fallback')}
-                </span>}
-              </div>
-              <span>{result.explanation}</span>
-              {result.inference_status === 'pending' && <small role="status">Đang cập nhật phân tích học tập. Bạn có thể làm bài tiếp theo.</small>}
-              {result.inference_status === 'failed' && <small role="status">Phân tích học tập gặp lỗi. Kết quả chấm bài đã có.</small>}
-              {result.inference_status === 'unavailable' && <small role="status">Hiện chưa xem được phân tích học tập.</small>}
-              {result.inference_log && (
-                <div className="inference-trace-box">
-                  {result.inference_log.map((line, idx) => <div key={idx}>▸ {line}</div>)}
-                </div>
-              )}
-              {result.state_snapshot && <details className="state-snapshot">
-                <summary>Vector trạng thái: {result.state_snapshot.dimension} chiều · {nonPriorCount} chiều từ dữ liệu hoặc suy ra ({result.semantic_active ? `Semantic-GRU Active · ${result.embed_provider || '384D'}` : (result.dkt_active ? 'GRU-DKT Active' : 'Heuristic')})</summary>
-                <div className="state-snapshot-list">
-                  {result.state_snapshot.feature_names.map((name, index) => <div key={name}>
-                    <span>{name}</span><strong>{Number(result.state_snapshot.values[index]).toFixed(3)}</strong>
-                    <small>{result.state_snapshot.provenance[name] === 'prior' ? 'prior' : result.state_snapshot.provenance[name] === 'derived' ? 'suy ra' : result.state_snapshot.provenance[name] === 'simulated' ? 'mô phỏng' : 'quan sát'}</small>
-                  </div>)}
-                </div>
-              </details>}
-            </div>}
-            {error && <div className="learner-error">{error}</div>}
-            <div className="lesson-actions">
-              <button className="hint-button" onClick={handleHintClick} disabled={Boolean(result) || !question || (availableHints.length > 0 && hints >= availableHints.length)}>Gợi ý bước ({hints}{availableHints.length ? `/${availableHints.length}` : ''})</button>
-              {!result ? <button className="submit-answer" onClick={submitAnswer} disabled={choice === null || busy || !question}>{busy ? 'Đang chấm…' : 'Kiểm tra đáp án'} <span>→</span></button> : <button className="submit-answer" onClick={nextQuestion}>Bài tiếp theo <span>→</span></button>}
-            </div>
           </div>
         </section>
       </main>
