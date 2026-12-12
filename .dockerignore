@@ -13,5 +13,7 @@ notebooks
 tests
 output/*
 !output/models/
-output/models/*
-!output/models/*.pt
+!output/models/**
+!output/artifacts/
+output/artifacts/*
+!output/artifacts/vocab.json

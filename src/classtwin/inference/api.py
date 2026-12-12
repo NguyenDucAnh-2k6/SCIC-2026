@@ -36,7 +36,10 @@ from ..state_estimation.semantic_gru_dkt import (
     compute_semantic_probe_mastery,
     load_semantic_gru_dkt_checkpoint,
 )
+from ..utils.logging import get_logger
 from ..utils.model_paths import resolve_twin_model_bundle
+
+logger = get_logger("classtwin.inference.api")
 
 repo_root = Path(__file__).resolve().parent.parent.parent.parent
 
@@ -62,7 +65,8 @@ dkt_inst = None
 if dkt_model_path and dkt_model_path.exists():
     try:
         dkt_inst = load_gru_dkt_checkpoint(dkt_model_path)
-    except Exception:
+    except Exception as exc:
+        logger.warning(f"Could not load GRUDKT from {dkt_model_path}: {exc}")
         dkt_inst = None
 
 # Load trained Semantic-GRU-DKT Model (semantic_gru primary track) if exists
@@ -71,7 +75,8 @@ semantic_dkt_inst: Optional[SemanticGRUDKT] = None
 if semantic_dkt_model_path and semantic_dkt_model_path.exists():
     try:
         semantic_dkt_inst = load_semantic_gru_dkt_checkpoint(semantic_dkt_model_path)
-    except Exception:
+    except Exception as exc:
+        logger.warning(f"Could not load SemanticGRUDKT from {semantic_dkt_model_path}: {exc}")
         semantic_dkt_inst = None
 
 semantic_embedder = SemanticEmbedder(dim=semantic_dkt_inst.d_emb if semantic_dkt_inst is not None else 384)
@@ -86,7 +91,8 @@ if cql_model_path and cql_model_path.exists():
         cql_inst = DiscreteCQL(d_state=in_dim, num_actions=len(PEDAGOGICAL_ACTIONS), d_hidden=128)
         cql_inst.q_net.load_state_dict(sd)
         cql_inst.q_net.eval()
-    except Exception as e:
+    except Exception as exc:
+        logger.warning(f"Could not load CQL policy from {cql_model_path}: {exc}")
         cql_inst = None
 
 # Load trained IRL-CQL Policy (Latent MaxEnt Reward): prefer semantic_gru/, fallback to gru_standard/
@@ -99,17 +105,24 @@ if irl_model_path and irl_model_path.exists():
         irl_inst = DiscreteCQL(d_state=in_dim_irl, num_actions=len(PEDAGOGICAL_ACTIONS), d_hidden=128)
         irl_inst.q_net.load_state_dict(sd_irl)
         irl_inst.q_net.eval()
-    except Exception as e:
+    except Exception as exc:
+        logger.warning(f"Could not load IRL-CQL policy from {irl_model_path}: {exc}")
         irl_inst = None
 
 _active_rl_track: str = str(_model_bundle["rl_track"])
 _rl_is_fallback: bool = bool(_model_bundle["rl_is_fallback"])
+logger.info(
+    f"Model bundle loaded | dkt_track={_model_bundle['primary_dkt_track']} "
+    f"| rl_track={_active_rl_track} | rl_fallback={_rl_is_fallback} "
+    f"| sem_dkt={semantic_dkt_inst is not None} | std_dkt={dkt_inst is not None} "
+    f"| cql={cql_inst is not None} | irl={irl_inst is not None}"
+)
 
 engine = DecisionSupportEngine(
     state_store=store,
     cql_policy=cql_inst,
     irl_policy=irl_inst,
-    dkt_active=(dkt_inst is not None),
+    dkt_active=(dkt_inst is not None or semantic_dkt_inst is not None),
 )
 demo_envs: Dict[str, ClassroomDigitalTwinEnv] = {}
 
@@ -903,11 +916,17 @@ def get_recommendation(req: RecommendationRequest):
     else:
         sem_line = "[Semantic-GRU-DKT] Chưa nạp checkpoint semantic_gru_dkt.pt."
     steps.insert(min(2, len(steps)), sem_line)
+    if _active_rl_track == "semantic_gru":
+        rl_track_note = " (Semantic GRU + RL)"
+    elif _rl_is_fallback:
+        rl_track_note = " (fallback từ gru_standard do semantic_gru chưa có RL)"
+    elif _active_rl_track == "gru_standard":
+        rl_track_note = " (GRU Standard + RL)"
+    else:
+        rl_track_note = " (chưa nạp RL checkpoint -> fallback Heuristic Rule Based)"
     steps.insert(
         min(3, len(steps)),
-        f"[RL-Track] Policy đang dùng bộ trọng số: {_active_rl_track}"
-        + (" (fallback từ gru_standard do semantic_gru chưa có RL)" if _rl_is_fallback else " (Semantic GRU + RL)")
-        + ".",
+        f"[RL-Track] Policy đang dùng bộ trọng số: {_active_rl_track}{rl_track_note}.",
     )
     return rec
 

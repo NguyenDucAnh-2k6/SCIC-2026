@@ -22,6 +22,7 @@ COPY scripts/ ./scripts/
 COPY configs/ ./configs/
 COPY data/demo_class/ ./data/demo_class/
 COPY output/models/ ./output/models/
+COPY output/artifacts/vocab.json ./output/artifacts/vocab.json
 COPY --from=frontend-build /app/frontend/dist/ ./frontend/dist/
 
 EXPOSE 10000
