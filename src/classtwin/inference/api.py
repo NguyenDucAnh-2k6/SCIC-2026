@@ -1,3 +1,5 @@
+from concurrent.futures import Future, ThreadPoolExecutor
+
 from fastapi import FastAPI, HTTPException, status
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -40,6 +42,12 @@ from ..utils.logging import get_logger
 from ..utils.model_paths import resolve_twin_model_bundle
 
 logger = get_logger("classtwin.inference.api")
+
+# GRU updates are sequential, while grading can continue on request threads.
+_answer_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="answer-inference")
+_answer_jobs: dict[str, Future] = {}
+_answer_jobs_lock = threading.Lock()
+_ANSWER_RESULT_LIMIT = 1024
 
 repo_root = Path(__file__).resolve().parent.parent.parent.parent
 
@@ -772,6 +780,10 @@ def submit_student_answer(assignment_id: str, req: StudentAnswerRequest):
         raise HTTPException(status_code=404, detail="Không tìm thấy câu hỏi trong bài đang được giao.")
     if req.selected_index >= len(question["options"]):
         raise HTTPException(status_code=422, detail="Lựa chọn không hợp lệ.")
+    if req.class_id == "class_scic_01":
+        roster = {row.get("id") for row in get_demo_roster(req.class_id) if row.get("id")}
+        if roster and req.student_id not in roster:
+            raise HTTPException(status_code=422, detail="Học viên không có trong danh sách lớp.")
     is_correct = req.selected_index == question["correct_index"]
     event = {
         "event_id": f"answer_{uuid4().hex[:12]}",
@@ -810,30 +822,71 @@ def submit_student_answer(assignment_id: str, req: StudentAnswerRequest):
         if val is not None:
             event[field_name] = val
 
-    batch_result = ingest_events_batch(EventBatchRequest(events=[event]))
-    state = store.get_student_state(req.class_id, req.student_id)
-    update_meta = batch_result["updates"][0] if batch_result.get("updates") else {}
+    event_id = event["event_id"]
+    grade_log = f"[LMS] Chấm đáp án {req.question_id}: {'Đúng' if is_correct else 'Sai'} (first_click={req.first_click_ms or req.response_ms}ms, hints={req.hints_used}, attempts={req.attempts})."
+    with _answer_jobs_lock:
+        if len(_answer_jobs) >= _ANSWER_RESULT_LIMIT:
+            for old_id, job in list(_answer_jobs.items()):
+                if job.done():
+                    del _answer_jobs[old_id]
+                    if len(_answer_jobs) < _ANSWER_RESULT_LIMIT:
+                        break
+        _answer_jobs[event_id] = _answer_executor.submit(_process_graded_answer, event, grade_log)
+
     return {
         "status": "accepted",
+        "event_id": event_id,
         "is_correct": is_correct,
         "explanation": question["explanation"],
-        "mastery": state["mastery"] if state else None,
-        "probe_mastery": state["probe_mastery"] if state else None,
-        "uncertainty": state["uncertainty"] if state else None,
-        "dkt_active": bool(update_meta.get("dkt_active", dkt_inst is not None or semantic_dkt_inst is not None)),
-        "semantic_active": bool(update_meta.get("semantic_active", False)),
-        "embed_provider": semantic_embedder.last_provider,
-        "inference_log": [
-            f"[LMS] Chấm đáp án {req.question_id}: {'Đúng' if is_correct else 'Sai'} (first_click={req.first_click_ms or req.response_ms}ms, hints={req.hints_used}, attempts={req.attempts}).",
-            (
-                f"[Semantic-GRU-DKT] Cập nhật vector kỹ năng ({semantic_embedder.last_provider}) & Probe Mastery theo bài giao: "
-                if update_meta.get("semantic_active")
-                else f"[GRU-DKT] {'Cập nhật hidden state h ∈ ℝ¹²⁸ & Probe Mastery' if dkt_inst is not None else 'Fallback heuristic'}: "
-            ) + f"mastery {update_meta.get('prev_mastery', 0.5):.3f} → {update_meta.get('new_mastery', 0.5):.3f}.",
-            f"[Digital Engine] Đồng bộ vector trạng thái 32 chiều & ClassroomDigitalTwinEnv.",
-        ],
-        "state_snapshot": state["state_snapshot"] if state else None,
+        "inference_status": "pending",
+        "inference_log": [grade_log],
     }
+
+
+def _process_graded_answer(event: dict[str, Any], grade_log: str) -> dict[str, Any]:
+    try:
+        batch = ingest_events_batch(EventBatchRequest(events=[event]))
+        update = batch["updates"][0]
+        state = store.get_student_state(event["class_id"], event["student_id"])
+        recorded_event = next(
+            (item for item in state["recent_events"] if item.get("event_id") == event["event_id"]),
+            {},
+        )
+        if update["semantic_active"]:
+            model_label = f"Semantic-GRU-DKT · {update['embed_provider']}"
+        elif update["dkt_active"]:
+            model_label = "GRU-DKT"
+        else:
+            model_label = "Heuristic"
+        return {
+            "inference_status": "completed",
+            "mastery": update["new_mastery"],
+            "probe_mastery": update["probe_mastery"],
+            "uncertainty": update["uncertainty"],
+            "dkt_active": update["dkt_active"],
+            "semantic_active": update["semantic_active"],
+            "embed_provider": update["embed_provider"],
+            "inference_log": [
+                grade_log,
+                f"[{model_label}] Mastery {update['prev_mastery']:.3f} → {update['new_mastery']:.3f}.",
+                "[Digital Engine] Đã cập nhật trạng thái lớp và vector 32 chiều.",
+            ],
+            "state_snapshot": recorded_event.get("state_snapshot"),
+        }
+    except Exception:
+        logger.exception("Background inference failed for answer %s", event["event_id"])
+        return {"inference_status": "failed"}
+
+
+@app.get("/v1/answers/{event_id}/inference")
+def get_answer_inference(event_id: str):
+    with _answer_jobs_lock:
+        job = _answer_jobs.get(event_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy kết quả phân tích của bài nộp.")
+    if not job.done():
+        return {"inference_status": "pending"}
+    return job.result()
 
 @app.get("/v1/policies/status")
 def get_policies_status():

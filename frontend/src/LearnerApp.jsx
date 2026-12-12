@@ -44,6 +44,52 @@ export default function LearnerApp() {
   }
   const lastOpenedRef = useRef('');
   const question = assignment?.questions?.[questionIndex];
+  const pendingAnswerId = result?.inference_status === 'pending' ? result.event_id : null;
+
+  useEffect(() => {
+    if (!pendingAnswerId) return;
+    const controller = new AbortController();
+    let timer;
+    let retries = 0;
+    const updateResult = (analysis) => setResult(current =>
+      current?.event_id === pendingAnswerId ? { ...current, ...analysis } : current
+    );
+
+    async function checkInference() {
+      try {
+        const response = await fetch(`/v1/answers/${encodeURIComponent(pendingAnswerId)}/inference`, {
+          signal: controller.signal,
+          cache: 'no-store',
+        });
+        if (response.status === 404) {
+          updateResult({ inference_status: 'unavailable' });
+          return;
+        }
+        if (!response.ok) throw new Error(`Inference status: ${response.status}`);
+        const analysis = await response.json();
+        if (controller.signal.aborted) return;
+        retries = 0;
+        if (analysis.inference_status !== 'pending') {
+          updateResult(analysis);
+          return;
+        }
+      } catch {
+        if (controller.signal.aborted) return;
+        retries += 1;
+        if (retries >= 3) {
+          updateResult({ inference_status: 'unavailable' });
+          return;
+        }
+      }
+      timer = setTimeout(checkInference, 1000);
+    }
+
+    timer = setTimeout(checkInference, 1000);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [pendingAnswerId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -337,7 +383,7 @@ export default function LearnerApp() {
             {!learners.length && <option value="demo_learner_01">Học viên demo</option>}
           </select>
           <div className={`learner-progress ${busy ? 'inferring-blur' : ''}`}>
-            <div><span>{assignment?.title || 'BÀI TẬP'}</span><strong>{busy ? 'ĐANG SUY LUẬN…' : result ? 'ĐÃ NỘP' : 'ĐANG HỌC'}</strong></div>
+            <div><span>{assignment?.title || 'BÀI TẬP'}</span><strong>{busy ? 'ĐANG CHẤM…' : result ? 'ĐÃ NỘP' : 'ĐANG HỌC'}</strong></div>
             <div className="progress-track"><i style={{ width: result ? `${Math.round(((questionIndex + 1) / (assignment?.questions?.length || 1)) * 100)}%` : '12%' }} /></div>
             <small>
               Bài {questionIndex + 1} / {assignment?.questions?.length || '—'} · lần chọn: {Math.max(1, attempts)}
@@ -424,8 +470,7 @@ export default function LearnerApp() {
               <div className="learner-inferring-log">
                 <span className="infer-dot" />
                 <div>
-                  <strong>Đang suy luận trên Digital Engine…</strong>
-                  <small>Gửi telemetry UC1–UC4 → chạy Semantic-GRU-DKT (384D) / GRU-DKT &amp; cập nhật vector 32 chiều…</small>
+                  <strong>Đang kiểm tra đáp án…</strong>
                 </div>
               </div>
             )}
@@ -433,7 +478,7 @@ export default function LearnerApp() {
             {result && <div className={`answer-feedback ${result.is_correct ? 'positive' : 'try-again'} reveal-value`}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                 <b>{result.is_correct ? 'Chính xác!' : 'Mình cùng xem lại nhé.'}</b>
-                <span style={{
+                {result.inference_status === 'completed' && <span style={{
                   fontSize: '0.72rem',
                   fontWeight: 700,
                   padding: '3px 9px',
@@ -445,9 +490,12 @@ export default function LearnerApp() {
                   {result.semantic_active
                     ? `Semantic-GRU-DKT · ${result.embed_provider || '384D'}`
                     : (result.dkt_active ? 'GRU-DKT (128D)' : 'Heuristic Fallback')}
-                </span>
+                </span>}
               </div>
               <span>{result.explanation}</span>
+              {result.inference_status === 'pending' && <small role="status">Đang cập nhật phân tích học tập. Bạn có thể làm bài tiếp theo.</small>}
+              {result.inference_status === 'failed' && <small role="status">Phân tích học tập gặp lỗi. Kết quả chấm bài đã có.</small>}
+              {result.inference_status === 'unavailable' && <small role="status">Hiện chưa xem được phân tích học tập.</small>}
               {result.inference_log && (
                 <div className="inference-trace-box">
                   {result.inference_log.map((line, idx) => <div key={idx}>▸ {line}</div>)}
@@ -466,7 +514,7 @@ export default function LearnerApp() {
             {error && <div className="learner-error">{error}</div>}
             <div className="lesson-actions">
               <button className="hint-button" onClick={handleHintClick} disabled={Boolean(result) || !question || (availableHints.length > 0 && hints >= availableHints.length)}>Gợi ý bước ({hints}{availableHints.length ? `/${availableHints.length}` : ''})</button>
-              {!result ? <button className="submit-answer" onClick={submitAnswer} disabled={choice === null || busy || !question}>{busy ? 'Đang suy luận…' : 'Kiểm tra đáp án'} <span>→</span></button> : <button className="submit-answer" onClick={nextQuestion}>Bài tiếp theo <span>→</span></button>}
+              {!result ? <button className="submit-answer" onClick={submitAnswer} disabled={choice === null || busy || !question}>{busy ? 'Đang chấm…' : 'Kiểm tra đáp án'} <span>→</span></button> : <button className="submit-answer" onClick={nextQuestion}>Bài tiếp theo <span>→</span></button>}
             </div>
           </div>
         </section>
