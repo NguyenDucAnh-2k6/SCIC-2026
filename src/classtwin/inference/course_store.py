@@ -16,8 +16,9 @@ class CourseStore:
 
     @contextmanager
     def _connect(self):
-        connection = sqlite3.connect(self.db_path, timeout=10)
+        connection = sqlite3.connect(self.db_path, timeout=15)
         connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA journal_mode=WAL")
         try:
             yield connection
             connection.commit()

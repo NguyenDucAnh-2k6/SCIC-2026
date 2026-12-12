@@ -153,8 +153,19 @@ export default function StudentModal({ student, onClose }) {
           </div>
         </details>}
 
-        <h4 style={{ fontSize: "0.85rem", marginBottom: "10px", color: "#0f172a" }}>Nhật Ký Tương Tác Gần Nhất (EdNet KT1 Log)</h4>
-        <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "8px", padding: "10px", fontFamily: "'JetBrains Mono', monospace", fontSize: "0.72rem", lineHeight: 1.6, color: "#334155", maxHeight: "120px", overflowY: "auto" }}>
+        <h4 style={{ fontSize: "0.85rem", marginBottom: "10px", color: "#0f172a", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <span>Nhật Ký Toàn Bộ Câu Đã Làm</span>
+          <small style={{ color: "#007a87", fontWeight: 700, fontSize: "0.75rem" }}>
+            {(() => {
+              const logs = student.recentLogs || [];
+              const graded = logs.filter(l => l.ans === "Correct" || l.ans === "Incorrect");
+              if (!graded.length) return `${logs.length} mục`;
+              const ok = graded.filter(l => l.ans === "Correct").length;
+              return `Đúng ${ok}/${graded.length} câu`;
+            })()}
+          </small>
+        </h4>
+        <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "8px", padding: "10px", fontFamily: "'JetBrains Mono', monospace", fontSize: "0.72rem", lineHeight: 1.6, color: "#334155", maxHeight: "220px", overflowY: "auto" }}>
           {(student.recentLogs || [
             { q: "q10428 (Algebra)", ans: "Correct (b)", elapsed: "18s" },
             { q: "q10429 (Functions)", ans: student.mastery > 0.4 ? "Correct (a)" : "Incorrect (c)", elapsed: "35s" }

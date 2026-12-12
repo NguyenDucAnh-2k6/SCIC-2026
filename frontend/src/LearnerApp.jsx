@@ -45,53 +45,83 @@ export default function LearnerApp() {
     trackerRef.current = createClassTwinTracker();
   }
   const lastOpenedRef = useRef('');
+  const pollTimersRef = useRef(new Set());
+  const isMountedRef = useRef(true);
   const question = assignment?.questions?.[questionIndex];
-  const pendingAnswerId = result?.inference_status === 'pending' ? result.event_id : null;
 
   useEffect(() => {
-    if (!pendingAnswerId) return;
-    const controller = new AbortController();
-    let timer;
-    let retries = 0;
-    const updateResult = (analysis) => setResult(current =>
-      current?.event_id === pendingAnswerId ? { ...current, ...analysis } : current
-    );
+    isMountedRef.current = true;
+    const timers = pollTimersRef.current;
+    return () => {
+      isMountedRef.current = false;
+      timers.forEach(t => clearTimeout(t));
+      timers.clear();
+    };
+  }, []);
 
-    async function checkInference() {
+  const startInferencePoll = (eventId) => {
+    if (!eventId) return;
+    let attemptsCount = 0;
+
+    const applyAnalysis = (analysis) => {
+      if (!isMountedRef.current) return;
+      setResult(current => (current?.event_id === eventId ? { ...current, ...analysis } : current));
+      setSessionHistory(prev =>
+        prev.map(item =>
+          item.eventId === eventId
+            ? {
+                ...item,
+                inferenceStatus: analysis.inference_status || item.inferenceStatus,
+                masteryAfter: analysis.mastery ?? item.masteryAfter,
+                probeMastery: analysis.probe_mastery ?? item.probeMastery,
+                uncertainty: analysis.uncertainty ?? item.uncertainty,
+                dktActive: analysis.dkt_active !== undefined ? Boolean(analysis.dkt_active) : item.dktActive,
+                semanticActive: analysis.semantic_active !== undefined ? Boolean(analysis.semantic_active) : item.semanticActive,
+                embedProvider: analysis.embed_provider ?? item.embedProvider,
+                stateSnapshot: analysis.state_snapshot ?? item.stateSnapshot,
+                inferenceLog: analysis.inference_log || item.inferenceLog,
+              }
+            : item
+        )
+      );
+    };
+
+    const schedule = (fn, delayMs) => {
+      const id = setTimeout(() => {
+        pollTimersRef.current.delete(id);
+        fn();
+      }, delayMs);
+      pollTimersRef.current.add(id);
+    };
+
+    const pollOnce = async () => {
+      if (!isMountedRef.current) return;
+      attemptsCount += 1;
       try {
-        const response = await fetch(`/v1/answers/${encodeURIComponent(pendingAnswerId)}/inference`, {
-          signal: controller.signal,
-          cache: 'no-store',
-        });
+        const response = await fetch(`/v1/answers/${encodeURIComponent(eventId)}/inference`, { cache: 'no-store' });
         if (response.status === 404) {
-          updateResult({ inference_status: 'unavailable' });
+          applyAnalysis({ inference_status: 'unavailable' });
           return;
         }
-        if (!response.ok) throw new Error(`Inference status: ${response.status}`);
-        const analysis = await response.json();
-        if (controller.signal.aborted) return;
-        retries = 0;
-        if (analysis.inference_status !== 'pending') {
-          updateResult(analysis);
-          return;
+        if (response.ok) {
+          const analysis = await response.json();
+          if (analysis.inference_status && analysis.inference_status !== 'pending') {
+            applyAnalysis(analysis);
+            return;
+          }
         }
       } catch {
-        if (controller.signal.aborted) return;
-        retries += 1;
-        if (retries >= 3) {
-          updateResult({ inference_status: 'unavailable' });
-          return;
-        }
+        // Retry briefly on transient network hiccup
       }
-      timer = setTimeout(checkInference, 1000);
-    }
-
-    timer = setTimeout(checkInference, 1000);
-    return () => {
-      controller.abort();
-      clearTimeout(timer);
+      if (attemptsCount >= 40) {
+        applyAnalysis({ inference_status: 'unavailable' });
+        return;
+      }
+      schedule(pollOnce, 300);
     };
-  }, [pendingAnswerId]);
+
+    schedule(pollOnce, 120);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -121,8 +151,25 @@ export default function LearnerApp() {
           } else if (savedId && validIds.has(savedId)) {
             assignedId = savedId;
           } else {
-            const firstFree = cohort.find(item => !item.in_use);
-            assignedId = firstFree?.id || cohort[0]?.id || 'demo_learner_01';
+            try {
+              const claimRes = await fetch(`/v1/classes/${CLASS_ID}/claim-slot`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({}),
+              });
+              if (claimRes.ok) {
+                const claimed = await claimRes.json();
+                if (claimed?.student_id && validIds.has(claimed.student_id)) {
+                  assignedId = claimed.student_id;
+                }
+              }
+            } catch {
+              // Fallback below if claim endpoint is unreachable
+            }
+            if (!assignedId) {
+              const firstFree = cohort.find(item => !item.in_use);
+              assignedId = firstFree?.id || cohort[0]?.id || 'demo_learner_01';
+            }
           }
           window.sessionStorage.setItem('classtwin_learner_slot', assignedId);
           setStudentId(assignedId);
@@ -333,6 +380,8 @@ export default function LearnerApp() {
       setResult(resData);
       setSessionHistory(prev => {
         const entry = {
+          eventId: resData.event_id || null,
+          inferenceStatus: resData.inference_status || (resData.state_snapshot ? 'completed' : 'pending'),
           questionId: question.id,
           prompt: question.prompt,
           topic: question.topic,
@@ -341,13 +390,13 @@ export default function LearnerApp() {
           responseMs: snap.response_ms,
           hintsUsed: snap.hints_used,
           attempts: snap.attempts,
-          masteryAfter: resData.mastery,
-          probeMastery: resData.probe_mastery,
-          uncertainty: resData.uncertainty,
+          masteryAfter: resData.mastery ?? null,
+          probeMastery: resData.probe_mastery ?? null,
+          uncertainty: resData.uncertainty ?? null,
           dktActive: Boolean(resData.dkt_active),
           semanticActive: Boolean(resData.semantic_active),
-          embedProvider: resData.embed_provider,
-          stateSnapshot: resData.state_snapshot,
+          embedProvider: resData.embed_provider ?? null,
+          stateSnapshot: resData.state_snapshot ?? null,
           inferenceLog: resData.inference_log || [],
         };
         const existingIdx = prev.findIndex(item => item.questionId === question.id);
@@ -356,6 +405,9 @@ export default function LearnerApp() {
         }
         return [...prev, entry];
       });
+      if (resData.inference_status === 'pending' && resData.event_id) {
+        startInferencePoll(resData.event_id);
+      }
     } catch (submitError) {
       setError(submitError.message || 'Không gửi được câu trả lời lên máy chủ.');
     } finally {
@@ -523,8 +575,8 @@ export default function LearnerApp() {
                   </div>
                   <div className="summary-kpi-card">
                     <span>DKT Mastery ước lượng</span>
-                    <strong>{latestMastery !== null ? `${(latestMastery * 100).toFixed(1)}%` : '—'}</strong>
-                    <small>{lastHistory?.semanticActive ? `Semantic-GRU (${lastHistory.embedProvider || '384D'})` : (lastHistory?.dktActive ? 'GRU-DKT (128D)' : 'Heuristic')}</small>
+                    <strong>{latestMastery !== null ? `${(latestMastery * 100).toFixed(1)}%` : (lastHistory?.inferenceStatus === 'pending' ? 'Đang tính…' : '—')}</strong>
+                    <small>{lastHistory?.semanticActive ? `Semantic-GRU (${lastHistory.embedProvider || '384D'})` : (lastHistory?.dktActive ? 'GRU-DKT (128D)' : (lastHistory?.inferenceStatus === 'pending' ? 'Đang đồng bộ DKT…' : 'Heuristic'))}</small>
                   </div>
                   <div className="summary-kpi-card">
                     <span>Phản hồi &amp; Gợi ý</span>

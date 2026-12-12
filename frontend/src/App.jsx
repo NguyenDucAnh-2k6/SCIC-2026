@@ -218,15 +218,15 @@ function TeacherDashboard() {
     if (!silent) addToast("Mô phỏng What-If hoàn tất!", "success");
   }, [addToast, appendInferenceLog, classId]);
 
-  const initClassroom = useCallback(async (notify = false, duration = sessionDuration) => {
+  const initClassroom = useCallback(async (notify = false, duration = sessionDuration, forceReset = false) => {
     setIsTelemetryUpdating(true);
     setIsInferring(true);
-    appendInferenceLog(`[Init] Đang nạp lớp ${classId} (${duration}') & đồng bộ GRU-DKT...`);
+    appendInferenceLog(`[Init] Đang ${forceReset ? 'nạp lại' : 'kết nối'} lớp ${classId} (${duration}') & đồng bộ GRU-DKT...`);
     try {
       const res = await fetch("/v1/demo/init-classroom", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ class_id: classId, cohort_size: 48, seed: 42, duration_minutes: duration })
+        body: JSON.stringify({ class_id: classId, cohort_size: 48, seed: 42, duration_minutes: duration, force_reset: forceReset })
       });
       if (res.ok) {
         const data = await res.json();
@@ -252,12 +252,14 @@ function TeacherDashboard() {
     if (notify) addToast(`Đã nạp thành công 48 sinh viên! Buổi học: ${duration} phút.`, "success");
   }, [addToast, appendInferenceLog, classId, fetchRecommendation, generateLocalCohort, policyMode, runWhatIf, sessionDuration]);
 
-  const stepClassroom = useCallback(async (action, dtMinutes = 5.0, fromDecision = false, silent = false) => {
+  const stepClassroom = useCallback(async (action, dtMinutes = 5.0, fromDecision = false, silent = false, autoStep = false) => {
     stepCountRef.current += 1;
     const currentStepCount = stepCountRef.current;
     currentActionRef.current = action;
     setIsTelemetryUpdating(true);
-    appendInferenceLog(`[Twin-M2] Đang tiến triển [${action.toUpperCase()}] (+${dtMinutes}') cho các slot nền...`);
+    if (!autoStep) {
+      appendInferenceLog(`[Twin-M2] Đang tiến triển [${action.toUpperCase()}] (+${dtMinutes}') cho các slot nền...`);
+    }
 
     const minBlurPromise = new Promise(resolve => setTimeout(resolve, 260));
 
@@ -269,7 +271,8 @@ function TeacherDashboard() {
           body: JSON.stringify({
             class_id: classId,
             action: action,
-            duration_minutes: dtMinutes
+            duration_minutes: dtMinutes,
+            auto_step: autoStep
           })
         }),
         minBlurPromise
@@ -286,6 +289,9 @@ function TeacherDashboard() {
           setTelemetryUpdateKey(k => k + 1);
         }
         setIsTelemetryUpdating(false);
+        if (data.status === "throttled") {
+          return;
+        }
 
         if (activeDecisionRef.current && activeDecisionRef.current.isExecuting) {
           const currentElapsedInAct = (activeDecisionRef.current.elapsed || 0) + dtMinutes;
@@ -421,9 +427,9 @@ function TeacherDashboard() {
       try {
         if (telemetryRef.current.timeRemainingMinutes <= 0.0) {
           addToast(`Hoàn tất phiên học (${sessionDuration} phút), tự động bắt đầu chu kỳ tiếp theo!`, "info");
-          await initClassroom(false, sessionDuration);
+          await initClassroom(false, sessionDuration, true);
         } else {
-          await stepClassroom(currentActionRef.current || "lecture", 5.0, false, true);
+          await stepClassroom(currentActionRef.current || "lecture", 5.0, false, true, true);
         }
       } catch (e) {
         console.warn("Continuous step error:", e);
@@ -484,8 +490,10 @@ function TeacherDashboard() {
           } else if (lastEvent?.event_type === 'quiz_answer') {
             activityStatus = `Đã trả lời ${lastEvent.question_id}`;
           }
+          const answered = events.filter(ev => ev.event_type === 'quiz_answer');
+          const logSource = answered.length > 0 ? answered : events.slice(-8);
           const recentLogs = events.length > 0
-            ? events.slice(-5).map(event => ({
+            ? logSource.map(event => ({
                 q: event.question_id || event.event_type,
                 ans: event.event_type === 'question_open'
                   ? 'Đang làm'
@@ -548,7 +556,7 @@ function TeacherDashboard() {
 
   const handleDurationChange = (newDuration) => {
     setSessionDuration(newDuration);
-    initClassroom(true, newDuration);
+    initClassroom(true, newDuration, true);
   };
 
   const handleTeacherDecision = async (status, overrideAction = null, reason = "") => {
@@ -632,7 +640,7 @@ function TeacherDashboard() {
         setPolicyMode={handlePolicyModeChange}
         sessionDuration={sessionDuration}
         onDurationChange={handleDurationChange}
-        onInitClassroom={() => initClassroom(true, sessionDuration)}
+        onInitClassroom={() => initClassroom(true, sessionDuration, true)}
         onStepClassroom={stepClassroom}
         onRunWhatIf={() => runWhatIf(false)}
         addToast={addToast}

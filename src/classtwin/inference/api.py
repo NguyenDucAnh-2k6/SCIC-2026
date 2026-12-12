@@ -48,6 +48,11 @@ _answer_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="answer-
 _answer_jobs: dict[str, Future] = {}
 _answer_jobs_lock = threading.Lock()
 _ANSWER_RESULT_LIMIT = 1024
+_state_sync_lock = threading.RLock()
+_event_log_lock = threading.Lock()
+_slot_claim_lock = threading.Lock()
+_claimed_slots: Dict[str, Dict[str, float]] = {}
+_last_step_ts: Dict[str, float] = {}
 
 repo_root = Path(__file__).resolve().parent.parent.parent.parent
 
@@ -407,54 +412,60 @@ def _apply_quiz_answer_to_student(
 
 
 def _sync_event_to_demo_env(class_id: str, student_id: str, event: Dict[str, Any], update_info: Dict[str, Any]) -> None:
-    env = demo_envs.get(class_id)
-    if env is None:
-        return
-    for learner in env.students:
-        if learner.student_id != student_id:
-            continue
-        learner.mastery = float(update_info["new_mastery"])
-        learner.uncertainty = float(update_info["uncertainty"])
-        learner.n_observed += 1
-        state_entry = store.get_or_create_student_state(class_id, student_id)
-        if dkt_inst is not None:
-            learner.hidden_state = _reshape_dkt_hidden(state_entry["hidden"], dkt_inst)
-        else:
-            hidden_arr = np.asarray(state_entry["hidden"], dtype=np.float32).reshape(-1)
-            if hidden_arr.shape[0] == 128:
-                learner.hidden_state = torch.from_numpy(hidden_arr).view(1, 1, 128)
-        if "is_correct" in event:
-            err_rate = event.get("step_error_rate")
-            learner.step_error_rate = float(err_rate) if err_rate is not None else (0.0 if bool(event["is_correct"]) else 1.0)
-        if event.get("hints_used") is not None:
-            learner.hint_request_intensity = min(1.0, _safe_nonnegative_int(event.get("hints_used")) / 3.0)
-        latency_ms = event.get("first_click_ms") if event.get("first_click_ms") is not None else event.get("response_ms")
-        if latency_ms is not None:
-            learner.step_latency_norm = min(1.0, _safe_nonnegative_int(latency_ms) / 60000.0)
-        if event.get("focus_ratio") is not None:
-            learner.attention = float(np.clip(float(event["focus_ratio"]), 0.0, 1.0))
-        fatigue_val = event.get("session_fatigue_estimate") if event.get("session_fatigue_estimate") is not None else event.get("fatigue")
-        if fatigue_val is not None:
-            learner.fatigue = float(np.clip(float(fatigue_val), 0.0, 1.0))
-        for raw_key, aff_key in (
-            ("prob_frustrated", "frustrated"),
-            ("prob_confused", "confused"),
-            ("prob_concentrating", "concentrating"),
-            ("prob_bored", "bored"),
-        ):
-            if event.get(raw_key) is not None:
-                learner.affect_probs[aff_key] = float(np.clip(float(event[raw_key]), 0.01, 0.99))
-        if event.get("step_error_rate") is not None:
-            learner.step_error_rate = float(np.clip(float(event["step_error_rate"]), 0.0, 1.0))
-        if event.get("vle_clicks") is not None:
-            vle_rate = min(1.0, _safe_nonnegative_int(event.get("vle_clicks")) / 10.0)
-            env.oulad_priors["vle_click_intensity"] = float(0.7 * env.oulad_priors.get("vle_click_intensity", 0.372) + 0.3 * vle_rate)
-            total_q = _safe_nonnegative_int(event.get("total_questions"))
-            completed_q = _safe_nonnegative_int(event.get("completed_questions"))
-            if total_q > 0:
-                sub_reg = min(1.0, 0.55 * (completed_q / total_q) + 0.45 * learner.mastery)
-                env.oulad_priors["submission_regularity"] = float(0.7 * env.oulad_priors.get("submission_regularity", 0.842) + 0.3 * sub_reg)
-        break
+    with _state_sync_lock:
+        env = demo_envs.get(class_id)
+        if env is None:
+            return
+        for learner in env.students:
+            if learner.student_id != student_id:
+                continue
+            learner.mastery = float(update_info["new_mastery"])
+            learner.uncertainty = float(update_info["uncertainty"])
+            learner.n_observed += 1
+            state_entry = store.get_or_create_student_state(class_id, student_id)
+            if dkt_inst is not None:
+                learner.hidden_state = _reshape_dkt_hidden(state_entry["hidden"], dkt_inst)
+            else:
+                hidden_arr = np.asarray(state_entry["hidden"], dtype=np.float32).reshape(-1)
+                if hidden_arr.shape[0] == 128:
+                    learner.hidden_state = torch.from_numpy(hidden_arr).view(1, 1, 128)
+            raw_sem = state_entry.get("semantic_hidden") if hasattr(store, "get_or_create_student_state") else None
+            if raw_sem is not None and semantic_dkt_inst is not None:
+                learner.semantic_hidden_state = torch.from_numpy(np.asarray(raw_sem, dtype=np.float32)).view(
+                    semantic_dkt_inst.num_layers, 1, semantic_dkt_inst.d_hidden
+                )
+            if "is_correct" in event:
+                err_rate = event.get("step_error_rate")
+                learner.step_error_rate = float(err_rate) if err_rate is not None else (0.0 if bool(event["is_correct"]) else 1.0)
+            if event.get("hints_used") is not None:
+                learner.hint_request_intensity = min(1.0, _safe_nonnegative_int(event.get("hints_used")) / 3.0)
+            latency_ms = event.get("first_click_ms") if event.get("first_click_ms") is not None else event.get("response_ms")
+            if latency_ms is not None:
+                learner.step_latency_norm = min(1.0, _safe_nonnegative_int(latency_ms) / 60000.0)
+            if event.get("focus_ratio") is not None:
+                learner.attention = float(np.clip(float(event["focus_ratio"]), 0.0, 1.0))
+            fatigue_val = event.get("session_fatigue_estimate") if event.get("session_fatigue_estimate") is not None else event.get("fatigue")
+            if fatigue_val is not None:
+                learner.fatigue = float(np.clip(float(fatigue_val), 0.0, 1.0))
+            for raw_key, aff_key in (
+                ("prob_frustrated", "frustrated"),
+                ("prob_confused", "confused"),
+                ("prob_concentrating", "concentrating"),
+                ("prob_bored", "bored"),
+            ):
+                if event.get(raw_key) is not None:
+                    learner.affect_probs[aff_key] = float(np.clip(float(event[raw_key]), 0.01, 0.99))
+            if event.get("step_error_rate") is not None:
+                learner.step_error_rate = float(np.clip(float(event["step_error_rate"]), 0.0, 1.0))
+            if event.get("vle_clicks") is not None:
+                vle_rate = min(1.0, _safe_nonnegative_int(event.get("vle_clicks")) / 10.0)
+                env.oulad_priors["vle_click_intensity"] = float(0.7 * env.oulad_priors.get("vle_click_intensity", 0.372) + 0.3 * vle_rate)
+                total_q = _safe_nonnegative_int(event.get("total_questions"))
+                completed_q = _safe_nonnegative_int(event.get("completed_questions"))
+                if total_q > 0:
+                    sub_reg = min(1.0, 0.55 * (completed_q / total_q) + 0.45 * learner.mastery)
+                    env.oulad_priors["submission_regularity"] = float(0.7 * env.oulad_priors.get("submission_regularity", 0.842) + 0.3 * sub_reg)
+            break
 
 
 def restore_learning_state() -> None:
@@ -659,8 +670,9 @@ def ingest_events_batch(req: EventBatchRequest):
                         },
                     )
             store.record_learning_event(class_id, student_id, event)
-            with event_log.open("a", encoding="utf-8") as output:
-                output.write(json.dumps(event, ensure_ascii=False) + "\n")
+            with _event_log_lock:
+                with event_log.open("a", encoding="utf-8") as output:
+                    output.write(json.dumps(event, ensure_ascii=False) + "\n")
             accepted_ids.append(event["event_id"])
     return {
         "status": "success",
@@ -740,6 +752,51 @@ def get_class_students(class_id: str):
             "embed_provider": telemetry.get("embed_provider"),
         })
     return {"class_id": class_id, "students": students}
+
+
+class ClaimSlotRequest(BaseModel):
+    preferred_id: Optional[str] = None
+
+
+@app.post("/v1/classes/{class_id}/claim-slot")
+def claim_student_slot(class_id: str, req: Optional[ClaimSlotRequest] = None):
+    """Atomically allocates an unoccupied learner slot so concurrent LAN testers never collide."""
+    with _slot_claim_lock:
+        now = time.monotonic()
+        claims = _claimed_slots.setdefault(class_id, {})
+        for sid, ts in list(claims.items()):
+            if now - ts > 900.0:
+                del claims[sid]
+
+        roster = get_demo_roster(class_id)
+        stored = {s["id"]: s for s in store.get_students(class_id)}
+        if not roster and not stored:
+            demo_init_classroom(DemoInitRequest(class_id=class_id))
+            roster = get_demo_roster(class_id)
+            stored = {s["id"]: s for s in store.get_students(class_id)}
+
+        candidate_ids = [row.get("id") for row in roster if row.get("id")] if roster else list(stored)
+        display_map = {row.get("id"): row.get("display_name", row.get("id")) for row in roster}
+
+        preferred = req.preferred_id if req else None
+        if preferred and preferred in candidate_ids:
+            claims[preferred] = now
+            return {"student_id": preferred, "display_name": display_map.get(preferred, preferred)}
+
+        for sid in candidate_ids:
+            st = stored.get(sid) or {}
+            in_use = any(ev.get("source") == "classtwin_lms" for ev in (st.get("recent_events") or []))
+            if not in_use and sid not in claims:
+                claims[sid] = now
+                return {"student_id": sid, "display_name": display_map.get(sid, sid)}
+
+        for sid in candidate_ids:
+            if sid not in claims:
+                claims[sid] = now
+                return {"student_id": sid, "display_name": display_map.get(sid, sid)}
+
+        fallback_id = candidate_ids[0] if candidate_ids else "demo_learner_001"
+        return {"student_id": fallback_id, "display_name": display_map.get(fallback_id, fallback_id)}
 
 @app.get("/v1/teacher/questions")
 def list_teacher_questions():
@@ -1054,11 +1111,13 @@ class DemoInitRequest(BaseModel):
     cohort_size: int = 48
     seed: Optional[int] = 42
     duration_minutes: float = 180.0
+    force_reset: bool = False
 
 class DemoStepRequest(BaseModel):
     class_id: str = "class_scic_01"
     action: str = "lecture"
     duration_minutes: float = 5.0
+    auto_step: bool = False
 
 def _build_student_card_payload(
     idx: int,
@@ -1083,6 +1142,8 @@ def _build_student_card_payload(
         elif ev_type == "quiz_answer":
             activity_status = f"Đã trả lời {last_event.get('question_id', '')}"
     if events:
+        quiz_answers = [ev for ev in events if ev.get("event_type") == "quiz_answer"]
+        display_events = quiz_answers if quiz_answers else events[-8:]
         recent_logs = [
             {
                 "q": ev.get("question_id") or ev.get("event_type"),
@@ -1102,7 +1163,7 @@ def _build_student_card_payload(
                 "elapsed": f"{round(ev['response_ms'] / 1000)}s" if ev.get("response_ms") else "—",
                 "firstClick": f"{ev['first_click_ms'] / 1000:.1f}s" if ev.get("first_click_ms") is not None else None,
             }
-            for ev in events[-5:]
+            for ev in display_events
         ]
     else:
         recent_logs = [
@@ -1110,15 +1171,18 @@ def _build_student_card_payload(
             {"q": f"q{2000 + idx}", "ans": "Correct (c)" if learner.mastery > 0.55 else "Incorrect (d)", "elapsed": "34s"},
         ]
 
+    mastery_val = (stored_student or {}).get("mastery")
+    if mastery_val is None:
+        mastery_val = learner.mastery
     return {
         "id": student_id,
         "display_name": display_names.get(student_id, student_id),
         "row": (idx // 8) + 1,
         "col": (idx % 8) + 1,
-        "mastery": round(float(learner.mastery), 3),
+        "mastery": round(float(mastery_val), 3),
         "attention": round(float(learner.attention), 3),
         "fatigue": round(float(learner.fatigue), 3),
-        "isWeak": learner.mastery < 0.40,
+        "isWeak": float(mastery_val) < 0.40,
         "activityStatus": activity_status,
         "recentLogs": recent_logs,
         "telemetry": dict((stored_student or {}).get("telemetry") or {}),
@@ -1130,173 +1194,204 @@ def _build_student_card_payload(
     }
 
 
+def _build_env_telemetry(class_id: str, env: ClassroomDigitalTwinEnv, current_action: str = "lecture") -> Dict[str, Any]:
+    summary = store.get_class_summary(class_id, default_enrolled=len(env.students))
+    time_rem = max(0.0, round(float(env.episode_duration_minutes - env.time_elapsed_minutes), 1))
+    is_completed = bool(time_rem <= 0.0)
+    return {
+        "meanMastery": round(float(summary["mean_mastery"]), 3),
+        "q25Mastery": round(float(summary["q25_mastery"]), 3),
+        "q75Mastery": round(float(summary["q75_mastery"]), 3),
+        "meanAttention": round(float(np.mean([s.attention for s in env.students])), 3),
+        "meanFatigue": round(float(np.mean([s.fatigue for s in env.students])), 3),
+        "edaStress": round(float(np.mean([s.eda_stress for s in env.students])), 3),
+        "hrStrain": round(float(np.mean([s.hr_strain for s in env.students])), 3),
+        "accRestlessness": round(float(np.mean([s.acc_restlessness for s in env.students])), 3),
+        "peerClustering": round(float(env.peer_metrics.get("clustering_coef", 0.38)), 3),
+        "vleActivity": round(float(env.oulad_priors.get("vle_click_intensity", 0.45)), 3),
+        "stepErrorRate": round(float(np.mean([s.step_error_rate for s in env.students])), 3),
+        "timeRemainingMinutes": time_rem,
+        "timeElapsedMinutes": round(float(env.time_elapsed_minutes), 1),
+        "workload": round(float(env.cumulative_workload), 1),
+        "co2": round(float(env.context_env["co2_ppm"]), 0),
+        "temp": round(float(env.context_env["temp_c"]), 1),
+        "noise": round(float(env.context_env["noise_db"]), 1),
+        "currentAction": current_action,
+        "isCompleted": is_completed,
+    }
+
+
 @app.post("/v1/demo/init-classroom")
 def demo_init_classroom(req: DemoInitRequest):
-    # Khởi tạo Digital Twin thực tế từ ASSISTments, In-Gauge, SocioPatterns và GRU-DKT Neural Estimator
-    env = ClassroomDigitalTwinEnv(
-        cohort_size=req.cohort_size,
-        episode_duration_minutes=req.duration_minutes,
-        use_real_data=True,
-        seed=req.seed,
-        dkt_model=dkt_inst,
-        semantic_dkt_model=semantic_dkt_inst,
-    )
-    env.reset()
-    # Reuse the bundled class roster and observed learner mastery in the
-    # simulator so LMS answers and classroom recommendations share identities.
-    observed_students = store.get_students(req.class_id)
-    observed_by_id = {student["id"]: student for student in observed_students}
-    demo_roster = get_demo_roster(req.class_id)
-    if demo_roster:
-        env.students = env.students[: len(demo_roster)]
-        env.cohort_size = len(env.students)
-        for learner, profile in zip(env.students, demo_roster):
-            learner.student_id = profile["id"]
-            observed = observed_by_id.get(profile["id"])
-            if observed is not None:
+    with _state_sync_lock:
+        demo_roster = get_demo_roster(req.class_id)
+        display_names = {row.get("id"): row.get("display_name") for row in demo_roster}
+        existing_env = demo_envs.get(req.class_id)
+        if existing_env is not None and not req.force_reset:
+            observed_by_id = {student["id"]: student for student in store.get_students(req.class_id)}
+            students_payload = [
+                _build_student_card_payload(idx, s, display_names, observed_by_id.get(s.student_id or f"u10{idx:03d}"))
+                for idx, s in enumerate(existing_env.students)
+            ]
+            last_act = (store._class_metadata.get(req.class_id) or {}).get("last_action", "lecture")
+            return {
+                "status": "attached",
+                "class_id": req.class_id,
+                "students": students_payload,
+                "telemetry": _build_env_telemetry(req.class_id, existing_env, last_act),
+            }
+
+        # Khởi tạo Digital Twin thực tế từ ASSISTments, In-Gauge, SocioPatterns và GRU-DKT Neural Estimator
+        env = ClassroomDigitalTwinEnv(
+            cohort_size=req.cohort_size,
+            episode_duration_minutes=req.duration_minutes,
+            use_real_data=True,
+            seed=req.seed,
+            dkt_model=dkt_inst,
+            semantic_dkt_model=semantic_dkt_inst,
+        )
+        env.reset()
+        observed_students = store.get_students(req.class_id)
+        observed_by_id = {student["id"]: student for student in observed_students}
+        if demo_roster:
+            env.students = env.students[: len(demo_roster)]
+            env.cohort_size = len(env.students)
+            for learner, profile in zip(env.students, demo_roster):
+                learner.student_id = profile["id"]
+                observed = observed_by_id.get(profile["id"])
+                if observed is not None:
+                    learner.mastery = observed["mastery"]
+                    raw_state = store.get_or_create_student_state(req.class_id, profile["id"])
+                    hidden_arr = np.asarray(raw_state["hidden"], dtype=np.float32)
+                    if np.any(hidden_arr != 0.0):
+                        if dkt_inst is not None:
+                            learner.hidden_state = _reshape_dkt_hidden(hidden_arr, dkt_inst)
+                        elif hidden_arr.size == 128:
+                            learner.hidden_state = torch.from_numpy(hidden_arr.reshape(1, 1, 128))
+        elif observed_students:
+            env.students = env.students[: len(observed_students)]
+            env.cohort_size = len(env.students)
+            for learner, observed in zip(env.students, observed_students):
+                learner.student_id = observed["id"]
                 learner.mastery = observed["mastery"]
-                raw_state = store.get_or_create_student_state(req.class_id, profile["id"])
-                hidden_arr = np.asarray(raw_state["hidden"], dtype=np.float32)
-                if np.any(hidden_arr != 0.0):
-                    if dkt_inst is not None:
-                        learner.hidden_state = _reshape_dkt_hidden(hidden_arr, dkt_inst)
-                    elif hidden_arr.size == 128:
-                        learner.hidden_state = torch.from_numpy(hidden_arr.reshape(1, 1, 128))
-    elif observed_students:
-        env.students = env.students[: len(observed_students)]
-        env.cohort_size = len(env.students)
-        for learner, observed in zip(env.students, observed_students):
-            learner.student_id = observed["id"]
-            learner.mastery = observed["mastery"]
-    if env.peer_matrix is not None:
-        env.peer_matrix = env.peer_matrix[: len(env.students), : len(env.students)]
-    demo_envs[req.class_id] = env
+        if env.peer_matrix is not None:
+            env.peer_matrix = env.peer_matrix[: len(env.students), : len(env.students)]
+        demo_envs[req.class_id] = env
 
-    store._class_metadata[req.class_id] = {
-        "n_enrolled": len(env.students),
-        "last_action": "lecture",
-        "cumulative_workload": 0.0
-    }
-
-    students_payload = []
-    display_names = {row.get("id"): row.get("display_name") for row in demo_roster}
-    for idx, s in enumerate(env.students):
-        student_id = s.student_id or f"u10{idx:03d}"
-        hidden_vec = s.hidden_state[:, 0, :].cpu().numpy() if s.hidden_state is not None else np.zeros(128, dtype=np.float32)
-        store.update_student_state(
-            class_id=req.class_id,
-            student_id=student_id,
-            hidden=hidden_vec,
-            ts_ms=0,
-            mastery=float(s.mastery),
-            dkt_active=(dkt_inst is not None),
-        )
-        students_payload.append(
-            _build_student_card_payload(idx, s, display_names, observed_by_id.get(student_id))
-        )
-
-    summary = store.get_class_summary(req.class_id, default_enrolled=len(env.students))
-    return {
-        "status": "initialized",
-        "class_id": req.class_id,
-        "students": students_payload,
-        "telemetry": {
-            "meanMastery": summary["mean_mastery"],
-            "q25Mastery": summary["q25_mastery"],
-            "q75Mastery": summary["q75_mastery"],
-            "meanAttention": float(np.mean([s.attention for s in env.students])),
-            "meanFatigue": float(np.mean([s.fatigue for s in env.students])),
-            "edaStress": float(np.mean([s.eda_stress for s in env.students])),
-            "hrStrain": float(np.mean([s.hr_strain for s in env.students])),
-            "accRestlessness": float(np.mean([s.acc_restlessness for s in env.students])),
-            "peerClustering": float(env.peer_metrics.get("clustering_coef", 0.38)),
-            "vleActivity": float(env.oulad_priors.get("vle_click_intensity", 0.45)),
-            "stepErrorRate": float(np.mean([s.step_error_rate for s in env.students])),
-            "timeRemainingMinutes": max(0.0, env.episode_duration_minutes - env.time_elapsed_minutes),
-            "timeElapsedMinutes": float(env.time_elapsed_minutes),
-            "workload": env.cumulative_workload,
-            "co2": env.context_env["co2_ppm"],
-            "temp": env.context_env["temp_c"],
-            "noise": env.context_env["noise_db"],
-            "currentAction": "lecture"
+        store._class_metadata[req.class_id] = {
+            "n_enrolled": len(env.students),
+            "last_action": "lecture",
+            "cumulative_workload": 0.0
         }
-    }
+
+        students_payload = []
+        for idx, s in enumerate(env.students):
+            student_id = s.student_id or f"u10{idx:03d}"
+            observed_entry = observed_by_id.get(student_id)
+            has_lms_obs = any(ev.get("source") == "classtwin_lms" for ev in ((observed_entry or {}).get("recent_events") or []))
+            if not has_lms_obs:
+                hidden_vec = s.hidden_state[:, 0, :].cpu().numpy() if s.hidden_state is not None else np.zeros(128, dtype=np.float32)
+                store.update_student_state(
+                    class_id=req.class_id,
+                    student_id=student_id,
+                    hidden=hidden_vec,
+                    ts_ms=0,
+                    mastery=float(s.mastery),
+                    dkt_active=(dkt_inst is not None or semantic_dkt_inst is not None),
+                )
+            students_payload.append(
+                _build_student_card_payload(idx, s, display_names, observed_entry)
+            )
+
+        return {
+            "status": "initialized",
+            "class_id": req.class_id,
+            "students": students_payload,
+            "telemetry": _build_env_telemetry(req.class_id, env, "lecture"),
+        }
 
 @app.post("/v1/demo/step-classroom")
 def demo_step_classroom(req: DemoStepRequest):
-    env = demo_envs.get(req.class_id)
-    if not env:
-        demo_init_classroom(DemoInitRequest(class_id=req.class_id))
-        env = demo_envs[req.class_id]
+    with _state_sync_lock:
+        env = demo_envs.get(req.class_id)
+        if not env:
+            demo_init_classroom(DemoInitRequest(class_id=req.class_id))
+            env = demo_envs[req.class_id]
 
-    stored_by_id = {row["id"]: row for row in store.get_students(req.class_id)}
-    tester_snapshots: Dict[str, Dict[str, float]] = {}
-    for learner in env.students:
-        stored_entry = stored_by_id.get(learner.student_id) or {}
-        if any(ev.get("source") == "classtwin_lms" for ev in (stored_entry.get("recent_events") or [])):
-            tester_snapshots[learner.student_id] = {
-                "mastery": float(stored_entry.get("mastery", learner.mastery)),
-                "attention": float(learner.attention),
-                "fatigue": float(learner.fatigue),
+        now = time.monotonic()
+        if req.auto_step and (now - _last_step_ts.get(req.class_id, 0.0)) < 3.5:
+            stored_by_id = {row["id"]: row for row in store.get_students(req.class_id)}
+            display_names = {row.get("id"): row.get("display_name") for row in get_demo_roster(req.class_id)}
+            students_payload = [
+                _build_student_card_payload(idx, s, display_names, stored_by_id.get(s.student_id))
+                for idx, s in enumerate(env.students)
+            ]
+            tel = _build_env_telemetry(req.class_id, env, req.action)
+            return {
+                "status": "throttled",
+                "action_executed": req.action,
+                "reward": 0.0,
+                "is_completed": tel["isCompleted"],
+                "students": students_payload,
+                "telemetry": tel,
             }
 
-    _, reward, done, info = env.step(action=req.action, duration_minutes=req.duration_minutes)
-
-    students_payload = []
-    display_names = {row.get("id"): row.get("display_name") for row in get_demo_roster(req.class_id)}
-    for idx, s in enumerate(env.students):
-        if s.student_id in tester_snapshots:
-            snap = tester_snapshots[s.student_id]
-            s.mastery = snap["mastery"]
-            s.attention = snap["attention"]
-            s.fatigue = snap["fatigue"]
-        else:
-            hidden_vec = s.hidden_state[:, 0, :].cpu().numpy() if s.hidden_state is not None else np.zeros(128, dtype=np.float32)
-            store.update_student_state(
-                class_id=req.class_id,
-                student_id=s.student_id,
-                hidden=hidden_vec,
-                ts_ms=int(env.time_elapsed_minutes * 60 * 1000),
-                mastery=float(s.mastery),
-                uncertainty=float(s.uncertainty),
-                dkt_active=(dkt_inst is not None),
-            )
-        students_payload.append(
-            _build_student_card_payload(idx, s, display_names, stored_by_id.get(s.student_id))
-        )
-
-    summary = store.get_class_summary(req.class_id, default_enrolled=len(env.students))
-    time_rem = max(0.0, round(float(env.episode_duration_minutes - env.time_elapsed_minutes), 1))
-    is_completed = bool(time_rem <= 0.0)
-
-    return {
-        "status": "stepped",
-        "action_executed": req.action,
-        "reward": float(reward),
-        "is_completed": is_completed,
-        "students": students_payload,
-        "telemetry": {
-            "meanMastery": round(float(summary["mean_mastery"]), 3),
-            "q25Mastery": round(float(summary["q25_mastery"]), 3),
-            "q75Mastery": round(float(summary["q75_mastery"]), 3),
-            "meanAttention": round(float(np.mean([s.attention for s in env.students])), 3),
-            "meanFatigue": round(float(np.mean([s.fatigue for s in env.students])), 3),
-            "edaStress": round(float(np.mean([s.eda_stress for s in env.students])), 3),
-            "hrStrain": round(float(np.mean([s.hr_strain for s in env.students])), 3),
-            "accRestlessness": round(float(np.mean([s.acc_restlessness for s in env.students])), 3),
-            "peerClustering": round(float(env.peer_metrics.get("clustering_coef", 0.38)), 3),
-            "vleActivity": round(float(env.oulad_priors.get("vle_click_intensity", 0.45)), 3),
-            "stepErrorRate": round(float(np.mean([s.step_error_rate for s in env.students])), 3),
-            "timeRemainingMinutes": time_rem,
-            "timeElapsedMinutes": round(float(env.time_elapsed_minutes), 1),
-            "workload": round(float(env.cumulative_workload), 1),
-            "co2": round(float(env.context_env["co2_ppm"]), 0),
-            "temp": round(float(env.context_env["temp_c"]), 1),
-            "noise": round(float(env.context_env["noise_db"]), 1),
-            "currentAction": req.action,
-            "isCompleted": is_completed
+        stored_before = {row["id"]: row for row in store.get_students(req.class_id)}
+        tester_ids = {
+            sid for sid, row in stored_before.items()
+            if any(ev.get("source") == "classtwin_lms" for ev in (row.get("recent_events") or []))
         }
-    }
+        tester_snapshots: Dict[str, Dict[str, float]] = {}
+        for learner in env.students:
+            if learner.student_id in tester_ids:
+                tester_snapshots[learner.student_id] = {
+                    "attention": float(learner.attention),
+                    "fatigue": float(learner.fatigue),
+                }
+
+        _, reward, done, info = env.step(action=req.action, duration_minutes=req.duration_minutes)
+        _last_step_ts[req.class_id] = time.monotonic()
+
+        stored_by_id = {row["id"]: row for row in store.get_students(req.class_id)}
+        students_payload = []
+        display_names = {row.get("id"): row.get("display_name") for row in get_demo_roster(req.class_id)}
+        for idx, s in enumerate(env.students):
+            stored_entry = stored_by_id.get(s.student_id)
+            if s.student_id in tester_ids or any(ev.get("source") == "classtwin_lms" for ev in ((stored_entry or {}).get("recent_events") or [])):
+                s.mastery = float((stored_entry or {}).get("mastery", s.mastery))
+                tel_entry = (stored_entry or {}).get("telemetry") or {}
+                if tel_entry.get("focus_ratio") is not None:
+                    s.attention = float(tel_entry["focus_ratio"])
+                elif s.student_id in tester_snapshots:
+                    s.attention = tester_snapshots[s.student_id]["attention"]
+                if tel_entry.get("session_fatigue_estimate") is not None:
+                    s.fatigue = float(tel_entry["session_fatigue_estimate"])
+                elif s.student_id in tester_snapshots:
+                    s.fatigue = tester_snapshots[s.student_id]["fatigue"]
+            else:
+                hidden_vec = s.hidden_state[:, 0, :].cpu().numpy() if s.hidden_state is not None else np.zeros(128, dtype=np.float32)
+                store.update_student_state(
+                    class_id=req.class_id,
+                    student_id=s.student_id,
+                    hidden=hidden_vec,
+                    ts_ms=int(env.time_elapsed_minutes * 60 * 1000),
+                    mastery=float(s.mastery),
+                    uncertainty=float(s.uncertainty),
+                    dkt_active=(dkt_inst is not None or semantic_dkt_inst is not None),
+                )
+            students_payload.append(
+                _build_student_card_payload(idx, s, display_names, stored_entry)
+            )
+
+        tel = _build_env_telemetry(req.class_id, env, req.action)
+        return {
+            "status": "stepped",
+            "action_executed": req.action,
+            "reward": float(reward),
+            "is_completed": tel["isCompleted"],
+            "students": students_payload,
+            "telemetry": tel,
+        }
 
 # Mount Web Dashboard (Ưu tiên React Frontend Build, fallback static web)
 repo_root = Path(__file__).resolve().parent.parent.parent.parent
